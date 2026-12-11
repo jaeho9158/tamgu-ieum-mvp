@@ -427,7 +427,9 @@
     }
     await doc.destroy();
     const md = joinBlocks(pages);
-    if (md.replace(/\s/g, '').length < 10) fail('PDF에서 글자를 찾지 못했어요. 스캔(사진) PDF는 읽을 수 없어요. 원본 문서를 hwpx나 docx로 저장해 올려 주세요.');
+    // 그림으로만 된 PDF는 쪽 번호·머리글 몇 글자만 나온다(실제 12쪽 보고서에서 51자). 여러 쪽인데 쪽당 30자 미만이면 스캔본으로 본다. OCR은 하지 않는다.
+    const chars = md.replace(/\s/g, '').length;
+    if (chars < 10 || (pages.length >= 2 && chars / pages.length < 30)) fail('글자를 읽을 수 없는 PDF(스캔본이나 그림으로 된 PDF)예요. 원본 문서를 hwpx나 docx로 저장해 올려 주세요.');
     warnings.push('PDF는 줄 단위로만 옮겨져요. 제목·표 모양은 사라질 수 있어요.');
     return md;
   }

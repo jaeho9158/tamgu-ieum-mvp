@@ -35,6 +35,10 @@ const SUB_RULES = [
 ];
 // 연구방법·측정도구·윤리는 어느 탐구에나 나와서 과목 판단에서 빼고 다음 분야를 본다.
 const IGNORE = new Set(['method', 'tool', 'ethics']);
+// 사전에는 있지만 어느 분야 보고서에나 일상어로 나와 분야 판정을 흐리는 낱말(실제 학생 보고서 검증에서 찾음).
+// 이 표제어는 분류 색인에서 뺀다. 예: 이미지 분류 보고서의 '정확도', 플랑크 상수 보고서의 '상수'가 생명과학으로 잡힘.
+const GENERIC = new Set(['정확도', '상수', '흡수', '밀도', '단조', '재활용', '정규화', '최적화', '기체', '압력', '영향도', '함수', '정확성',
+  '효율', '안정성', '신뢰도', '민감도', '오차', '비율', '변화량', '농도', '속도', '에너지', '구조', '시스템', '모델', '반응']);
 
 // ---- 분류 전용 고교 기본 용어(탐구이음에서만 씀, 용어사전에는 넣지 않음) ----
 // 용어사전은 논문 용어 위주라 '도함수'·'정적분' 같은 교과서 기본 용어가 빠져 있다.
@@ -63,7 +67,10 @@ const EXTRA = {
     '쌍곡선, 평면벡터, 공간벡터, 벡터의 내적, 정사영, 공간좌표, 구의 방정식'],
   [INF]: ['cs', '알고리즘, 자료구조, 순서도, 의사코드, 조건문, 반복문, 이진 탐색, 선형 탐색, 프로토콜, 암호화, 피지컬 컴퓨팅, 기계학습, 지도 학습, ' +
     '비지도 학습, 강화 학습, 인공 신경망, 퍼셉트론, 분류 모델, 학습 데이터, 데이터 시각화, 데이터 전처리, 결측치, 이상치, 공공 데이터, ' +
-    '빅데이터, 산점도, 히스토그램, 아두이노, 라즈베리파이, 마이크로컨트롤러'],
+    '빅데이터, 산점도, 히스토그램, 아두이노, 라즈베리파이, 마이크로컨트롤러, ' +
+    // 설명 가능한 AI·언어 모델 쪽(실제 보고서에서 정보가 수학에 밀린 원인)
+    'XAI, SHAP, 설명 가능한 인공지능, 설명 가능한 AI, 특성 기여도, 특성 중요도, 섀플리 값, 샤플리 값, 대리 모델, 블랙박스 모델, ' +
+    '자연어 처리, 언어 모델, 대규모 언어 모델, 생성형 인공지능, 토큰화, 임베딩, 이미지 분류, 객체 탐지, 컴퓨터 비전'],
 };
 
 function subjectOf(cats, sub) {
@@ -85,13 +92,14 @@ const head = git('rev-parse', '--short', 'HEAD').trim();
 
 const src = JSON.parse(git('show', 'HEAD:viewer-index.json'));
 const subOf = new Map(JSON.parse(git('show', 'HEAD:terms.json')).map((t) => [t.slug, t.subcategory || '']));
+const compact = (t) => (t || '').replace(/\s+/g, '');
 const used = new Map(); // 원래 분야 번호 → 새 번호
 const catNo = (i) => { if (!used.has(i)) used.set(i, used.size); return used.get(i); };
 const terms = [], subject = [];
 const tally = {};
 for (const row of src.terms) {
   const s = subjectOf(row[3].map((i) => src.categories[i]), subOf.get(row[0]));
-  if (!s) continue; // 과목이 안 붙는 용어는 색인에서 뺀다(크기 절반)
+  if (!s || GENERIC.has(compact(row[1]))) continue; // 과목이 안 붙는 용어·일반 낱말은 색인에서 뺀다
   const r = row.slice();
   r[3] = row[3].map(catNo);
   if (r.length > 6) r[6] = 0; // 7번째(옛 문맥 키워드)만 비운다. 8번째(병합된 제목)는 매칭에 쓰이므로 둔다
@@ -101,14 +109,13 @@ for (const row of src.terms) {
   tally[s] = (tally[s] || 0) + 1;
 }
 
-const compact = (t) => (t || '').replace(/\s+/g, '');
 const known = new Set(src.terms.flatMap((r) => [compact(r[1]), ...(Array.isArray(r[7]) ? r[7].map(compact) : [])]));
 let added = 0;
 for (const [s, [cat, list]] of Object.entries(EXTRA)) {
   for (const title of list.split(/,\s*/)) {
     if (known.has(compact(title))) continue;
     known.add(compact(title));
-    terms.push([`tg-${added}`, title, '', [catNo(src.categories.indexOf(cat))]]);
+    terms.push([`tg-${added}`, title, /^[A-Za-z]/.test(title) ? title : '', [catNo(src.categories.indexOf(cat))]]);
     subject.push(SUBJECTS.indexOf(s));
     tally[s] = (tally[s] || 0) + 1;
     added++;

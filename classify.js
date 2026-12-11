@@ -11,7 +11,9 @@
   'use strict';
 
   const MAX_TERMS_SHOWN = 8;
-  const MIN_MATCHES = 5;
+  // 확신 기준(실제 학생 보고서 검증 후 강화): 잡힌 용어 6개 이상, 1위 3개 이상,
+  // 1위가 2위의 1.5배 이상이면서 2개 이상 많아야 한다. 2:2 동점이 확신으로 나오던 문제를 막는다.
+  const MIN_MATCHES = 6, MIN_TOP = 3, LEAD_RATIO = 1.5, LEAD_GAP = 2;
   const COMPACT_MIN = 4, COMPACT_MAX = 12;
   const base = new URL('.', document.currentScript ? document.currentScript.src : location.href);
   let enginePromise = null;
@@ -79,10 +81,10 @@
     const ranked = [...bySubject.entries()]
       .map(([subject, terms]) => ({ subject, count: terms.length, terms: terms.slice(0, MAX_TERMS_SHOWN) }))
       .sort((a, b) => b.count - a.count || a.subject.localeCompare(b.subject));
-    // 뷰어 estimateDocumentFields와 같은 기준(1위 대비 15% 이상, 과목당 2개 이상, 고른 과목이 전체의 40% 이상)이되
-    // 최소 용어 수만 10 → 5. 뷰어 기준은 논문용이라 짧은 고교 보고서는 대부분 '확신 못 함'이 됐다.
+    // 함께 보여 줄 과목은 뷰어 estimateDocumentFields 기준(1위 대비 15% 이상, 과목당 2개 이상, 고른 과목이 전체의 40% 이상)
     let subjects = [];
-    if (matched >= MIN_MATCHES) {
+    const top1 = ranked[0] ? ranked[0].count : 0, top2 = ranked[1] ? ranked[1].count : 0;
+    if (matched >= MIN_MATCHES && top1 >= MIN_TOP && top1 >= top2 * LEAD_RATIO && top1 - top2 >= LEAD_GAP) {
       const top = ranked[0].count;
       subjects = ranked.filter((r) => r.count >= 2 && r.count / top >= 0.15).slice(0, 3);
       if (subjects.reduce((n, r) => n + r.count, 0) / matched < 0.4) subjects = [];
@@ -147,7 +149,8 @@
         const r = await classify(md);
         const top = r.ranked[0];
         const auto = r.confident ? r.subjects.filter((x) => x.count / r.subjects[0].count >= FUSION_SHARE) : [];
-        const shown = auto.length ? auto : top ? [top] : [];
+        // 확신이 없을 때는 1위와 1개 차이 이내인 과목을 함께 후보로 보여 준다(근소한 1위 하나만 권하면 틀린 쪽으로 이끈다)
+        const shown = auto.length ? auto : top ? r.ranked.filter((x) => x.count >= top.count - 1).slice(0, 3) : [];
         const why = shown.length ? ' (근거 용어: ' + shown.map((x) => x.terms.slice(0, shown.length > 1 ? 2 : 4).join(', ')).join(' / ') + ')' : '';
         if (!r.ok) status.textContent = r.error + ' 분야는 직접 골라 주세요.';
         else if (state.source === 'user') {
@@ -160,7 +163,7 @@
         } else {
           setValue([], '');
           status.textContent = top
-            ? `학술 용어가 적어 자동으로 고르지 못했어요. 가장 가까워 보이는 건 ${q([top.subject], '이에요', '예요')}${why}. 직접 골라 주세요.`
+            ? `분야를 가를 만큼 학술 용어가 충분하지 않아 자동으로 고르지 못했어요. ${shown.length > 1 ? '후보는 ' + q(shown.map((x) => x.subject), '이에요', '예요') : '가장 가까워 보이는 건 ' + q([top.subject], '이에요', '예요')}${why}. 직접 골라 주세요.`
             : '분야를 알 만한 용어를 찾지 못했어요. 직접 골라 주세요.';
         }
         return r;
