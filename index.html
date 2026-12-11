@@ -97,7 +97,7 @@ body{word-break:keep-all;overflow-wrap:anywhere}
 #sheetBody{overflow-y:auto;padding:var(--s3) var(--s4) var(--s6);touch-action:pan-y;overscroll-behavior:contain}#sheetBody .card{margin:0}
 @media(min-width:761px){#sheet{width:560px;margin:0 auto}}
 @media(prefers-reduced-motion:reduce){.btn:active,.node:active,.cand:active,#tabbar a:active{transform:none}}
-#myTree,#myStat{max-width:820px}.zone{margin-top:var(--s6)}.zone-h{font-size:18px;margin:0 0 var(--s3);padding-bottom:var(--s2);border-bottom:1px solid var(--line)}
+#myTree{max-width:820px}#myStat,#myGap{max-width:none}.zone{margin-top:var(--s6)}.zone-h{font-size:18px;margin:0 0 var(--s3);padding-bottom:var(--s2);border-bottom:1px solid var(--line)}
 .tl{list-style:none;margin:0;padding:0 0 0 var(--s7);position:relative}.tl::before{content:"";position:absolute;left:11px;top:6px;bottom:6px;width:2px;background:var(--line)}
 .tl-i{position:relative;margin:0 0 var(--s3)}.tl-b{position:absolute;left:-23px;top:16px;width:12px;height:12px;border-radius:50%;border:2px solid var(--line-strong);background:var(--bg)}.tl-b.on{border-color:var(--acc);background:var(--acc)}
 .node{display:grid;gap:var(--s1);width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line-strong);border-radius:3px;padding:var(--s3) var(--s3);cursor:pointer;min-height:44px}
@@ -338,9 +338,13 @@ main p,main li{text-wrap:pretty}main p{margin-bottom:clamp(var(--s3),1.1vw,var(-
 #sheet.full #sheetBody,#sheet.full #sheetBody p,#sheet.full .dsec .chk{font-size:1rem}
 #sheet.full .dsec{margin-top:var(--s8);padding-top:var(--s5);gap:var(--s3)}#sheet.full .dsec h3{font:700 1.25rem/1.35 var(--serif);letter-spacing:-.01em}
 .stat{margin:var(--s5) 0}.stat h3{font-family:var(--serif);font-size:1.1875rem;margin:var(--s6) 0 var(--s3)}
-.skey{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s3);max-width:640px;margin:0 0 var(--s3)}.skey div{display:flex;flex-direction:column-reverse}.skey dd{margin:0;font-family:var(--serif);font-weight:700;font-size:2.25rem;line-height:1.1;color:var(--ink)}.skey dt{font-size:13px;line-height:1.35;color:var(--mute)}@media(max-width:600px){.skey dd{font-size:1.75rem}.skey dt{font-size:12px}}
+.skey{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s3);margin:0 0 var(--s3)}.skey div{display:flex;flex-direction:column-reverse}.skey dd{margin:0;font-family:var(--serif);font-weight:700;font-size:2.25rem;line-height:1.1;color:var(--ink)}.skey dt{font-size:13px;line-height:1.35;color:var(--mute)}@media(max-width:600px){.skey dd{font-size:1.75rem}.skey dt{font-size:12px}}
 .sdl{display:grid;grid-template-columns:max-content 1fr;gap:var(--s2) var(--s5);margin:0}.sdl div{display:contents}.sdl dt{color:var(--mute)}.sdl dd{margin:0;color:var(--ink)}
-.sbar{display:inline-block;width:96px;height:4px;margin-right:var(--s2);vertical-align:middle}.sbar span{display:block;height:4px;background:var(--acc)}.sarr{color:var(--gold)}.statu{margin:0;padding-left:var(--s5)}.statu li{margin:0 0 var(--s1)}
+.sbar{display:inline-block;width:96px;height:4px;margin-right:var(--s2);vertical-align:middle}
+.smeta{margin:0 0 var(--s4)}.sgrid{display:grid;grid-template-columns:1fr;gap:var(--s5) 32px;align-items:start;margin-top:var(--s3)}.sc{min-width:0;font-size:.9375rem;line-height:1.5}.sc h3{font-family:var(--serif);font-size:1.0625rem;margin:0 0 var(--s2)}.sc p,.sc ul{margin:0 0 var(--s1)}.sc .sdl{gap:2px var(--s4)}.statu{padding-left:var(--s4)}.statu li{margin:0 0 2px}
+.sdist dd{display:flex;align-items:center;gap:var(--s2)}.sdist .sbar{flex:1;width:auto;margin:0}.sdist .sn{flex:none;min-width:3em}
+@media(min-width:768px){.sgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.sc.w2{grid-column:span 2}}
+@media(min-width:1280px){.sgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}.sbar span{display:block;height:4px;background:var(--acc)}.sarr{color:var(--gold)}.statu{margin:0;padding-left:var(--s5)}.statu li{margin:0 0 var(--s1)}
 .lockl{display:flex;align-items:center;gap:var(--s1);color:var(--mute);margin:0 0 var(--s2)}#snLock{gap:var(--s1)}
 .findf{margin:var(--s3) 0 var(--s2);max-width:none}.findf input{width:100%;max-width:none}#findChips{gap:var(--s2);margin-top:var(--s2)}#findChips:empty{display:none}.fh{font-size:1.0625rem;margin:var(--s5) 0 var(--s2)}
 /* 자세히 재구성: 머리줄은 '‹ 뒤로'만, 본문 h1·메타·흐름·질문 인용 */
@@ -356,7 +360,7 @@ main p,main li{text-wrap:pretty}main p{margin-bottom:clamp(var(--s3),1.1vw,var(-
 .dslots{list-style:none;margin:var(--s3) 0 0;padding:0;display:grid;gap:var(--s2)}.dslots b{font-weight:600}.dmiss{margin:var(--s3) 0 0}
 .dlab{display:grid;gap:var(--s1);margin:var(--s3) 0 0;font-size:.9375rem}.drow{display:flex;align-items:center;gap:var(--s2)}.drow input{flex:1}.dsaved{font-size:.8125rem;color:var(--mute);white-space:nowrap}
 .dmore{margin:var(--s3) 0 0}.dmore summary{font-size:.9375rem;color:var(--mute);cursor:pointer}#pfSave{margin-top:var(--s4)}
-.gap{margin:var(--s6) 0}.gap h3{font-family:var(--serif);font-size:1.1875rem;margin:var(--s6) 0 var(--s3)}.gap .btn{margin-top:var(--s5)}.gapnote{margin-top:var(--s5)}.linkb{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.gap{margin:var(--s6) 0}.gtal{margin:0 0 var(--s3);padding-left:var(--s4);font-family:var(--serif);color:var(--ink)}.gap h3{font-family:var(--serif);font-size:1.1875rem;margin:var(--s6) 0 var(--s3)}.gap .btn{margin-top:var(--s5)}.gapnote{margin-top:var(--s5)}.linkb{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 #printSheet{position:fixed;inset:0;z-index:60;overflow:auto;background:var(--bg);color:var(--ink);padding:var(--s6) max(var(--s4),calc((100% - 72ch)/2))}#printSheet h1{font-size:1.75rem}#printSheet h2{font-size:1.25rem;margin:var(--s6) 0 var(--s3)}.prow{display:flex;gap:var(--s3);margin-bottom:var(--s5)}
 @media print{body.printing>*:not(#printSheet){display:none!important}#printSheet{position:static;padding:0;overflow:visible;font-size:11pt}#printSheet .noprint{display:none}#printSheet h1{font-size:18pt;margin:0 0 6pt}#printSheet h2{font-size:13pt;margin:12pt 0 4pt}#printSheet h3{font-size:11pt;margin:8pt 0 3pt}@page{size:A4;margin:14mm}}
 </style>
@@ -441,6 +445,7 @@ main p,main li{text-wrap:pretty}main p{margin-bottom:clamp(var(--s3),1.1vw,var(-
      출처: ①지금은 주제 목록을 개념 태그로 연결 ②자료를 산 뒤엔 선배 갈래 2 + 주제 목록 2 ③데이터가 쌓이면 학생들이 실제 고른 길. 고른 것만 기록(안 고른 후보는 기록하지 않음). 갈래마다 출처 표시. -->
 <section id="v-my" hidden>
 <h1 tabindex="-1">흩어진 개념을 잇는 별자리, ENGRAM</h1>
+<p class="small" id="myGoal"></p>
 <p class="mute small" id="myHint"></p>
 <div id="myStat"></div>
 <div id="myGap" class="gap"></div>
@@ -1052,29 +1057,28 @@ console.assert(GR.reduce((n,g)=>n+byG(g).length,0)+noG===rs.length,'학년별 �
 console.assert(cats.reduce((n,c)=>n+c[1],0)===rs.length,'과목 분포 합계 = 전체 탐구 수');
 console.assert(filled+Object.values(slots).reduce((n,v)=>n+v,0)===rs.length*5,'채운 칸 + 빈 칸 = 탐구 수 × 5');
 const li=a=>a.map(x=>`<li>${x}</li>`).join(''),row=(k,v)=>`<div><dt>${k}</dt><dd>${v}</dd></div>`,cmax=cats.length?cats[0][1]:1,more=(a,n)=>a.length>n?`<li>외 ${a.length-n}개</li>`:'';
+const cell=(h,b,w)=>`<section class="sc${w?' w2':''}"><h3>${h}</h3>${b}</section>`;
 const sec=[
-rs.every(r=>r.sample)?'<p class="small" style="margin:0 0 var(--s2)">예시 탐구 기준입니다.</p>':'',
-`<dl class="sdl">${row('대주제',esc(theme))}${rs.length>done.length?row('시작 전',(rs.length-done.length)+'개'):''}${row('최근 활동',fmtD(last.created)+' '+esc(last.title))}</dl>`,
-`<h3>학년별</h3><dl class="sdl">${GR.map(g=>{const x=byG(g);return row(g,x.length+'개'+(x.length?': '+[...new Set(x.map(r=>r.subject))].map(esc).join(', '):''))}).join('')}${noG?row('학년 없음',noG+'개'):''}</dl>`,
-`<h3>과목 분포</h3><dl class="sdl">${cats.map(([c,n])=>row(subjIcon(c)+' '+esc(c),`<span class="sbar"><span style="width:${Math.round(n/cmax*100)}%"></span></span>${n}개`)).join('')}</dl>`,
-tops.length?`<h3>자주 나온 개념</h3><dl class="sdl">${tops.map(([g,n])=>row(esc(g),n+'개 탐구')).join('')}</dl>`:'',
-`<h3>흐름 줄기</h3>${stems.length?`<ul class="small statu">${li(stems.slice(0,5).map(c=>`${c.map(r=>esc(r.title)).join(' <span class="sarr">→</span> ')} (<b>${c.length}단계</b>)`))}${more(stems,5)}</ul>`:'<p class="small" style="margin:0">아직 이어진 줄기가 없습니다.</p>'}`,
-`<h3>연결 방식</h3><p class="small" style="margin:0">${links.length?`심화 ${rc('deep')}번, 확장 ${rc('wide')}번, 융합 ${rc('fuse')}번입니다.${noWhy?` 이유를 고르지 않은 연결이 ${noWhy}개 있습니다.`:''}${rc('fuse')?'':' 다른 과목과 이은 탐구가 아직 없습니다.'}`:'아직 이어진 탐구가 없습니다.'}</p>`,
-open.length?`<h3>이어 갈 수 있는 탐구</h3><ul class="small statu">${li(open.slice(0,6).map(r=>esc(r.title)))}${more(open,6)}</ul>`:'',
-`<h3>채운 칸</h3><p class="small" style="margin:0">${rs.length*5}칸 중 ${filled}칸을 채웠습니다.${empt.length?` 비어 있는 칸이 가장 많은 항목은 ${empt.map(([k,n])=>`${k}(${n}개 탐구)`).join(', ')}입니다.`:''}</p>`,
-tg.length?`<h3>목표 대학 권장 과목</h3><ul class="small statu">${li(tg.map(x=>`${esc(x.t.univ)} ${esc(x.t.dept)}: ${x.gaps.length?`내 탐구에 아직 나오지 않은 과목은 ${x.gaps.map(g=>esc(g.item)).join(', ')}입니다.`:'권장 과목이 모두 탐구에 나왔습니다.'} <a href="${safeUrl(x.u.source)}" target="_blank" rel="noopener">출처</a>`))}</ul>`:''
+cell('학년별',`<dl class="sdl">${GR.map(g=>{const x=byG(g);return row(g,x.length+'개'+(x.length?': '+[...new Set(x.map(r=>r.subject))].map(esc).join(', '):''))}).join('')}${noG?row('학년 없음',noG+'개'):''}</dl>`),
+cell('과목 분포',`<dl class="sdl sdist">${cats.map(([c,n])=>row(subjIcon(c)+' '+esc(c),`<span class="sbar"><span style="width:${Math.round(n/cmax*100)}%"></span></span><span class="sn">${n}개</span>`)).join('')}</dl>`),
+tops.length?cell('자주 나온 개념',`<dl class="sdl">${tops.map(([g,n])=>row(esc(g),n+'개 탐구')).join('')}</dl>`):'',
+cell('흐름 줄기',(stems.length?`<ul class="statu">${li(stems.slice(0,5).map(c=>`${c.map(r=>esc(r.title)).join(' <span class="sarr">→</span> ')} (<b>${c.length}단계</b>)`))}${more(stems,5)}</ul>`:'<p>아직 이어진 줄기가 없습니다.</p>')+`<p>${links.length?`연결: 심화 ${rc('deep')}번, 확장 ${rc('wide')}번, 융합 ${rc('fuse')}번입니다.${noWhy?` 이유를 고르지 않은 연결이 ${noWhy}개 있습니다.`:''}${rc('fuse')?'':' 다른 과목과 이은 탐구가 아직 없습니다.'}`:''}</p>`,1),
+open.length?cell('이어 갈 수 있는 탐구',`<ul class="statu">${li(open.slice(0,6).map(r=>esc(r.title)))}${more(open,6)}</ul>`):''
 ].filter(Boolean).join('');
 const kn=(n,l)=>`<div><dd>${n}</dd><dt>${l}</dt></div>`;
-return `<div class="stat"><dl class="skey">${kn(done.length,'탐구')}${kn(ch.length,'가장 긴 흐름 단계')}${kn(subs.size,'다룬 과목')}${kn(open.length,'이어 갈 수 있는 탐구')}</dl><details><summary>흐름 요약 보기</summary>${sec}<p class="small mute" style="margin:var(--s3) 0 0">기록에 적힌 과목·학년·연결·글자만 세서 쓴 요약입니다. 평가가 아닙니다.</p></details></div>`};
+return `<div class="stat"><dl class="skey">${kn(done.length,'탐구')}${kn(ch.length,'가장 긴 흐름 단계')}${kn(subs.size,'다룬 과목')}${kn(open.length,'이어 갈 수 있는 탐구')}</dl><p class="small mute smeta">${rs.every(r=>r.sample)?'예시 탐구 기준입니다. ':''}대주제 ${esc(theme)}${rs.length>done.length?` · 시작 전 ${rs.length-done.length}개`:''} · 최근 활동 ${fmtD(last.created)} ${esc(last.title)}</p><details open><summary>흐름 요약 보기</summary><div class="sgrid">${sec}</div><p class="small mute" style="margin:var(--s3) 0 0">기록에 적힌 과목·학년·연결·글자만 세서 쓴 요약입니다. 평가가 아닙니다.</p></details></div>`};
 const nodeHtml=r=>{const p=byId(r.parent),kids=S.reports.filter(x=>x.parent===r.id),open=r.id===sel;
 return `<li class="tl-i"><span class="tl-b${open?' on':''}" aria-hidden="true"></span><button type="button" class="node${open?' on':''}" data-node="${esc(r.id)}" aria-expanded="${open}"><span class="node-t">${esc(r.title)}</span><span class="node-g">${tg(r.subject)}${r.sample?tg('예시'):''}${r.status==='plan'?tg('시작 전'):''}</span></button>${open&&!isPhone()?'<div id="detail" class="node-body"></div>':''}</li>`};
 const hRow=(r,main)=>`<li><button type="button" class="hrow" data-open="${esc(r.id)}"><b>${esc(main)}</b><span class="small mute">${esc(r.title===main?r.subject:r.title)} · ${esc((r.acts||[])[0]||r.subject)} · 채운 칸 ${fillN(r)}/5</span><span class="small mute hdate">${esc(fmtD(r.created))}</span></button></li>`;
 /* 목표 학과와 비교: 대학 원문(UNIV) 권장 과목을 내 탐구(예시 제외) 과목과 맞댐. 사실만 적고 판단은 쓰지 않음 */
 const recPool=item=>{const l=mentions(item);return l.length?l:/진로/.test(item)?CAREER:[]};
+const tgU=()=>tgts().map(t=>({t,u:uData(t)})).filter(x=>x.u); /* 원문(UNIV)을 확인한 목표 학과만 */
+const recHit=subj=>{const o=[];tgU().forEach(({t,u})=>u.courses.recommended.forEach(i=>{if(recPool(i).includes(subj))o.push({t,i})}));return o};
+const shortU=x=>x.replace(/대학교$/,'대');
 const gapOf=rs=>{const mine=new Set(rs.map(r=>r.subject));return tgts().map((t,k)=>{const u=uData(t);if(!u)return {t,k,u:null};const rec=u.courses.recommended,rows=rec.map(item=>({...recGap(item,mine),reps:rs.filter(r=>recPool(item).includes(r.subject))})),came=rows.filter(x=>x.ok),not=rows.filter(x=>!x.ok);
 console.assert(came.length+not.length===rec.length,'나온 과목 + 안 나온 과목 = 권장 과목',t.dept);return {t,k,u,rec,came,not}})};
 const gapHtml=(rs,print)=>{const g=gapOf(rs);if(!g.length)return `<p>설정에서 목표 대학을 고르면 비교가 나타납니다. <a href="#settings">목표 대학 고르기</a></p>`;
-return g.map(({t,k,u,rec,came,not})=>`<h3>${k+1}지망 ${esc(t.univ)} ${esc(t.dept)}</h3>${!u?'<p class="small">이 학과는 대학 원문을 아직 확인하지 않았습니다.</p>':`<dl class="sdl"><div><dt>대학 권장 과목</dt><dd>${rec.map(esc).join(', ')}</dd></div><div><dt>내 탐구에 나온 과목</dt><dd>${came.length?came.map(x=>`${esc(x.item)}${x.note?` (${esc(x.note)})`:''}: ${x.reps.map(r=>print?esc(r.title):`<button type="button" class="linkb" data-open="${esc(r.id)}">${esc(r.title)}</button>`).join(', ')}`).join('<br>'):'없음'}</dd></div><div><dt>아직 나오지 않은 과목</dt><dd>${not.length?not.map(x=>esc(x.item)+(x.note&&x.note!=='내 탐구에 아직 없습니다'?` (${esc(x.note)})`:'')).join(', '):'없음'}</dd></div><div><dt>출처</dt><dd>${print?esc(u.source):`<a href="${safeUrl(u.source)}" target="_blank" rel="noopener">대학 원문</a>`}</dd></div></dl>`}`).join('')+'<p class="small mute gapnote">대학 공개 자료와 내 기록을 비교한 표입니다. 입학 결과와는 관계가 없습니다.</p>'};
+return g.map(({t,k,u,rec,came,not})=>`<h3>${k+1}지망 ${esc(t.univ)} ${esc(t.dept)}</h3>${u&&u.talent&&u.talent.text?`<blockquote class="gtal">${esc(u.talent.text)}${u.talent.source?` <a href="${safeUrl(u.talent.source)}" target="_blank" rel="noopener">인재상 원문</a>`:''}</blockquote>`:''}${!u?'<p class="small">이 학과는 대학 원문을 아직 확인하지 않았습니다.</p>':`<dl class="sdl"><div><dt>대학 권장 과목</dt><dd>${rec.map(esc).join(', ')}</dd></div><div><dt>내 탐구에 나온 과목</dt><dd>${came.length?came.map(x=>`${esc(x.item)}${x.note?` (${esc(x.note)})`:''}: ${x.reps.map(r=>print?esc(r.title):`<button type="button" class="linkb" data-open="${esc(r.id)}">${esc(r.title)}</button>`).join(', ')}`).join('<br>'):'없음'}</dd></div><div><dt>아직 나오지 않은 과목</dt><dd>${not.length?not.map(x=>esc(x.item)+(x.note&&x.note!=='내 탐구에 아직 없습니다'?` (${esc(x.note)})`:'')).join(', '):'없음'}</dd></div><div><dt>출처</dt><dd>${print?esc(u.source):`<a href="${safeUrl(u.source)}" target="_blank" rel="noopener">대학 원문</a>`}</dd></div></dl>`}`).join('')+'<p class="small mute gapnote">대학 공개 자료와 내 기록을 비교한 표입니다. 입학 결과와는 관계가 없습니다.</p>'};
 const renderGap=()=>{const rs=S.reports.filter(r=>!r.sample);$('#myGap').innerHTML=`<h2>목표 학과와 비교</h2>${gapHtml(rs)}${tgts().length?'<button type="button" class="btn ghost" id="gapPrint">보호자에게 보여 주기</button>':''}`;const b=$('#gapPrint');if(b)b.onclick=printOpen};
 const printOpen=()=>{const rs=S.reports.filter(r=>!r.sample),by={};rs.forEach(r=>{const k=/^[123]-[12]/.test(r.term||'')?`고${r.term[0]} ${r.term[2]}학기`:'학기 미정';(by[k]=by[k]||[]).push(r)});const p=$('#printSheet');
 p.innerHTML=`<div class="prow noprint"><button type="button" class="btn acc" id="prGo">인쇄</button><button type="button" class="btn ghost" id="prX">닫기</button></div><h1>ENGRAM 탐구 요약</h1><h2>목표 학과와 비교</h2>${gapHtml(rs,1)}<h2>학기별 탐구</h2>${Object.keys(by).length?`<dl class="sdl">${Object.keys(by).sort().map(k=>`<div><dt>${k}</dt><dd>${by[k].map(r=>`${esc(r.title)} (${esc(r.subject)})`).join('<br>')}</dd></div>`).join('')}</dl>`:'<p class="small">아직 탐구가 없습니다.</p>'}`;
@@ -1094,7 +1098,7 @@ const detPage=(r,d,nc,pf,pr)=>{const ss=sents(r.body||''),meta=[GRADE(r),r.subje
 const used=new Set(),found=d.filter(x=>x[1]).map(([k])=>{const t=k==='질문'?r.q||'':ss.find(x=>SLOT_RE[k]?.test(x)&&!used.has(x))||ss.find(x=>SLOT_RE[k]?.test(x))||'';used.add(t);return [k,t]}),miss=d.filter(x=>!x[1]).map(x=>x[0]);
 const can=r.sample?[]:shown().filter(x=>x.id!==r.id&&!basesOf(r).includes(x)&&!deepsOf(r).includes(x)),sv=memoSaved&&memoSaved.id===r.id&&Date.now()-memoSaved.t<60000;
 return `<h1 class="dh1" tabindex="-1">${esc(r.title)}</h1>
-<p class="dmeta">${subjIcon(r.subject,16)} ${meta.map(esc).join(' · ')}</p>
+<p class="dmeta">${subjIcon(r.subject,16)} ${meta.map(esc).join(' · ')}</p>${(h=>h.length?`<p class="dmeta">목표 학과 권장 과목과 닿는 곳: ${h.map(x=>`${esc(shortU(x.t.univ))} ${esc(x.t.dept)} ‘${esc(x.i)}’`).join(', ')}</p>`:'')(recHit(r.subject))}
 <p class="dflow">${pr?`<button type="button" class="dlink" data-go="${esc(pr.id)}">${esc(pr.title)}</button> <span aria-hidden="true">←</span> `:''}<b>지금</b> <span aria-hidden="true">→</span> <button type="button" class="dlink dnext" id="dNext">${esc(nextT||'다음 탐구 이어 올리기')}</button></p>
 ${pr&&pr.q?`<p class="dprevq">${esc(GRADE(pr))} 때 이렇게 물었습니다: ‘${esc(pr.q)}’</p>`:''}
 ${qq?`<blockquote class="dq">${esc(qq)}</blockquote>`:''}
@@ -1109,7 +1113,7 @@ ${can.length?`<label class="dlab">기초 탐구 더 잇기<select id="addBase"><
 ${nc.length?`<section class="dsec"><h3>이어 갈 다음 탐구</h3>${nc.map((c,i)=>`<div class="nxr"><div><span class="small mute">${esc(c.x.subj)}</span><br><b class="small">${esc(c.x.title)}</b></div><div class="row" style="flex-wrap:nowrap"><button class="btn" data-start="${esc(c.x.id)}" data-rank="${i+1}">시작</button><button class="btn ghost" data-save="${esc(c.x.id)}" data-rank="${i+1}">${(S.saved||[]).includes(c.x.id)?'찜함':'찜'}</button></div></div>`).join('')}</section>`:''}`};
 const renderMy=()=>{const mine=S.reports.filter(r=>!r.sample);$('#myHome').innerHTML=homeSum();
 $('#myHint').textContent=mine.length?'기록은 이 브라우저에만 저장됩니다.':!S.reports.length?'아직 탐구가 없습니다. 오른쪽 위에서 보고서를 올리면 여기에 쌓입니다.':'지금은 예시를 보여 주고 있습니다. 오른쪽 위에서 보고서를 올리면 내 기록으로 바뀝니다.';
-$('#myStat').innerHTML=myStatus(shown());renderGap();
+$('#myStat').innerHTML=myStatus(shown());renderGap();{const ts=tgts();$('#myGoal').innerHTML=ts.length?`<a href="#my/gap">목표: ${esc(shortU(ts[0].univ))} ${esc(ts[0].dept)}${ts.length>1?` 외 ${ts.length-1}곳`:''}</a>`:'<a href="#settings">목표 대학 고르기</a>'}
 drawTree($('#mySvg'),shown(),{sel:sel||focus,fresh,bands:true,click:gClick});
 const r=byId(sel),host=$('#myDetailHost');host.innerHTML=r&&isPhone()?'<div id="detail"></div>':''; /* 휴대폰: 노드 펼침은 바텀 시트로 */
 setArrows(sel||focus);zoomTo(sel||focus);
@@ -1188,7 +1192,8 @@ log('report_submitted',{report_id:pending.id,subject:pending.subject,term:pendin
 renderStep2()};
 const renderStep2=()=>{const c=linkCands(pending);let pick=-1,rel='',why='';
 $('#step1').hidden=true;const s2=$('#step2');s2.hidden=false;upStep(3);
-const paint=(focusIdx)=>{s2.innerHTML=`<h1 tabindex="-1">어느 탐구에서 이어졌습니까?</h1><p id="candDesc">${c.length?`“${esc(pending.title)}”과 가장 가까운 이전 탐구입니다. 하나를 고르거나 새로 시작합니다.`:'아직 이어 붙일 내 탐구가 없습니다. 첫 탐구로 저장합니다.'}</p>
+const own=S.reports.filter(r=>!r.sample),bef=new Set(own.map(r=>r.subject)),aft=new Set([...bef,pending.subject]),newly=[...new Set(tgU().flatMap(({u})=>u.courses.recommended.filter(i=>!recGap(i,bef).ok&&recGap(i,aft).ok)))];
+const paint=(focusIdx)=>{s2.innerHTML=`${newly.length?`<p class="small">이 탐구로 목표 학과 권장 과목 중 ${newly.map(i=>`‘${esc(i)}’`).join(', ')}이(가) 처음 채워졌습니다.</p>`:''}<h1 tabindex="-1">어느 탐구에서 이어졌습니까?</h1><p id="candDesc">${c.length?`“${esc(pending.title)}”과 가장 가까운 이전 탐구입니다. 하나를 고르거나 새로 시작합니다.`:'아직 이어 붙일 내 탐구가 없습니다. 첫 탐구로 저장합니다.'}</p>
 <div role="radiogroup" aria-labelledby="candDesc">
 ${c.map((x,i)=>`<button type="button" class="cand" role="radio" data-i="${i}" aria-checked="${pick===i}" aria-pressed="${pick===i}" tabindex="${pick===i?0:-1}"><span class="rank">${i+1}</span><span><span class="small mute">${esc(x.r.subject)} ${x.r.sample?tg('예시'):''}</span><br><b>${esc(x.r.title)}</b><br><span class="small">${x.shared.length?'겹치는 개념: '+x.shared.map(esc).join(', '):'같은 과목 또는 최근 탐구'}</span></span></button>`).join('')}
 <button type="button" class="cand" role="radio" data-i="-1" aria-checked="${pick===-1}" aria-pressed="${pick===-1}" tabindex="${pick===-1?0:-1}"><span class="rank">0</span><span><b>이어진 탐구 없음</b><br><span class="small">새 탐구로 시작합니다</span></span></button>
@@ -1294,10 +1299,10 @@ return {x,i,shared,fresh,bonus,score:+(shared.length/x.tags.length*.7+bonus).toF
 return a.sort(sort==='new'?(p,q)=>q.fresh.length/q.x.tags.length-p.fresh.length/p.x.tags.length||q.shared.length-p.shared.length||p.i-q.i:(p,q)=>q.score-p.score||p.i-q.i)};
 const chipScore=q=>{const one=q.length<2,m=w=>one?w.startsWith(q):w.includes(q)||q.includes(w);
 return Object.keys(LEX).map(k=>[k,(m(k)?3:0)+LEX[k].filter(m).length*2+(one?0:LIB.filter(x=>x.tags.includes(k)&&x.title.includes(q)).length)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,6).map(x=>x[0])};
-const personal=c=>{const own=S.reports.filter(r=>!r.sample),last=own.reduce((m,r)=>!m||r.created>m.created?r:m,null),cat=last&&catOf(last.subject),t=tgts()[0],
-u=t&&uData(t),tsub=new Set(u?u.courses.recommended.flatMap(mentions):[]),mineHas=S.reports.some(r=>r.title===c.x.title);
-const ps=c.score+(tsub.has(c.x.subj)?.25:0)+(cat&&catOf(c.x.subj)===cat?.1:0)+((S.saved||[]).includes(c.x.id)?.05:0)-(mineHas?1:0);
-const pwhy=mineHas?'이미 내 탐구에 있습니다':c.shared.length?`내 탐구와 겹치는 개념: ${c.shared.slice(0,2).join(', ')}`:tsub.has(c.x.subj)?`목표 학과 권장 과목: ${c.x.subj}`:cat&&catOf(c.x.subj)===cat?`최근 다룬 ${cat} 쪽 주제`:'새로 넓혀 볼 주제';
+const personal=c=>{const own=S.reports.filter(r=>!r.sample),last=own.reduce((m,r)=>!m||r.created>m.created?r:m,null),cat=last&&catOf(last.subject),
+tsub=new Set(tgU().flatMap(({u})=>u.courses.recommended.flatMap(recPool))),mineHas=S.reports.some(r=>r.title===c.x.title);
+const ps=c.score+(tsub.has(c.x.subj)?.4:0)+(cat&&catOf(c.x.subj)===cat?.1:0)+((S.saved||[]).includes(c.x.id)?.05:0)-(mineHas?1:0);
+const pwhy=mineHas?'이미 내 탐구에 있습니다':tsub.has(c.x.subj)?`목표 학과 권장 과목: ${c.x.subj}`:c.shared.length?`내 탐구와 겹치는 개념: ${c.shared.slice(0,2).join(', ')}`:cat&&catOf(c.x.subj)===cat?`최근 다룬 ${cat} 쪽 주제`:'새로 넓혀 볼 주제';
 return {...c,ps,pwhy}};
 let fc=null;
 const renderFind=()=>{const q=$('#findQ').value.trim();if(!q){fc=null;$('#findChips').innerHTML='';$('#findStatus').textContent='';$('#findTopics').innerHTML='';renderSeniors();return 0}
