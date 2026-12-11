@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://genius-club.org; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://genius-club.org https://huggingface.co https://*.cdn.hf.co https://cdn.jsdelivr.net; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <title>ENGRAM : Every Note Grows into a Research Atlas of Mind</title>
 <link rel="icon" type="image/svg+xml" id="fav">
 <meta name="description" content="고등학생이 자기 탐구보고서를 올리고 이전 탐구와 이어 심화해 가는 웹 앱. ENGRAM : Every Note Grows into a Research Atlas of Mind.">
@@ -360,7 +360,7 @@ main p,main li{text-wrap:pretty}main p{margin-bottom:clamp(var(--s3),1.1vw,var(-
 .dslots{list-style:none;margin:var(--s3) 0 0;padding:0;display:grid;gap:var(--s2)}.dslots b{font-weight:600}.dmiss{margin:var(--s3) 0 0}
 .dlab{display:grid;gap:var(--s1);margin:var(--s3) 0 0;font-size:.9375rem}.drow{display:flex;align-items:center;gap:var(--s2)}.drow input{flex:1}.dsaved{font-size:.8125rem;color:var(--mute);white-space:nowrap}
 .dmore{margin:var(--s3) 0 0}.dmore summary{font-size:.9375rem;color:var(--mute);cursor:pointer}#pfSave{margin-top:var(--s4)}
-.gap{margin:var(--s6) 0}.gtal{margin:0 0 var(--s3);padding-left:var(--s4);font-family:var(--serif);color:var(--ink)}.gap h3{font-family:var(--serif);font-size:1.1875rem;margin:var(--s6) 0 var(--s3)}.gapnote{margin-top:var(--s5)}.linkb{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.mlp{margin:var(--s2) 0 var(--s4)}.mlp progress{width:min(240px,100%);height:4px}.gap{margin:var(--s6) 0}.gtal{margin:0 0 var(--s3);padding-left:var(--s4);font-family:var(--serif);color:var(--ink)}.gap h3{font-family:var(--serif);font-size:1.1875rem;margin:var(--s6) 0 var(--s3)}.gapnote{margin-top:var(--s5)}.linkb{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -487,6 +487,7 @@ main p,main li{text-wrap:pretty}main p{margin-bottom:clamp(var(--s3),1.1vw,var(-
 <label>탐구 질문<input name="q" required maxlength="140" placeholder="무엇이 궁금했습니까?"></label>
 <label>보고서 요약 또는 본문<textarea name="body" required placeholder="방법, 결과, 한계, 남은 궁금증을 내 말로 적어 주십시오."></textarea></label>
 <fieldset id="upField"></fieldset>
+<div id="mlpBox" class="mlp" hidden aria-live="polite"></div>
 <p id="upFieldErr" class="err" role="alert" hidden>분야를 하나 이상 골라 주십시오.</p>
 <label>관련 활동 (내 말로, 한 줄에 하나)<textarea name="acts" style="min-height:80px" placeholder="예: 생명과학 동아리에서 효소 실험 설계"></textarea></label>
 <div class="row" id="upGo"><button class="btn acc">다음: 이전 탐구와 잇기</button><button type="button" class="btn ghost" id="upBack" hidden>이전</button></div>
@@ -624,6 +625,7 @@ main p,main li{text-wrap:pretty}main p{margin-bottom:clamp(var(--s3),1.1vw,var(-
 <div class="stcol" id="stL" hidden role="group" aria-label="기초 단계"></div><div class="stcol" id="stR" hidden role="group" aria-label="심화 단계"></div>
 <div id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetT" hidden><div class="grab" aria-hidden="true"><span></span></div><div class="sheet-h"><h2 id="sheetT" tabindex="-1"></h2><button type="button" class="btn ghost" id="sheetX">그래프</button></div><div id="sheetBody"></div></div>
 
+<script type="importmap">{"imports":{"@huggingface/transformers":"https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js"},"integrity":{"https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js":"sha384-xFDNfwR3J/vPYzGjMr1VSM8LHIcA+ii2Ha4x+6WAuISKpT9I0dxgF/mVQW+I0kSd"}}</script>
 <script src="convert.js"></script>
 <script src="classify.js"></script>
 <script>
@@ -1154,7 +1156,14 @@ f.body.value='감자 추출액에 과산화수소를 넣고 1분 동안 생긴 �
 let pending=null;
 /* 분야: 파일(기기 안에서 변환)·제목·질문·본문으로 자동 선택, 사용자가 빼거나 더함. 변환한 글은 분류에만 쓰고 저장하지 않음 */
 let fieldPick,convMd='',convSeq=0,bodyTimer,autoVals={}; /* autoVals: 지난번 파일에서 자동으로 채운 값 */
-const resetField=()=>{convMd='';autoVals={};$('#fileConv').hidden=true;$('#upFieldErr').hidden=true;fieldPick=TgClassify.picker($('#upField'),{name:'fields',onChange:v=>{if(v.length){$('#upFieldErr').hidden=true;upSubj?.setCat(v[0])}}})};
+/* 분야 후보(MLP): 파일을 올릴 때만 모델을 받음. 학생 글은 브라우저 안에서만 쓰고, 밖으로 나가는 요청은 모델·wasm 파일뿐 */
+let mlpP=null,mlpSeq=0;const mlpLoad=()=>mlpP||(mlpP=Promise.all([import('./engram.mjs'),fetch('models/field-mlp-v2.json').then(r=>{if(!r.ok)throw 0;return r.json()})]).catch(e=>{mlpP=null;throw e}));
+const mlpSuggest=async md=>{const box=$('#mlpBox'),my=++mlpSeq;box.hidden=false;box.innerHTML='<p class="small mute">분야 후보를 준비하는 중입니다. 처음 한 번만 1분 정도 걸립니다.</p><progress aria-label="분야 후보 준비"></progress>';
+try{const [m,model]=await mlpLoad(),top=(await m.classifyField(model,md)).slice(0,2);if(my!==mlpSeq)return;
+box.innerHTML=`<p class="small mute">이 글의 분야 후보입니다. 맞으면 눌러서 고르십시오.</p><div class="row">${top.map(x=>`<button type="button" class="btn ghost" data-mf="${esc(x.field)}" aria-pressed="${fieldPick.value.includes(x.field)}">${esc(x.field)}</button>`).join('')}</div>`;
+box.querySelectorAll('[data-mf]').forEach(b=>b.onclick=()=>{const f=b.dataset.mf,v=fieldPick.value;fieldPick.set(v.includes(f)?v.filter(x=>x!==f):[...v,f]);box.querySelectorAll('[data-mf]').forEach(c=>c.setAttribute('aria-pressed',fieldPick.value.includes(c.dataset.mf)))});log('field_mlp_shown',{fields:top.map(x=>x.field)})}
+catch(e){if(my===mlpSeq){box.hidden=true;box.innerHTML=''}}}; /* 실패하면 직접 고르기만 남김 */
+const resetField=()=>{convMd='';autoVals={};mlpSeq++;$('#mlpBox').hidden=true;$('#mlpBox').innerHTML='';$('#fileConv').hidden=true;$('#upFieldErr').hidden=true;fieldPick=TgClassify.picker($('#upField'),{name:'fields',onChange:v=>{if(v.length){$('#upFieldErr').hidden=true;upSubj?.setCat(v[0])}}});$('#upField p').textContent='분야를 직접 골라 주십시오. 파일을 올리면 후보 두 개를 아래에 보여 드립니다.'};
 resetField();
 let clsBusy=false,clsAgain=false;
 /* 분야 자동 분류는 껐음(1위 적중 39개 중 14개). 학생이 분야를 직접 고름 */
@@ -1175,7 +1184,7 @@ st.hidden=false;st.textContent='파일을 글자로 바꾸는 중입니다…';
 const r=await TgConvert.toMarkdown(file);if(seq!==convSeq)return;
 log('file_converted',{format:r.format,ok:r.ok,md_len:r.md.length});
 if(r.ok&&isRecordText(r.md)){st.textContent='학생부 서식이 보여서 이 파일은 읽지 않았습니다. 내가 쓴 보고서만 골라 주십시오.';f.file.value='';log('upload_blocked',{reason:'content_student_record'});return}
-if(r.ok){convMd=r.md;st.textContent=`파일에서 글자 ${r.md.length.toLocaleString()}자를 읽었습니다. ${r.warnings[r.warnings.length-1]||''}`;autoFill(r.md);upStep(2);$('#autoNote').hidden=false;f.title.focus()}
+if(r.ok){convMd=r.md;st.textContent=`파일에서 글자 ${r.md.length.toLocaleString()}자를 읽었습니다. ${r.warnings[r.warnings.length-1]||''}`;autoFill(r.md);upStep(2);$('#autoNote').hidden=false;f.title.focus();mlpSuggest(r.md)}
 else st.textContent=r.error+' 본문 칸에 직접 적어도 됩니다.'};
 f.body.addEventListener('input',()=>{clearTimeout(bodyTimer);bodyTimer=setTimeout(runClassify,800)});
 f.onsubmit=e=>{e.preventDefault();const fd=new FormData(f);const file=f.file.files[0];
