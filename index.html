@@ -254,6 +254,13 @@ h1,h2,h3{font-weight:700;letter-spacing:-.02em}
 .hgrid{display:grid;gap:12px;margin-top:12px}@media(min-width:900px){.hgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .hcard{margin:0!important}.hcard h2{font-size:1rem;margin:0 0 8px}.hl{margin:0;padding-left:18px;display:grid;gap:6px;font-size:.9375rem}
 .gbtn{width:100%;justify-content:center;margin-top:12px}
+/* 탐구 흐름은 전체 화면: 위 메뉴·아래 탭 없이 그래프만 */
+#v-graph:not([hidden]){position:fixed;inset:0;z-index:12;background:var(--bg);display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#v-graph .backl{position:absolute;top:calc(8px + env(safe-area-inset-top));left:12px;z-index:2;background:color-mix(in srgb,var(--bg) 85%,transparent);border-radius:999px;padding:0 12px}
+#v-graph h1{position:absolute;top:calc(8px + env(safe-area-inset-top));left:0;right:0;text-align:center;font-size:1rem;line-height:44px;margin:0;pointer-events:none}
+#v-graph #myFig{flex:1;height:auto!important;min-height:0!important;margin:56px 0 0;border-radius:0;background:var(--card)}
+#v-graph .glegend{margin:0;padding:8px 14px;font-size:.75rem}
+#focusGo{bottom:calc(48px + env(safe-area-inset-bottom))}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -812,7 +819,7 @@ BG.forEach((g,b)=>{const rs=reports.filter(r=>GRADE(r)===g),ds=[...new Set(rs.ma
 ds.forEach((dd,k)=>{const col=rs.filter(r=>depth[r.id]===dd).sort((a,c)=>a.created<c.created?-1:1);maxRows=Math.max(maxRows,col.length);cols.push([x+colW*(k+.5),col])});x+=bh[b]});
 const off=Math.max(0,(W-x)/2);bt.forEach((v,k)=>bt[k]=v+off);H=40+maxRows*rowH;
 cols.forEach(([cx,col])=>col.forEach((r,k)=>{const p=at[r.id];p.x=cx+off;p.y=40+rowH/2+(maxRows-col.length)*rowH/2+k*rowH}));
-W=Math.max(W,x+off*2);svg.style.width=W+'px';svg.parentElement.style.height=svg.parentElement.style.minHeight=H+'px'}
+{const avail=svg.parentElement.clientHeight;if(avail>H){const dy=(avail-H)/2;P.forEach(p=>p.y+=dy);H=avail}}W=Math.max(W,x+off*2);svg.style.width=W+'px';svg.parentElement.style.height=svg.parentElement.style.minHeight=H+'px'}
 let e=BG?BG.map((g,i)=>tall?`<rect x="0" y="${blo(i)}" width="${W}" height="${bh[i]}" fill="${i%2?'var(--bg)':'transparent'}"/>${i?`<line x1="0" x2="${W}" y1="${blo(i)}" y2="${blo(i)}" stroke="var(--line)"/>`:''}<text x="12" y="${blo(i)+20}" font-size="12" font-weight="700" fill="var(--mute)">${g}</text>`:`<rect x="${blo(i)}" y="0" width="${bh[i]}" height="${H}" fill="${i%2?'var(--bg)':'transparent'}"/>${i?`<line y1="0" y2="${H}" x1="${blo(i)}" x2="${blo(i)}" stroke="var(--line)"/>`:''}<text x="${blo(i)+12}" y="20" font-size="12" font-weight="700" fill="var(--mute)">${g}</text>`).join(''):'',n='';
 E2.forEach(([s,c])=>{const a=at[s],b=at[c];e+=`<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="var(--line-strong)" stroke-width="1" stroke-dasharray="3 4" opacity=".7"/>`});
 E.forEach(([s,c])=>{const a=at[s],b=at[c],isNew=c===opts.fresh;e+=`<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${isNew?'var(--acc)':'var(--mute)'}" stroke-width="${isNew?2.5:2}" ${isNew?'class="edge-new"':''}/>`});
