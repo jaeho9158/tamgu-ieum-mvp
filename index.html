@@ -330,6 +330,7 @@ main p,main li{text-wrap:pretty}main p{margin-bottom:clamp(var(--s3),1.1vw,var(-
 .rows{display:grid;margin-top:var(--s6)}.rows a{display:flex;align-items:center;justify-content:space-between;min-height:52px;border-top:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600}.rows a::after{content:"›";color:var(--mute)}
 #v-profile .gfig{overflow-x:auto}
 
+.acro{font-family:var(--serif);font-size:1.125rem;color:var(--mute);margin:0 0 var(--s4)}.acro b{color:var(--ink)}.isteps{margin:0;padding-left:var(--s6);display:grid;gap:var(--s3)}.isteps span{display:block;color:var(--mute)}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -342,21 +343,21 @@ main p,main li{text-wrap:pretty}main p{margin-bottom:clamp(var(--s3),1.1vw,var(-
 <p class="note" id="kakaoNote" hidden>카톡 안에서는 기록이 따로 저장돼요. 오른쪽 위 메뉴에서 다른 브라우저로 열어 주세요.</p>
 <!-- 소개 -->
 <section id="v-home" hidden>
-<div class="hero">
-<div>
-<h1 tabindex="-1">흩어진 개념을 잇는 별자리, ENGRAM</h1>
-<p>올린 보고서가 없어도 괜찮아요. 선배의 탐구 흐름(견본)을 먼저 둘러보고, 내 탐구를 하나씩 올릴수록 다음 질문으로 이어 줘요. 글은 처음부터 끝까지 내가 써요.</p>
-<div class="row" style="margin-top:18px"><a class="btn acc" href="#find">선배 탐구 보기</a><a class="btn ghost" href="#new">내 탐구 올리기</a></div>
-<div id="homeCont"></div>
-</div>
-<div><div class="fig" id="heroFig"><svg id="heroSvg" role="img" aria-label="탐구가 이어진 예시: 카페인과 심박수에서 시작해 약물 반감기, 분할 투여 모델로 이어지는 흐름"></svg></div><p class="small mute" style="margin:8px 0 0">예시 흐름이에요. 실제 학생의 탐구가 아니에요.</p></div>
-</div>
-<h2>이렇게 달라요</h2>
+<h1 tabindex="-1">ENGRAM</h1>
+<p class="acro"><b>E</b>very <b>N</b>ote <b>G</b>rows into a <b>R</b>esearch <b>A</b>tlas of <b>M</b>ind</p>
+<p>엔그램(engram)은 배움이 뇌에 남긴 기억의 흔적이라는 뜻이에요. ENGRAM도 같은 일을 해요. 수업에서 배운 개념을 탐구로 남기고, 그 흔적을 이어서 고1부터 고3까지의 탐구 지도를 만들어요.</p>
+<h2>이렇게 써요</h2>
+<ol class="isteps"><li><b>찾기</b><span>수업에서 배운 개념으로 탐구 주제와 선배의 탐구 흐름을 찾아요.</span></li><li><b>저장</b><span>내가 쓴 보고서를 올리고 질문, 방법, 결과, 한계를 확인해 남겨요.</span></li><li><b>이어 가기</b><span>새 탐구를 이전 탐구와 이어서 학년별 흐름으로 쌓아요.</span></li></ol>
+<h2>원칙</h2>
 <div class="grid3">
 <div class="card"><h3>학생부를 받지 않아요</h3><p class="small">학생부 원본, PDF, 사진, 사본은 올릴 수 없어요. 내가 내 말로 적은 활동 목록과 내가 쓴 보고서만 다뤄요.</p></div>
 <div class="card"><h3>과정을 기록해요</h3><p class="small">질문, 가설, 방법, 결과, 한계, 다음 질문. 이 칸들이 탐구마다 남아서, 어떤 탐구가 어떤 순서로 이어졌는지 다시 볼 수 있어요.</p></div>
 <div class="card"><h3>수업에서 출발해요</h3><p class="small">과목, 단원, 학년·학기를 기준으로 이어 갈 주제를 찾아요. 처음엔 생명과학·화학·약학 쪽 탐구부터 깊게 다뤄요.</p></div>
 </div>
+<h2>운영</h2>
+<p>사단법인 지니어스 클럽이 운영해요. <a href="https://genius-club.org" target="_blank" rel="noopener">genius-club.org</a></p>
+<p class="small"><a href="privacy.html">개인정보처리방침</a><br><a href="terms.html">이용약관</a></p>
+<p><a href="#my">‹ 홈으로</a></p>
 </section>
 
 <!-- 선배 탐구 (찾기) -->
@@ -417,7 +418,7 @@ main p,main li{text-wrap:pretty}main p{margin-bottom:clamp(var(--s3),1.1vw,var(-
 <!-- TODO(생기부 관리): 생기부 파일·문장은 받지 않음(붙여 넣는 칸 금지, 세특 문구 대필 금지, "생기부 분석·미리 보기" 표현 금지).
      ①반영 체크(반영/일부/안 됨) ②활동 구분(수업·수행/동아리/개인) ③과목 빈칸 ④마감 알림 ⑤상담 1장("상담용, 학생부 기재 자료 아님"). 반영 체크부터. -->
 <section id="v-my" hidden>
-<h1 tabindex="-1">내 탐구</h1>
+<h1 tabindex="-1">흩어진 개념을 잇는 별자리, ENGRAM</h1>
 <p class="mute small" id="myHint"></p>
 <div id="myStat"></div>
 <div id="myHome" class="hgrid"></div>
@@ -905,8 +906,6 @@ svg.innerHTML=e+n;svg.dataset.w=W;svg.dataset.h=H;
 if(opts.click)svg.querySelectorAll('g[data-id]').forEach(g=>{g.onclick=()=>opts.click(g.dataset.id);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();opts.click(g.dataset.id)}}});};
 const byIdIn=(arr,id)=>arr.find(r=>r.id===id);
 
-const HERO=[{id:'h1',title:'카페인과 심박수',subject:'생명과학',term:'1-2',parent:null},{id:'h2',title:'카페인 반감기 모델',subject:'대수',term:'2-1',parent:'h1'},{id:'h3',title:'아데노신 수용체 기전',subject:'생명과학',term:'2-1',parent:'h1'},{id:'h4',title:'분할 투여 지속시간',subject:'대수',term:'2-2',parent:'h2'},{id:'h5',title:'수면 설문 분석',subject:'확률과 통계',term:'3-1',parent:'h4'}];
-const heroRO=new ResizeObserver(()=>drawTree($('#heroSvg'),HERO,{fresh:'h4'}));heroRO.observe($('#heroFig'));
 
 /* 내 탐구 */
 let sel=null,fresh=null;
@@ -1306,7 +1305,7 @@ const route=()=>{if(!$('#sheet').hidden)sheetClose(true);zs=null;const [v00,sub]
 VIEWS.forEach(x=>$('#v-'+x).hidden=x!==v);document.querySelectorAll('#nav a,#tabbar a').forEach(a=>a.getAttribute('href')==='#'+(v==='new'?'':v==='graph'?'my':v==='profile'?'settings':v==='senior'?'find':v)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
 if(tab){TABS.forEach(t=>$('#ask-'+t).hidden=t!==tab);document.querySelectorAll('#askNav a').forEach(a=>a.getAttribute('href')==='#ask/'+tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
 if(v!=='graph'){focus=null;sel=v==='my'?null:sel;$('#stL').hidden=$('#stR').hidden=$('#focusGo').hidden=true}
-log('page_view',tab?{view:v,tab}:{view:v});if(v==='find')renderSeniors();if(v==='profile'){renderProfile();renderUniv()}if(v==='senior')renderSenior(sub);if(v==='my'||v==='graph')renderMy();if(v==='ask')renderAsk(tab);if(v==='column')renderCr();if(v==='home'){drawTree($('#heroSvg'),HERO,{fresh:'h4'});renderHome()}
+log('page_view',tab?{view:v,tab}:{view:v});if(v==='find')renderSeniors();if(v==='profile'){renderProfile();renderUniv()}if(v==='senior')renderSenior(sub);if(v==='my'||v==='graph')renderMy();if(v==='ask')renderAsk(tab);if(v==='column')renderCr();
 const sameView=v===lastV&&tab; /* 묻기 안에서 탭만 바뀌면 위로 올리지 않고 탭 제목으로 초점 */
 const hd=$(sameView?'#ask-'+tab+' h2':'#v-'+v+' h1');
 if(!sameView)window.scrollTo(0,0);else if(hd){const y=hd.getBoundingClientRect().top;if(y<80||y>innerHeight-60)hd.scrollIntoView({block:'start'})} /* 아래쪽 링크로 탭을 바꿨을 때만 탭 제목을 화면에 들임 */
@@ -1320,7 +1319,6 @@ $('#upNext').onclick=()=>{$('#autoNote').hidden=true;upStep(2);log('upload_step'
 $('#upBack').onclick=()=>{upStep(1);f.file.focus()};
 f.addEventListener('reset',()=>upStep(1));
 /* 홈: 이어서 하기 카드 */
-const renderHome=()=>{const r=shown().find(x=>x.status==='plan')||shown()[shown().length-1];$('#homeCont').innerHTML=r?`<div class="card"><p class="small mute" style="margin:0">이어서 하기</p><h3 style="margin:4px 0">${esc(r.title)}</h3><p class="small mute">${esc(r.subject)} ${r.sample?tg('예시'):''}${r.status==='plan'?' '+tg('시작 전'):''}</p><a class="btn acc" href="#my" id="homeGo">내 탐구에서 열기</a></div>`:'';if(r)$('#homeGo').onclick=()=>{sel=r.id}};
 addEventListener('hashchange',route);route();
 $('#fav').href='data:image/svg+xml,'+encodeURIComponent($('.mark').outerHTML); /* 아이콘은 머리 로고를 그대로 씀 */
 }
