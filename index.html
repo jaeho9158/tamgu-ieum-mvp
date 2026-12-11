@@ -213,8 +213,17 @@ h1,h2,h3{font-weight:700;letter-spacing:-.02em}
 .starrow{position:fixed;top:50%;z-index:17;width:40px;min-height:56px;margin-top:-28px;border:0;border-radius:999px;background:var(--card);color:var(--ink);display:grid;place-items:center;gap:0;padding:4px 0;cursor:pointer;touch-action:manipulation;font:inherit}
 .starrow span{font-size:1.5rem;line-height:1}.starrow small{font-size:.6875rem;color:var(--mute);font-weight:600}
 .starrow[disabled]{opacity:.3;cursor:default}.starrow:not([disabled]):active{transform:scale(.94)}
-#stB{left:max(4px,calc(50% - var(--mw)/2 - 46px))}#stN{right:max(4px,calc(50% - var(--mw)/2 - 46px))}
+.stcol{position:fixed;top:50%;transform:translateY(-50%);z-index:17;display:flex;flex-direction:column;gap:8px;max-height:70vh;overflow-y:auto}.stcol .starrow{position:static;margin:0}
+#stL{left:max(4px,calc(50% - var(--mw)/2 - 46px))}#stR{right:max(4px,calc(50% - var(--mw)/2 - 46px))}
 .starrow:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.dtabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px;margin:12px 0 0}.dtabs .btn{min-height:44px;padding:6px 4px;font-size:.8125rem;justify-content:center;white-space:nowrap}.dtabs .btn[aria-selected=true]{background:var(--soft);color:var(--acc);outline:2px solid var(--acc);outline-offset:-2px}
+.dpanel{margin-top:10px;display:grid;gap:8px}.dpanel .chk{margin:0;font-size:.875rem}.dpanel label{font-size:.875rem;gap:4px}.dpanel input,.dpanel select{min-height:44px;padding:8px 12px}
+.clamp3{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.clamp6{display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden;margin:0}
+.nxr{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding-bottom:8px}.nxr .btn{min-height:44px;padding:6px 12px;font-size:.8125rem}
+#sheet{max-height:86vh}
+#myFig{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain}#myFig>svg{right:auto}
+.starrow{width:auto;min-height:56px}.stcol .starrow{width:100%;padding:6px 4px;border-radius:14px}.starrow em{font-style:normal;font-size:.6875rem;line-height:1.3;color:var(--ink);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all;text-align:center}
+:root{--mw:min(60vw,440px);--sw:calc((100vw - var(--mw))/2 - 12px)}.stcol{width:min(var(--sw),150px)}#stL{left:max(4px,calc(50% - var(--mw)/2 - min(var(--sw),150px) - 8px))}#stR{right:max(4px,calc(50% - var(--mw)/2 - min(var(--sw),150px) - 8px))}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -499,7 +508,7 @@ h1,h2,h3{font-weight:700;letter-spacing:-.02em}
 </nav>
 <div id="toasts" role="status" aria-live="polite"></div>
 <div id="sheetBack" hidden></div>
-<button type="button" class="starrow" id="stB" hidden><span aria-hidden="true">‹</span><small>기초</small></button><button type="button" class="starrow" id="stN" hidden><span aria-hidden="true">›</span><small>심화</small></button>
+<div class="stcol" id="stL" hidden role="group" aria-label="기초 단계"></div><div class="stcol" id="stR" hidden role="group" aria-label="심화 단계"></div>
 <div id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetT" hidden><div class="grab" aria-hidden="true"><span></span></div><div class="sheet-h"><h2 id="sheetT" tabindex="-1"></h2><button type="button" class="btn ghost" id="sheetX">닫기</button></div><div id="sheetBody"></div></div>
 
 <script src="convert.js"></script>
@@ -619,14 +628,23 @@ return {...DEF(),pid:'stu_'+Math.random().toString(36).slice(2,10),sid:null,
 reports:[
 {id:'r1',title:'카페인 섭취량에 따른 심박수 변화',subject:'통합과학2',unit:'',term:'1-2',tpl:'exp',q:'카페인을 마시면 심박수가 얼마나, 언제 오를까?',body:'커피 섭취 전후 30분 간격으로 맥박을 쟀다. 평균 8회/분 증가했고 60분 무렵 가장 높았다. 표본이 3명이라 한계가 있고, 혈중 농도가 언제 줄어드는지 궁금해졌다.',acts:['생명과학 수행평가 실험'],parent:null,created:ago(120),status:'done',sample:true},
 {id:'r2',title:'온도에 따른 아밀레이스 활성 변화',subject:'세포와 물질대사',unit:'',term:'2-1',tpl:'exp',q:'아밀레이스는 몇 °C에서 가장 잘 일할까?',body:'20, 30, 37, 50, 70℃에서 아이오딘 반응이 사라지는 시간을 쟀다. 37℃에서 가장 빨랐다. 반응 속도를 수치로 비교하지 못한 점이 한계다.',acts:['동아리 효소 실험 설계'],parent:null,created:ago(40),status:'done',sample:true},
-{id:'r3',title:'카페인 반감기를 지수함수로 모델링하기',subject:'대수',unit:'',term:'2-1',tpl:'model',q:'마신 카페인은 몇 시간 뒤 절반이 될까?',body:'문헌의 반감기 값을 써서 혈중 농도를 지수 감소로 모델링하고, 심박수 실험의 60분 정점과 비교했다.',acts:['수학 탐구 발표'],parent:'r1',created:ago(20),status:'done',sample:true}],
+{id:'r3',title:'카페인 반감기를 지수함수로 모델링하기',subject:'대수',unit:'',term:'2-1',tpl:'model',q:'마신 카페인은 몇 시간 뒤 절반이 될까?',body:'문헌의 반감기 값을 써서 혈중 농도를 지수 감소로 모델링하고, 심박수 실험의 60분 정점과 비교했다.',acts:['수학 탐구 발표'],parent:'r1',created:ago(20),status:'done',sample:true},
+{id:'r4',title:'운동 후 심박수 회복 곡선의 개인차',subject:'생명과학',unit:'',term:'1-2',tpl:'exp',q:'운동 뒤 심박수는 얼마나 빨리 돌아올까?',body:'줄넘기 2분 뒤 1분 간격으로 맥박을 쟀다. 5명 중 3명은 5분 안에 돌아왔다. 측정 간격이 길어 오차가 있고, 체력과 관계가 있는지 궁금하다.',acts:['체육 수행평가 기록'],parent:'r1',rel:'wide',created:ago(100),status:'done',sample:true},
+{id:'r5',title:'아데노신 수용체로 카페인 각성 효과 설명하기',subject:'생명과학',unit:'',term:'2-1',tpl:'lit',q:'카페인은 왜 졸음을 줄일까?',body:'문헌에서 아데노신 수용체 차단 기전을 정리했다. 심박수 실험 결과를 기전으로 설명했다. 내성이 생기는 이유는 다음 질문으로 남겼다.',acts:['생명과학 발표'],parent:'r1',rel:'deep',created:ago(60),status:'done',sample:true},
+{id:'r6',title:'pH에 따른 카탈레이스 활성 변화',subject:'세포와 물질대사',unit:'',term:'2-1',tpl:'exp',q:'카탈레이스는 어떤 pH에서 가장 잘 일할까?',body:'감자 추출액으로 pH 4, 7, 10에서 기체 부피를 쟀다. pH 7에서 가장 많았다. 반복이 2회라 한계가 있고, 반응 속도를 식으로 비교하고 싶다.',acts:['화학 동아리 실험'],parent:'r2',rel:'wide',created:ago(35),status:'done',sample:true},
+{id:'r7',title:'효소 반응 속도를 미카엘리스-멘텐 식으로 맞추기',subject:'화학 반응의 세계',unit:'',term:'2-2',tpl:'model',q:'기질 농도가 늘면 반응 속도는 어디까지 빨라질까?',body:'기질 농도 5단계에서 초기 속도를 쟀고 미카엘리스-멘텐 식에 맞췄다. Km은 약 0.3이었다. 측정 오차가 커서 다음에 억제제를 넣어 보고 싶다.',acts:['과학 탐구 보고서'],parent:'r6',rel:'deep',bases:['r2'],created:ago(28),status:'done',sample:true},
+{id:'r8',title:'분할 투여와 단일 투여의 유효 농도 지속시간 비교',subject:'대수',unit:'',term:'2-2',tpl:'model',q:'나눠 마시면 효과가 더 오래 갈까?',body:'반감기 모델로 두 번 나눠 마실 때와 한 번에 마실 때 유효 농도 구간을 계산했다. 분할 투여가 약 1.5배 길었다. 흡수 속도를 넣지 않은 한계가 있다.',acts:['수학 탐구 발표'],parent:'r3',rel:'deep',created:ago(24),status:'done',sample:true},
+{id:'r9',title:'카페인 섭취 시각과 수면 질 설문 분석',subject:'확률과 통계',unit:'',term:'2-2',tpl:'data',q:'늦게 마실수록 잠을 못 잘까?',body:'반 친구 28명 설문으로 섭취 시각과 잠드는 시간을 비교했다. 오후 4시 이후 섭취 집단이 평균 20분 늦게 잠들었다. 자기 보고라 한계가 있다.',acts:['통계 수행평가'],parent:'r5',rel:'fuse',bases:['r4'],created:ago(18),status:'done',sample:true},
+{id:'r10',title:'대사 효소 속도로 본 카페인 반감기 개인차',subject:'화학 반응의 세계',unit:'',term:'3-1',tpl:'lit',q:'왜 사람마다 카페인이 빠지는 속도가 다를까?',body:'대사 효소 활성 차이를 문헌에서 찾아 효소 속도식과 반감기 모델을 연결했다. 실제 측정은 못 해서 다음에 자료를 더 찾아보고 싶다.',acts:['진로 탐구 보고서'],parent:'r7',rel:'fuse',bases:['r8'],created:ago(10),status:'done',sample:true},
+{id:'r11',title:'수면 부족이 심박 변이도에 주는 영향',subject:'생명과학',unit:'',term:'3-1',tpl:'data',q:'잠을 덜 자면 심박은 어떻게 달라질까?',body:'스마트 워치 기록 2주치로 수면 시간과 심박 변이도를 비교했다. 6시간 미만인 날 변이도가 낮았다. 표본이 나 한 명이라 한계가 크다.',acts:['개인 탐구'],parent:'r9',rel:'deep',created:ago(6),status:'done',sample:true},
+{id:'r12',title:'온도 계수 Q10으로 효소 반응 온도 의존성 정리하기',subject:'화학 반응의 세계',unit:'',term:'3-1',tpl:'model',q:'온도가 10도 오르면 반응은 몇 배 빨라질까?',body:'아밀레이스 실험 자료로 Q10을 계산했더니 약 2였다. 37도 이상에서는 맞지 않아 변성을 함께 다뤄야 한다.',acts:['화학 심화 발표'],parent:'r7',rel:'deep',created:ago(4),status:'done',sample:true}],
 saved:[],events:[]}};
 
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY)||localStorage.getItem('tgieum.v2'))}catch(e){S=null} /* v2 기록은 지우지 않고 이어받음 */
 if(!S||!S.reports)S=SEED();
 S=Object.assign(DEF(),S);
-{const sd=SEED().reports;S.reports.forEach(r=>{if(sd.some(x=>x.id===r.id&&x.title===r.title))r.sample=true});S.events?.forEach(e=>delete e.props?.unit)} /* v2에서 넘어온 예시 탐구에 예시 표시를 되살리고, 예전 로그에 남은 단원 글자를 지움 */
+{const sd=SEED().reports;if(S.reports.some(r=>r.sample))sd.forEach(x=>{if(!S.reports.some(r=>r.id===x.id))S.reports.push(x)});S.reports.forEach(r=>{if(sd.some(x=>x.id===r.id&&x.title===r.title))r.sample=true});S.events?.forEach(e=>delete e.props?.unit)} /* v2에서 넘어온 예시 탐구에 예시 표시를 되살리고, 예전 로그에 남은 단원 글자를 지움 */
 S.sid='ses_'+Math.random().toString(36).slice(2,8);
 /* 저장이 막히면(사생활 보호 창·용량 초과 등) 조용히 넘기지 않고 한 번 알려 줌 */
 if(/KAKAOTALK/i.test(navigator.userAgent))$('#kakaoNote').hidden=false;
@@ -654,15 +672,15 @@ t.onpointerup=t.onpointercancel=e=>{if(x0===null)return;const dx=e.clientX-x0;x0
 let sheetHost=null,sheetPh=null,sheetTrig=null,sheetOnClose=null;
 const sheetOpen=(title,el,trig,onClose)=>{const sh=$('#sheet'),bk=$('#sheetBack');if(sheetHost&&sheetHost!==el)sheetClose(true);
 $('#sheetT').textContent=title;if(sheetHost!==el){sheetPh=document.createComment('sheet');el.before(sheetPh);$('#sheetBody').append(el);sheetHost=el}sheetTrig=trig;sheetOnClose=onClose;
-const arr=el.id==='myDetailHost';$('#stB').hidden=$('#stN').hidden=!arr;
+const arr=el.id==='myDetailHost';$('#stL').hidden=$('#stR').hidden=!arr;
 if(!sh.hidden)return;sh.hidden=bk.hidden=false;document.body.style.overflow='hidden';
 const r=trig?.getBoundingClientRect();if(r)sh.style.transformOrigin=`${r.left+r.width/2}px 100%`; /* 누른 자리 쪽에서 올라오고 같은 길로 내려감 */
 sh.style.transform=RM()?'scale(1)':'scale(.94)';sh.style.opacity=0;bk.style.opacity=0;anim(sh,{transform:'scale(1)',opacity:1},RM()?120:260);anim(bk,{opacity:1},300);$('#sheetT').focus()};
-const sheetClose=(now=false)=>{const sh=$('#sheet'),bk=$('#sheetBack');if(sh.hidden)return;const done=()=>{sh.hidden=bk.hidden=true;$('#stB').hidden=$('#stN').hidden=true;document.body.style.overflow='';if(sheetPh){sheetPh.replaceWith(sheetHost);sheetPh=null}const h=sheetHost;sheetHost=null;const cb=sheetOnClose;sheetOnClose=null;cb&&cb(h);sheetTrig?.isConnected&&sheetTrig.focus()};
+const sheetClose=(now=false)=>{const sh=$('#sheet'),bk=$('#sheetBack');if(sh.hidden)return;const done=()=>{sh.hidden=bk.hidden=true;$('#stL').hidden=$('#stR').hidden=true;document.body.style.overflow='';if(sheetPh){sheetPh.replaceWith(sheetHost);sheetPh=null}const h=sheetHost;sheetHost=null;const cb=sheetOnClose;sheetOnClose=null;cb&&cb(h);sheetTrig?.isConnected&&sheetTrig.focus()};
 if(now)return done();anim(bk,{opacity:0},220);anim(sh,RM()?{transform:'scale(1)',opacity:0}:{transform:'scale(.94)',opacity:0},RM()?120:200).finished.then(done,()=>{})};
 {const sh=$('#sheet'),bk=$('#sheetBack');let y0=null,yl=0,tl=0,v=0,dragging=false;
 $('#sheetX').onclick=()=>sheetClose();bk.onclick=()=>sheetClose();
-document.addEventListener('keydown',e=>{if(sh.hidden)return;if(e.key==='Escape'){e.preventDefault();sheetClose()}if(e.key==='Tab'){const f=[...document.querySelectorAll('#stB:not([hidden]),#stN:not([hidden])'),...sh.querySelectorAll('a[href],button:not([disabled]),input,select,textarea,summary,[tabindex="0"]')].filter(x=>x.offsetParent);if(!f.length)return;const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}});
+document.addEventListener('keydown',e=>{if(sh.hidden)return;if(e.key==='Escape'){e.preventDefault();sheetClose()}if(e.key==='Tab'){const f=[...document.querySelectorAll('#stL:not([hidden]) button,#stR:not([hidden]) button'),...sh.querySelectorAll('a[href],button:not([disabled]),input,select,textarea,summary,[tabindex="0"]')].filter(x=>x.offsetParent);if(!f.length)return;const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}});
 sh.addEventListener('pointerdown',e=>{return; /* 가운데 창이라 끌어 닫기는 쓰지 않음(바깥 누르기·Esc·닫기로 닫음) */const body=$('#sheetBody');if(!e.target.closest('.grab,.sheet-h')&&body.scrollTop>0)return;if(e.target.closest('input,textarea,select,button,a,summary'))return;sh.getAnimations().forEach(a=>{a.commitStyles?.();a.cancel()});
 const m=new DOMMatrix(curT(sh));y0=e.clientY-m.m42;yl=e.clientY;tl=e.timeStamp;v=0;dragging=true;sh.setPointerCapture(e.pointerId)});
 sh.addEventListener('pointermove',e=>{if(!dragging)return;let dy=e.clientY-y0;if(dy<0)dy=-Math.sqrt(-dy)*2; /* 위로는 고무줄 */
@@ -723,20 +741,20 @@ items.forEach(it=>sents(it.text).forEach(s=>{if(test(s))quotes.push({text:s,src:
 quotes=quotes.slice(0,6);return {state:quotes.length?'ok':'miss',quotes}};
 
 /* 계보도 */
-const drawTree=(svg,reports,opts={})=>{const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+const drawTree=(svg,reports,opts={})=>{let W=svg.parentElement.clientWidth,H=svg.clientHeight;if(!W)return;const R0=22;
 /* 그래프 뷰(옵시디언식): 탐구는 점, 이어짐은 선. 많이 이어진 탐구일수록 점이 커짐. 매번 같은 자리에 놓이도록 무작위 없이 힘 배치 */
-const ids=new Set(reports.map(r=>r.id)),E=reports.filter(r=>r.parent&&ids.has(r.parent)).map(r=>[r.parent,r.id]);
-const tg2=Object.fromEntries(reports.map(r=>[r.id,new Set(rTags(r))])),E2=[];reports.forEach((a,i)=>reports.slice(i+1).forEach(b=>{if(a.parent===b.id||b.parent===a.id)return;if([...tg2[a.id]].some(g=>tg2[b.id].has(g)))E2.push([a.id,b.id])}));
+const ids=new Set(reports.map(r=>r.id)),E=reports.flatMap(r=>[r.parent,...(r.bases||[])].filter(p=>p&&ids.has(p)).map(p=>[p,r.id]));
+const tg2=Object.fromEntries(reports.map(r=>[r.id,new Set(rTags(r))])),E2=[];reports.forEach((a,i)=>reports.slice(i+1).forEach(b=>{if(E.some(([p,c])=>(p===a.id&&c===b.id)||(p===b.id&&c===a.id)))return;if([...tg2[a.id]].filter(g=>tg2[b.id].has(g)).length>=2)E2.push([a.id,b.id])}));
 const deg={};[...E,...E2].forEach(([a,b])=>{deg[a]=(deg[a]||0)+1;deg[b]=(deg[b]||0)+1});const rad=id=>Math.min(22,7+4*(deg[id]||0));
-const fs2=W<520?12:13.5,lh=fs2*1.3,lim=W<520?7:10; /* 한글 한 글자 ≈ 글자 크기 폭: 이름표를 lim 글자씩 줄바꿈 */
+const fs2=W<520?12:13.5,lh=fs2*1.3,lim=opts.bands?9:W<520?7:10; /* 한글 한 글자 ≈ 글자 크기 폭: 이름표를 lim 글자씩 줄바꿈 */
 const wrap=s=>s.split(' ').reduce((L,w)=>{for(;w.length>lim;w=w.slice(lim))L.push(w.slice(0,lim));const k=L.length-1;if(k>=0&&(L[k]+' '+w).length<=lim)L[k]+=' '+w;else if(w)L.push(w);return L},[]);
 const lines={};reports.forEach(r=>lines[r.id]=wrap(r.title));
 const padX=lim*fs2/2+4,padT=28,padB=Math.max(1,...Object.values(lines).map(l=>l.length))*lh+28;
 const depth={};const dep=r=>depth[r.id]??(depth[r.id]=r.parent&&ids.has(r.parent)?dep(byIdIn(reports,r.parent))+1:0);reports.forEach(dep);
 const maxD=Math.max(1,...Object.values(depth)),cnt={};
-const tall=H>W*1.1; /* 세로로 긴 휴대폰 화면: 깊이를 위→아래로 펼침 */
+const tall=opts.bands?false:H>W*1.1; /* 학년 영역은 화면 방향으로 정함(높이를 바꿔도 배치가 뒤집히지 않게) */ /* 세로로 긴 휴대폰 화면: 깊이를 위→아래로 펼침 */
 const BG=opts.bands?['고1','고2','고3','학년 미정'].filter(g=>reports.some(r=>GRADE(r)===g)):null,bandOf=r=>BG.indexOf(GRADE(r)),
-span=tall?H:W,bw=BG?span/BG.length:0,blo=i=>i*bw,bhi=i=>(i+1)*bw; /* 학년 띠 하나의 시작·끝 */
+span=tall?H:W,bw=BG?span/BG.length:0,bt=BG?BG.map((_,i)=>i*bw):[],bh=BG?BG.map(()=>bw):[],blo=i=>bt[i],bhi=i=>bt[i]+bh[i]; /* 학년 띠 하나의 시작·크기 */
 const P=reports.map(r=>{const d=depth[r.id],i=cnt[d]=(cnt[d]||0)+1,a=i%2?.3+.12*i:.7-.08*i;if(BG){const b=bandOf(r),k=(cnt['b'+b]=(cnt['b'+b]||0)+1),c=blo(b)+bw/2-(tall?padB/3:0),q=padX+(W-2*padX)*Math.min(.9,Math.max(.1,k%2?.3+.15*k:.7-.1*k));return tall?{id:r.id,b,x:q,y:c}:{id:r.id,b,x:c,y:padT+(H-padT-padB)*a}}return tall?{id:r.id,x:padX+(W-2*padX)*Math.min(.9,Math.max(.1,a)),y:padT+(H-padT-padB)*d/maxD}:{id:r.id,x:padX+(W-2*padX)*d/maxD,y:padT+(H-padT-padB)*a}});
 const at=Object.fromEntries(P.map(p=>[p.id,p])),L=tall?Math.min(190,(H-padT-padB)/(maxD+.3)):Math.min(170,W/(maxD+.6)),rep=(lim*fs2*1.2)**2;
 for(let t=0;t<220;t++){const k=1-t/220;
@@ -745,13 +763,19 @@ E2.forEach(([s,c])=>{const a=at[s],b=at[c],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx
 E.forEach(([s,c])=>{const a=at[s],b=at[c],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1,f=(d-L)/d*.08*k;a.x+=dx*f;a.y+=dy*f;b.x-=dx*f;b.y-=dy*f});
 P.forEach(p=>{p.x+=(W/2-p.x)*.004;if(BG&&tall)p.y+=(blo(p.b)+bw/2-padB/3-p.y)*.04;else if(BG)p.x+=(blo(p.b)+bw/2-p.x)*.04;else p.y+=((padT+H-padB)/2-p.y)*.01;p.x=Math.max(padX,Math.min(W-padX,p.x));p.y=Math.max(padT,Math.min(H-padB,p.y));
 if(BG){if(tall)p.y=Math.max(blo(p.b)+padT+8,Math.min(bhi(p.b)-padB+8,p.y));else p.x=Math.max(blo(p.b)+padX,Math.min(bhi(p.b)-padX,p.x))}})}
-let e=BG?BG.map((g,i)=>tall?`<rect x="0" y="${blo(i)}" width="${W}" height="${bw}" fill="${i%2?'var(--bg)':'transparent'}"/>${i?`<line x1="0" x2="${W}" y1="${blo(i)}" y2="${blo(i)}" stroke="var(--line)"/>`:''}<text x="12" y="${blo(i)+20}" font-size="12" font-weight="700" fill="var(--mute)">${g}</text>`:`<rect x="${blo(i)}" y="0" width="${bw}" height="${H}" fill="${i%2?'var(--bg)':'transparent'}"/>${i?`<line y1="0" y2="${H}" x1="${blo(i)}" x2="${blo(i)}" stroke="var(--line)"/>`:''}<text x="${blo(i)+12}" y="20" font-size="12" font-weight="700" fill="var(--mute)">${g}</text>`).join(''):'',n='';
+if(BG){const colW=Math.max(140,lim*fs2+24),rowH=Math.max(96,(Math.max(...Object.values(lines).map(l=>l.length))+1)*lh+R0*2+20),cols=[];let x=0,maxRows=1;
+BG.forEach((g,b)=>{const rs=reports.filter(r=>GRADE(r)===g),ds=[...new Set(rs.map(r=>depth[r.id]))].sort((a,c)=>a-c);bt[b]=x;bh[b]=ds.length*colW;
+ds.forEach((dd,k)=>{const col=rs.filter(r=>depth[r.id]===dd).sort((a,c)=>a.created<c.created?-1:1);maxRows=Math.max(maxRows,col.length);cols.push([x+colW*(k+.5),col])});x+=bh[b]});
+const off=Math.max(0,(W-x)/2);bt.forEach((v,k)=>bt[k]=v+off);H=40+maxRows*rowH;
+cols.forEach(([cx,col])=>col.forEach((r,k)=>{const p=at[r.id];p.x=cx+off;p.y=40+R0+(maxRows-col.length)*rowH/2+k*rowH}));
+W=Math.max(W,x+off*2);svg.style.width=W+'px';svg.parentElement.style.height=svg.parentElement.style.minHeight=H+'px'}
+let e=BG?BG.map((g,i)=>tall?`<rect x="0" y="${blo(i)}" width="${W}" height="${bh[i]}" fill="${i%2?'var(--bg)':'transparent'}"/>${i?`<line x1="0" x2="${W}" y1="${blo(i)}" y2="${blo(i)}" stroke="var(--line)"/>`:''}<text x="12" y="${blo(i)+20}" font-size="12" font-weight="700" fill="var(--mute)">${g}</text>`:`<rect x="${blo(i)}" y="0" width="${bh[i]}" height="${H}" fill="${i%2?'var(--bg)':'transparent'}"/>${i?`<line y1="0" y2="${H}" x1="${blo(i)}" x2="${blo(i)}" stroke="var(--line)"/>`:''}<text x="${blo(i)+12}" y="20" font-size="12" font-weight="700" fill="var(--mute)">${g}</text>`).join(''):'',n='';
 E2.forEach(([s,c])=>{const a=at[s],b=at[c];e+=`<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="var(--line-strong)" stroke-width="1" stroke-dasharray="3 4" opacity=".7"/>`});
 E.forEach(([s,c])=>{const a=at[s],b=at[c],isNew=c===opts.fresh;e+=`<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${isNew?'var(--acc)':'var(--mute)'}" stroke-width="${isNew?2.5:2}" ${isNew?'class="edge-new"':''}/>`});
 reports.forEach(r=>{const p=at[r.id],R=rad(r.id),plan=r.status==='plan',sel=r.id===opts.sel,hub=(deg[r.id]||0)>=2;
 const t=lines[r.id].map((s,i)=>`<tspan x="${p.x}" dy="${i?lh:0}">${esc(s)}</tspan>`).join('');
 n+=`<g data-id="${esc(r.id)}" style="cursor:${opts.click?'pointer':'default'}"${opts.click?` tabindex="0" role="button" aria-label="${esc(r.title)} 열기"`:''}><circle cx="${p.x}" cy="${p.y}" r="${R}" fill="${hub?'var(--gold)':'var(--card)'}" stroke="${sel?'var(--acc)':'var(--line-strong)'}" stroke-width="${sel?3:1.5}" ${plan?'stroke-dasharray="4 3"':''}/>
-<text text-anchor="middle" x="${p.x}" y="${p.y+R+fs2+4}" font-size="${fs2}" font-weight="600" fill="var(--ink)">${t}</text><text text-anchor="middle" x="${p.x}" y="${p.y+R+fs2+4+lines[r.id].length*lh}" font-size="${fs2-2}" fill="var(--mute)">${esc(r.subject)}${plan?' (시작 전)':''}</text></g>`});
+<text text-anchor="middle" x="${p.x}" y="${p.y+R+fs2+4}" font-size="${fs2}" font-weight="600" fill="var(--ink)" stroke="var(--card)" stroke-width="5" stroke-linejoin="round" paint-order="stroke">${t}</text><text text-anchor="middle" x="${p.x}" y="${p.y+R+fs2+4+lines[r.id].length*lh}" font-size="${fs2-2}" fill="var(--mute)" stroke="var(--card)" stroke-width="4" stroke-linejoin="round" paint-order="stroke">${esc(r.subject)}${plan?' (시작 전)':''}</text></g>`});
 svg.innerHTML=e+n;
 if(opts.click)svg.querySelectorAll('g[data-id]').forEach(g=>{g.onclick=()=>opts.click(g.dataset.id);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();opts.click(g.dataset.id)}}});};
 const byIdIn=(arr,id)=>arr.find(r=>r.id===id);
@@ -762,10 +786,12 @@ const heroRO=new ResizeObserver(()=>drawTree($('#heroSvg'),HERO,{fresh:'h4'}));h
 /* 내 탐구 */
 let sel=null,fresh=null;
 const diag=r=>{const b=r.body||'';const items=[['탐구 질문이 있어요',!!r.q],['방법을 적었어요',/측정|쟀|실험|모델|조사|설문|분석/.test(b)],['결과를 숫자로 적었어요',/\d/.test(b)],['한계를 적었어요',/한계|부족|오차|적어/.test(b)],['다음 궁금증이 있어요',/궁금|다음|더 알고|추가/.test(b)],['이전 탐구와 이어져 있어요',!!r.parent]];return items};
-let showSample=false,myAuto=false;
+let showSample=false,myAuto=false,detTab='',detFor=null;
 /* 내 탐구 트리(기획서 A~E): 학년 구역 안에 탐구를 시간순 타임라인으로 두고(GitHub Primer Timeline 모양),
    노드는 제목·과목·관계·연결 이유만(React Flow 기본 노드 모양). 누르면 그 자리에서 펼침 */
 const REL={deep:'심화',wide:'확장',fuse:'융합'};
+const basesOf=r=>[r.parent,...(r.bases||[])].map(id=>byId(id)).filter(Boolean);
+const deepsOf=r=>S.reports.filter(x=>x.parent===r.id||(x.bases||[]).includes(r.id)).sort((a,b)=>a.created<b.created?-1:1);
 const GRADE=r=>/^[123]-/.test(r.term||'')?'고'+r.term[0]:'학년 미정';
 const depthOf=(r,seen=new Set())=>{const p=byId(r.parent);return p&&!seen.has(p.id)?1+depthOf(p,seen.add(r.id)):1};
 const chainOf=r=>{const a=[r];for(let p=byId(r.parent);p&&!a.includes(p);p=byId(p.parent))a.unshift(p);return a};
@@ -795,25 +821,29 @@ const d=diag(r);const ok=d.filter(x=>x[1]).length;
 let nc=r.status==='done'?nextCands(r):[];
 log('diagnosis_viewed',{report_id:r.id,passed:ok,total:d.length});
 const pf=r.pf||{},pr=byId(r.parent),kids=S.reports.filter(x=>x.parent===r.id).sort((a,b)=>a.created<b.created?-1:1),pv=pr,nx=kids[0];
-[['#stB',pv,'기초 단계로'],['#stN',nx,'심화 단계로']].forEach(([q,t,l])=>{const b=$(q);b.disabled=!t;b.setAttribute('aria-label',t?`${l}: ${t.title}`:`${l}: 없음`);b.onclick=()=>{if(!t)return;sel=t.id;renderMy();b.focus()}});
-$('#detail').innerHTML=`<p class="small mute" style="margin:0 0 6px">${GRADE(r)}${pr?'':', 출발 탐구'}</p>${kids.length>1?`<p class="small" style="margin:8px 0 0"><span class="mute">다른 심화 단계</span> ${kids.slice(1).map(x=>`<button class="btn ghost" data-go="${esc(x.id)}" style="padding:4px 10px;font-size:13px">${esc(x.title)}</button>`).join(' ')}</p>`:''}
-<p class="small mute" style="margin:8px 0">${pr?`${r.rel?REL[r.rel]+'(으)로 ':''}이어진 탐구${r.why?`: ${esc(r.why)}`:''}`:''}</p>
-${(()=>{const p=byId(r.parent),kids=S.reports.filter(x=>x.parent===r.id),L=(h,a)=>a.length?`<p class="small" style="margin:0 0 6px"><span class="mute">${h}</span> ${a.map(x=>`<button class="btn ghost" data-go="${esc(x.id)}" style="padding:4px 10px;font-size:13px">${esc(x.title)}</button>`).join(' ')}</p>`:'';return L('이어받은 탐구',p?[p]:[])+L('여기서 나온 탐구',kids)})()}
-${r.q?`<p><b>질문</b> ${esc(r.q)}</p>`:''}${r.body?`<details><summary>보고서 내용</summary><p class="small">${esc(r.body)}</p></details>`:''}
-${r.acts?.length?`<p class="small mute">${r.sample?'예시 활동':'내가 적은 활동'}: ${r.acts.map(esc).join(', ')}</p>`:''}${r.file?`<p class="small mute">파일: ${esc(r.file)}</p>`:''}
-<details><summary>체크리스트 ${ok}/${d.length}</summary><div class="meter"><i style="width:${ok/d.length*100}%"></i></div>${d.map(x=>chk(...x)).join('')}<p class="small mute">글에 들어간 낱말만 보고 표시해요. 점수나 평가가 아니에요.</p></details>
-${r.sample?'':`<details class="pf" ${pf.next||pf.qs||r.why?'':''}><summary>포트폴리오 메모</summary><p class="small mute">면접을 준비하며 내가 직접 적는 칸이에요. 답을 대신 써 주지 않고, 이 브라우저에만 저장돼요.</p>
-${byId(r.parent)?`<fieldset><legend>이전 탐구와의 관계</legend><div class="seg" role="radiogroup">${Object.entries(REL).map(([k,l])=>`<label class="row"><input type="radio" name="pfRel" value="${k}" ${r.rel===k?'checked':''}> ${l}</label>`).join('')}</div></fieldset><label>연결 이유 (한 줄)<input id="pfWhy" maxlength="60" value="${esc(r.why||'')}"></label>`:''}
-<label>다음 방향 (한 줄)<input id="pfNext" maxlength="60" value="${esc(pf.next||'')}"></label>
-<label>면접 예상 질문 (한 줄에 하나)<textarea id="pfQs" style="min-height:80px" placeholder="예: 반감기 값을 어디서 가져왔나요?">${esc(pf.qs||'')}</textarea></label>
-<div class="row"><button type="button" class="btn" id="pfSave">메모 저장</button></div></details>`}
-${r.body?`<div class="row"><button class="btn ghost" id="attR" aria-pressed="${isAtt('r',r.id)}">${isAtt('r',r.id)?'자료로 붙였어요':'이 탐구를 자료로 붙이기'}</button></div>`:''}
-${nc.length?`<details><summary>이어 갈 다음 탐구 ${nc.length}개</summary>${nc.map((c,i)=>`<div class="card" style="margin-bottom:10px"><div class="row" style="justify-content:space-between"><span class="tag">${esc(c.x.subj)}</span><span class="score">추천 ${i+1}순위</span></div><h3>${esc(c.x.title)}</h3>${critHtml(CRIT(c.x))}<p class="small">${esc(c.x.why)}${c.sh.length?' 겹치는 개념: '+c.sh.map(esc).join(', '):''}</p>
-<div class="row"><button class="btn" data-start="${c.x.id}" data-rank="${i+1}">내 탐구 시작</button><button class="btn ghost" data-save="${c.x.id}" data-rank="${i+1}">${S.saved.includes(c.x.id)?'찜함':'찜하기'}</button></div></div>`).join('')}</details><div class="note"><b>1:1 탐구 흐름 설계</b> 사람이 내 탐구 흐름을 함께 설계해요. 지금은 대기 신청을 받고 있어요. <a class="btn acc" href="#plan" id="applyWait" style="margin-top:8px">대기 신청하기</a></div>`:''}`;
+const bases=basesOf(r),deeps=deepsOf(r),arw=(q,list,ch,l)=>{const c=$(q);c.innerHTML=list.length?list.map((t,i)=>`<button type="button" class="starrow" data-to="${esc(t.id)}" aria-label="${l}: ${esc(t.title)}" title="${esc(t.title)}"><span aria-hidden="true">${ch}</span><small>${l}</small><em>${esc(t.title)}</em></button>`).join(''):`<button type="button" class="starrow" disabled aria-label="${l} 없음"><span aria-hidden="true">${ch}</span><small>${l}</small></button>`;
+c.querySelectorAll('[data-to]').forEach(b=>b.onclick=()=>{sel=b.dataset.to;renderMy();$(`${q} button`)?.focus()})};
+arw('#stL',bases,'‹','기초');arw('#stR',deeps,'›','심화');
+/* 창 하나에 다 보이게: 요약만 먼저, 세부는 버튼을 눌러 같은 자리에서 바꿔 봄(스크롤 없이) */
+if(detFor!==r.id){detFor=r.id;detTab=''}
+const TABS2=[['body','보고서',!!(r.body||r.acts?.length||r.file)],['chk',`체크 ${ok}/${d.length}`,true],['memo','메모',!r.sample],['next',`다음 탐구 ${nc.length}`,nc.length>0]].filter(x=>x[2]);
+const panel={body:()=>`${r.body?`<p class="small clamp6">${esc(r.body)}</p>`:''}${r.acts?.length?`<p class="small mute">${r.sample?'예시 활동':'내가 적은 활동'}: ${r.acts.map(esc).join(', ')}</p>`:''}${r.file?`<p class="small mute">파일: ${esc(r.file)}</p>`:''}${r.body?`<button class="btn ghost" id="attR" aria-pressed="${isAtt('r',r.id)}">${isAtt('r',r.id)?'자료로 붙였어요':'이 탐구를 자료로 붙이기'}</button>`:''}`,
+chk:()=>`${d.map(x=>chk(...x)).join('')}<p class="small mute" style="margin:6px 0 0">글에 들어간 낱말만 보고 표시해요. 평가가 아니에요.</p>`,
+memo:()=>`${byId(r.parent)?`<div class="seg" role="radiogroup" aria-label="이전 탐구와의 관계">${Object.entries(REL).map(([k,l])=>`<label class="row"><input type="radio" name="pfRel" value="${k}" ${r.rel===k?'checked':''}> ${l}</label>`).join('')}</div><label>연결 이유<input id="pfWhy" maxlength="60" value="${esc(r.why||'')}"></label>`:''}
+<label>다음 방향<input id="pfNext" maxlength="60" value="${esc(pf.next||'')}"></label><label>면접 예상 질문 (한 줄에 하나)<textarea id="pfQs" style="min-height:64px" placeholder="예: 반감기 값을 어디서 가져왔나요?">${esc(pf.qs||'')}</textarea></label>
+${(()=>{const can=S.reports.filter(x=>x.id!==r.id&&!basesOf(r).includes(x)&&!deepsOf(r).includes(x));return can.length?`<label>기초 탐구 더 잇기 (여러 탐구에서 나왔다면)<span class="row" style="flex-wrap:nowrap"><select id="addBase"><option value="">고르지 않음</option>${can.map(x=>`<option value="${esc(x.id)}">${esc(x.title)}</option>`).join('')}</select></span></label>`:''})()}
+<button type="button" class="btn acc" id="pfSave" style="width:100%;justify-content:center">메모 저장</button><p class="small mute" style="margin:4px 0 0">내가 직접 적는 칸이에요. 이 브라우저에만 저장돼요.</p>`,
+next:()=>`${nc.map((c,i)=>`<div class="nxr"><div><span class="small mute">${esc(c.x.subj)}</span><br><b class="small">${esc(c.x.title)}</b></div><div class="row" style="flex-wrap:nowrap"><button class="btn" data-start="${c.x.id}" data-rank="${i+1}">시작</button><button class="btn ghost" data-save="${c.x.id}" data-rank="${i+1}">${S.saved.includes(c.x.id)?'찜함':'찜'}</button></div></div>`).join('')}<a class="small" href="#plan" id="applyWait">1:1 탐구 흐름 설계 대기 신청 ›</a>`};
+$('#detail').innerHTML=`<p class="small mute" style="margin:0">${GRADE(r)}, ${esc(r.subject)}${r.sample?', 예시':''}${pr?`, ${r.rel?REL[r.rel]+'(으)로 ':''}이어진 탐구`:', 출발 탐구'}</p>
+${r.why?`<p class="small" style="margin:4px 0 0">이유: ${esc(r.why)}</p>`:''}${r.q?`<p class="clamp3" style="margin:8px 0 0"><b>질문</b> ${esc(r.q)}</p>`:''}
+<div class="dtabs" role="tablist">${TABS2.map(([k,l])=>`<button type="button" role="tab" class="btn ghost" data-tab="${k}" aria-selected="${detTab===k}">${l}</button>`).join('')}</div>
+${detTab&&panel[detTab]?`<div class="dpanel" role="tabpanel">${panel[detTab]()}</div>`:''}`;
+$('#detail').querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{detTab=detTab===b.dataset.tab?'':b.dataset.tab;renderMy();$(`#detail [data-tab="${b.dataset.tab}"]`)?.focus()});
 $('#detail').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{sel=b.dataset.go;renderMy();if(isPhone())$('#sheetT').focus();else $(`[data-node="${CSS.escape(sel)}"]`)?.focus()});
-const ps=$('#pfSave');if(ps)ps.onclick=()=>{const rel=$('#detail [name=pfRel]:checked')?.value,why=$('#pfWhy')?.value.trim(),next=$('#pfNext').value.trim(),qs=$('#pfQs').value.trim();
+const ps=$('#pfSave');if(ps)ps.onclick=()=>{const nb=$('#addBase')?.value;if(nb){if(!r.parent)r.parent=nb;else r.bases=[...(r.bases||[]),nb];log('base_added',{report_id:r.id,base_id:nb})}const rel=$('#detail [name=pfRel]:checked')?.value,why=$('#pfWhy')?.value.trim(),next=$('#pfNext').value.trim(),qs=$('#pfQs').value.trim();
 if(rel)r.rel=rel;if(why!==undefined)r.why=why;r.pf={next,qs};log('portfolio_saved',{report_id:r.id,rel:r.rel||null,has_why:!!r.why,has_next:!!next,q_n:qs?qs.split('\n').filter(Boolean).length:0}); /* 적은 글은 로그에 남기지 않음 */
-renderMy();$('#detail details.pf')?.setAttribute('open','');toast('메모를 저장했어요','ok')};
+renderMy();toast('메모를 저장했어요','ok')};
+{const g=$(`#mySvg g[data-id="${CSS.escape(r.id)}"] circle`),fig=$('#myFig');if(g){const cx=g.cx.baseVal.value;fig.scrollTo({left:cx-fig.clientWidth/2,behavior:RM()?'auto':'smooth'})}}
 if(isPhone())sheetOpen(r.title,host,$(`[data-node="${CSS.escape(r.id)}"]`),()=>{sel=null;renderMy()});
 attBtn($('#attR'),'r',r.id,'이 탐구를 자료로 붙이기'); /* renderMy를 다시 부르지 않음: 부르면 diagnosis_viewed가 또 남음 */
 $('#detail').querySelectorAll('[data-save]').forEach(b=>b.onclick=()=>{const id=b.dataset.save;if(!S.saved.includes(id)){S.saved.push(id);log('topic_saved',{report_id:r.id,topic_id:id,rank:+b.dataset.rank})}b.textContent='찜함';toast('찜했어요','ok')});
@@ -1141,7 +1171,7 @@ $('#bkLoad').onclick=e=>bkApply($('#bkText').value,e.currentTarget);
 $('#bkIn').onchange=async e=>{const f=e.target.files[0];if(f)bkApply(await f.text(),$('#bkLoad'));e.target.value=''};
 
 /* 시작할 때 한 번 도는 자체 점검 (견본 데이터 기준) */
-{const sr=SEED().reports,its=[repItem(sr[0]),repItem(sr[1])],a=answer('limit',its),all=its.map(x=>x.text).join('\n'),no=answer('limit',[]);
+{const sr=SEED().reports.slice(0,3),its=[repItem(sr[0]),repItem(sr[1])],a=answer('limit',its),all=its.map(x=>x.text).join('\n'),no=answer('limit',[]);
 {const T=x=>x.x.id[0]==='t';console.assert(rankAll(sr,'new').filter(x=>T(x)&&x.fresh.length).length===5&&rankAll(sr,'link').filter(T)[3].x.id==='t03','rankAll')} /* 위키 주제(w*)가 늘어도 기존 t* 기준 검사는 그대로 */
 console.assert(no.state==='none'&&!no.quotes.length&&a.quotes.length===2&&a.quotes.every(q=>all.includes(q.text)),'answer');
 console.assert(guardText('010-1234-5678')&&guardText('학생부 내용')&&guardText('대원외고 다녀요')&&guardText('카톡 아이디 알려 줄게요')&&!guardText('표본이 적으면 어떻게 쓰나요')&&!guardText('실험하고 그리고 아이디어를 비교해요')&&!guardText('인스타 사용 시간과 수면을 조사하려는데'),'guardText');
