@@ -148,6 +148,39 @@ input,select,textarea{border-color:var(--line);font-size:16px}
 @media(prefers-reduced-transparency:reduce){#tabbar{background:var(--card)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
 @media(max-width:960px){header{position:static}html{scroll-padding-top:8px}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.cand{grid-template-columns:auto minmax(0,1fr)}.cand .score{grid-column:2}}
+
+/* 토스식 모양(색 토큰은 그대로): 둥근 덩어리 카드, 넓은 여백, 큼직한 버튼·입력, 알약 칩, 아래 꽉 찬 주 버튼 */
+:root{--r-card:16px;--r-ctl:12px}
+.card{border:0;border-radius:var(--r-card);padding:20px}
+.btn{border-radius:var(--r-ctl);min-height:52px;padding:12px 20px;font-size:1rem;border-color:transparent}
+.btn.ghost{background:var(--soft);border-color:transparent}
+.btn.acc{border-color:transparent}
+.btn[aria-pressed=true]{border:2px solid var(--acc);padding:10px 18px}
+input,select,textarea{border-radius:var(--r-ctl);min-height:52px;padding:12px 14px;border-color:var(--line)}
+input[type=radio],input[type=checkbox]{min-height:22px;border-radius:4px}
+.chips .btn,#findChips .btn{border-radius:999px;min-height:44px;padding:8px 16px}
+.note{border-radius:var(--r-ctl);padding:14px 16px}
+.node{border:0;border-radius:14px;padding:14px 16px}.node.on{border:2px solid var(--acc);padding:12px 14px}
+.node-body{border:0;border-radius:0 0 14px 14px;padding:16px}
+.cand{border:0;border-radius:var(--r-card);padding:18px}.cand[aria-pressed=true]{outline:2px solid var(--acc);outline-offset:-2px}
+.seg label{border-radius:var(--r-ctl);border-color:transparent;background:var(--soft)}
+#sheet{border-radius:20px 20px 0 0;border-top:0}
+.toast{border-radius:var(--r-ctl);padding:12px 16px;text-align:left;justify-content:flex-start}.toast b{flex:none;color:var(--gold)}
+#homeCont .card{border:0}
+.fig{border:0;border-radius:var(--r-card)}
+.tl-b{border-width:3px}
+h1{margin-bottom:12px}h2{margin-top:40px}
+@media(max-width:760px){
+main{padding:16px 16px 104px}
+h1{font-size:1.625rem;line-height:1.25}
+.card,.cand,.item{margin:0 0 12px;border:0;border-radius:var(--r-card);background:var(--card);padding:18px}
+.cand[aria-pressed=true],.item[aria-current]{box-shadow:none;outline:2px solid var(--acc);outline-offset:-2px}
+.grid3,.list{gap:12px}
+.hero .row .btn,#upGo .btn.acc,.card .row .btn.acc:only-child{width:100%;justify-content:center}
+#upGo{border-top:0;padding:12px 16px;margin:0 -16px}
+#upGo .btn.acc{flex:1}
+#tabbar a{font-size:.6875rem}
+}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
