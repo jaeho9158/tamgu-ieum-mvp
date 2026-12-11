@@ -345,7 +345,7 @@ main p,main li{text-wrap:pretty}main p{margin-bottom:clamp(var(--s3),1.1vw,var(-
 .sdist dd{display:flex;align-items:center;gap:var(--s2)}.sdist .sbar{flex:1;width:auto;margin:0}.sdist .sn{flex:none;min-width:3em}
 @media(min-width:768px){.sgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.sc.w2{grid-column:span 2}}
 @media(min-width:1280px){.sgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}.sbar span{display:block;height:4px;background:var(--acc)}.sarr{color:var(--gold)}.statu{margin:0;padding-left:var(--s5)}.statu li{margin:0 0 var(--s1)}
-.lockl{display:flex;align-items:center;gap:var(--s1);color:var(--mute);margin:0 0 var(--s2)}#snLock{gap:var(--s1)}
+.paycol{display:flex;flex-direction:column;gap:var(--s1);align-items:center}.paycol [aria-disabled="true"]{color:var(--mute)}.lockl{display:flex;align-items:center;gap:var(--s1);color:var(--mute);margin:0 0 var(--s2)}#snLock{gap:var(--s1)}
 .findf{margin:var(--s3) 0 var(--s2);max-width:none}.findf input{width:100%;max-width:none}#findChips{gap:var(--s2);margin-top:var(--s2)}#findChips:empty{display:none}.fh{font-size:1.0625rem;margin:var(--s5) 0 var(--s2)}
 /* 자세히 재구성: 머리줄은 '‹ 뒤로'만, 본문 h1·메타·흐름·질문 인용 */
 #sheet.full .sheet-h h2{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -424,7 +424,7 @@ main p,main li{text-wrap:pretty}main p{margin-bottom:clamp(var(--s3),1.1vw,var(-
 <p class="small"><a href="#my/gap">목표 학과와 비교 보기</a></p>
 <p class="small mute" style="margin-top:10px">대학·학과 출처: 공공데이터포털 전국대학별학과정보표준데이터(한국대학교육협의회), 기준일 2026-03-18. 권장 과목은 대학이 공개한 원문을 확인한 학과(연세대·중앙대 일부)만 보여 줍니다. 바뀔 수 있으니 원문을 꼭 확인해 주십시오.</p>
 </div>
-<div class="card"><h2 style="margin-top:0">계정</h2><div class="row" id="acctRow"></div><p class="small mute" id="acctMsg" style="margin:var(--s3) 0 0"></p></div>
+<div class="card"><h2 style="margin-top:0">계정</h2><p id="tokLine" style="margin:0 0 var(--s3)"></p><div class="row" id="acctRow"></div><p class="small mute" id="acctMsg" style="margin:var(--s3) 0 0"></p></div>
 <div class="card" style="margin-top:14px"><p class="small mute" style="margin:0 0 8px">공용·학교 PC라면 다 쓴 뒤 지워 주십시오. 이 브라우저에 저장된 ENGRAM 기록이 모두 사라집니다.</p>
 <button type="button" class="btn ghost" id="wipeAll">이 기기 기록 모두 지우기</button></div>
 </section>
@@ -647,7 +647,7 @@ const api=(path,method='GET',body)=>{const t=tokGet();if(!API_BASE||!t)return Pr
 return fetch(API_BASE+path,{method,headers:hd,body:body?JSON.stringify(body):undefined}).then(r=>{if(r.status===401){tokDel();acctPaint();return Promise.reject('auth_required')}return r.ok?(r.status===204?true:r.json()):Promise.reject(r.status)})};
 const API={cards:()=>api('/engram/cards'),saveCard:c=>api('/engram/cards','POST',c),updateCard:c=>api('/engram/cards/'+encodeURIComponent(c.id),'PUT',c),deleteCard:id=>api('/engram/cards/'+encodeURIComponent(id),'DELETE'),profile:()=>api('/engram/profile'),saveProfile:p=>api('/engram/profile','PUT',p),event:e=>api('/engram/events','POST',e),deleteAll:()=>api('/engram/me','DELETE'),logout:()=>api('/engram/token','DELETE')};
 const CONNECT_READY=true; /* 서버 /engram/connect 배포 전에는 false: 버튼은 '준비 중'으로 막고 이동하지 않음. B 연결 코드는 그대로 둠 */
-const acctPaint=()=>{const row=$('#acctRow'),m=$('#acctMsg');if(!row)return;
+const acctPaint=()=>{const row=$('#acctRow'),m=$('#acctMsg');if(!row)return;tokPaint();
 if(!CONNECT_READY){row.innerHTML='<button type="button" class="btn" disabled aria-disabled="true">지니어스 클럽 로그인 (준비 중)</button><button type="button" class="btn" disabled aria-disabled="true">가입하기 (준비 중)</button>';m.textContent='지니어스 클럽 계정 연결은 준비 중입니다. 지금은 기록이 이 브라우저에만 저장됩니다.';return}
 const on=!!tokGet();row.innerHTML=(on?'<button type="button" class="btn ghost" id="acctBtn">연결 끊기</button>':'<button type="button" class="btn acc" id="acctBtn">지니어스 클럽으로 연결</button>')+(on?'':'<button type="button" class="btn ghost" id="acctSignup">가입하기</button>');
 m.textContent=on?'계정이 연결되었습니다. 카드 서버 저장은 곧 추가되며, 지금은 기록이 이 브라우저에만 저장됩니다.':'지니어스 클럽 계정으로 씁니다. 지금은 기록이 이 브라우저에만 저장됩니다.';
@@ -1335,10 +1335,21 @@ h.innerHTML=`<div class="gpop"><span class="dicon">${subjIcon(r.subject,40)}</sp
 sheetOpen(r.title,h,null,()=>{h.innerHTML='';snSel=null;zoomTo(null,svg);drawSenior()});
 sideArrows([r.parent,...r.bases].filter(Boolean).map(a=>ns.find(x=>x.id===a)),ns.filter(x=>x.parent===id||x.bases.includes(id)),snOpen)};
 /* 원문 열람 잠금(결제 연동 전): 앞 두 문장만 DOM에 넣고 나머지는 아예 그리지 않음. 가격은 미정이라 표시하지 않음 */
+/* 토큰: 잔액과 열람 기록은 서버에서 받은 값만 믿는다. localStorage에 두면 누구나 고칠 수 있어서 저장하지 않음.
+   지금은 서버가 없어 잔액 0 고정. 실제 지급(연 이용권 매달 지급·추가 구매)과 차감(원문 열기)은 나중에 지니어스 클럽 서버 API로 옮김.
+   이 파일에는 토큰을 늘리는 코드를 두지 않는다 */
+const TOKEN_COST=1; /* 원문 하나 여는 데 드는 토큰 수 */
+const TOK={balance:0,unlocked:new Set()}; /* 서버 응답으로만 채움(메모리에만) */
+const tokSync=async()=>{/* TODO(서버): API.tokens() → {balance, unlocked:[선배 id]}로 TOK을 덮어씀. 지금은 서버 없음 */TOK.balance=0;TOK.unlocked=new Set();tokPaint()};
+const tokUnlock=async id=>{/* TODO(서버): API.unlock(id)가 잔액 확인·차감·열람 기록을 서버에서 처리하고 새 잔액을 돌려줌. 클라이언트는 결과만 반영 */throw new Error('server')};
+const tokPaint=()=>{const l=$('#tokLine');if(l)l.innerHTML=`<b>토큰 ${TOK.balance}개</b> <span class="small mute">이용권이 열리면 서버에서 받은 잔액이 여기에 보입니다.</span>`};
 const LOCK_IC='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
-const storyLock=p=>{const ss=String(p.story).split(/(?<=[.!?])\s+/),head=ss.slice(0,2).join(' '),cut=ss.length>2;return `<p>${esc(head)}${cut?' …':''}</p>${cut?`<p class="small lockl">${LOCK_IC} 원문의 나머지는 잠겨 있습니다.</p>`:''}<button type="button" class="btn ghost" id="snLock">${LOCK_IC} 원문 보고서 열람 (유료 · 준비 중)</button>`};
-const payOpen=(p,trig)=>{const h=$('#gPopHost');h.innerHTML='<div class="gpop"><p style="margin:0 0 var(--s3)">원문 열람은 준비 중입니다. 열리면 알려 드립니다.</p><button type="button" class="btn acc" id="payNotify">출시 알림 받기</button></div>';
-sheetOpen('원문 보고서 열람',h,trig,()=>{h.innerHTML=''});$('#payNotify').onclick=e=>{log('paywall_interest',{senior_id:p.id});const b=e.currentTarget;b.disabled=true;b.textContent='알림 신청을 기록했습니다';toast('알림 신청을 기록했습니다','ok')}};
+const storyLock=p=>{if(TOK.unlocked.has(p.id))return `<p>${esc(p.story)}</p><p class="small mute">열람함</p>`;const ss=String(p.story).split(/(?<=[.!?])\s+/),head=ss.slice(0,2).join(' '),cut=ss.length>2;return `<p>${esc(head)}${cut?' …':''}</p>${cut?`<p class="small lockl">${LOCK_IC} 원문의 나머지는 잠겨 있습니다.</p>`:''}<button type="button" class="btn ghost" id="snLock">${LOCK_IC} 토큰 ${TOKEN_COST}개로 원문 열기</button>`};
+const payOpen=(p,trig)=>{log('token_unlock_attempt',{senior_id:p.id});if(TOK.balance>=TOKEN_COST){tokUnlock(p.id).catch(()=>toast('원문 열기는 준비 중입니다'));return}
+const h=$('#gPopHost');h.innerHTML=`<div class="gpop"><p class="small" style="margin:0 0 var(--s2)">토큰이 모자랍니다. 지금 ${TOK.balance}개, 필요 ${TOKEN_COST}개</p><div class="paycol"><button type="button" class="linkb small" aria-disabled="true" id="paySub">연 이용권 (이용 기간 동안 매달 토큰 지급) · 준비 중</button><button type="button" class="linkb small" aria-disabled="true" id="payBuy">토큰 추가 구매 · 준비 중</button><button type="button" class="btn acc" id="payNotify">출시 알림 받기</button></div></div>`;
+sheetOpen('원문 보고서 열기',h,trig,()=>{h.innerHTML=''});
+$('#paySub').onclick=()=>{log('subscribe_interest',{});toast('연 이용권은 준비 중입니다')};$('#payBuy').onclick=()=>{log('token_buy_interest',{});toast('토큰 추가 구매는 준비 중입니다')}; /* 결제 화면으로 가지 않음 */
+$('#payNotify').onclick=e=>{log('paywall_interest',{senior_id:p.id});const b=e.currentTarget;b.disabled=true;b.textContent='알림 신청을 기록했습니다';toast('알림 신청을 기록했습니다','ok')}};
 const renderSenior=id=>{const p=SENIOR.find(x=>x.id===id);if(!p){location.hash='find';return}snId=p.id;snSel=null;
 const ns=snNodes(p),short=a=>keyLabel(ns.find(x=>x.id===a)).split(' ').slice(0,2).join(' ');
 $('#snHead').innerHTML=`<h1 tabindex="-1">${esc(p.univ)} ${esc(p.dept)}</h1><p class="small mute">${esc(p.no)} ${tg('견본')}</p><p style="margin:0">${p.kw.map(tg).join('')}</p>`;
@@ -1504,7 +1515,7 @@ $('#upNext').onclick=()=>{$('#autoNote').hidden=true;upStep(2);log('upload_step'
 $('#upBack').onclick=()=>{upStep(1);f.file.focus()};
 f.addEventListener('reset',()=>upStep(1));
 /* 홈: 이어서 하기 카드 */
-acctPaint();addEventListener('storage',e=>{if(e.key===TOKK)acctPaint()}); /* 다른 탭에서 연결·해제되면 버튼 상태만 맞춤 */
+tokSync();acctPaint();addEventListener('storage',e=>{if(e.key===TOKK)acctPaint()}); /* 다른 탭에서 연결·해제되면 버튼 상태만 맞춤 */
 {document.documentElement.classList.add('js');const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -10% 0px'});document.querySelectorAll('#v-home>h2,#v-home>ol,#v-home>.grid3,#v-home>h2~p').forEach(el=>{el.classList.add('rv');io.observe(el)})}
 $('#findQ').addEventListener('input',renderFind); /* 입력 중에는 움직임 없이 바로 바꿈 */
 $('#findForm').onsubmit=e=>{e.preventDefault();const n=renderFind();if($('#findQ').value.trim())log('search_used',{len:$('#findQ').value.trim().length,result_count:n,concept:fc})}; /* 검색어 자체는 남기지 않음 */
