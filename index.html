@@ -479,13 +479,11 @@ main p,main li{text-wrap:pretty}main p{margin-bottom:clamp(var(--s3),1.1vw,var(-
 <fieldset id="upField"></fieldset>
 <div id="mlpBox" class="mlp" hidden aria-live="polite"></div>
 <p id="upFieldErr" class="err" role="alert" hidden>분야를 하나 이상 골라 주십시오.</p>
-<details id="upMore"><summary>더 적기 (선택)</summary><div style="display:grid;gap:14px;margin-top:8px">
 <div><span id="upSubjL" style="font-weight:500">과목</span><div id="upSubjBox" aria-labelledby="upSubjL"></div><select name="subject" hidden></select></div>
 <div class="two">
 <label>단원 (교과서에 적힌 대로)<input name="unit" maxlength="40" placeholder="예: 반응 속도"></label>
 <label>학년·학기<select name="term"><option>1-1</option><option>1-2</option><option selected>2-1</option><option>2-2</option><option>3-1</option></select></label>
-<label>탐구 종류<select name="tpl"><option value="exp">실험 탐구</option><option value="lit">문헌 탐구</option><option value="model">수학 모델링</option><option value="data">데이터 분석</option></select></label>
-</div></div></details>
+</div>
 <div class="row" id="upGo"><button class="btn acc">다음: 이전 탐구와 잇기</button><button type="button" class="btn ghost" id="upBack" hidden>이전</button></div>
 </div>
 </form>
@@ -807,18 +805,18 @@ const DEF=()=>({consent:null,target:null,asks:[],tickets:[],bookings:[],runs:[],
 const SEED=()=>{const d=new Date();const ago=n=>new Date(d-n*864e5).toISOString();
 return {...DEF(),pid:'stu_'+Math.random().toString(36).slice(2,10),sid:null,
 reports:[
-{id:'r1',title:'카페인 섭취량에 따른 심박수 변화',subject:'통합과학2',unit:'',term:'1-2',tpl:'exp',q:'카페인을 마시면 심박수가 얼마나, 언제 오를까?',body:'커피 섭취 전후 30분 간격으로 맥박을 쟀다. 평균 8회/분 증가했고 60분 무렵 가장 높았다. 표본이 3명이라 한계가 있고, 혈중 농도가 언제 줄어드는지 궁금해졌다.',acts:['생명과학 수행평가 실험'],parent:null,created:ago(120),status:'done',sample:true},
-{id:'r2',title:'온도에 따른 아밀레이스 활성 변화',subject:'세포와 물질대사',unit:'',term:'2-1',tpl:'exp',q:'아밀레이스는 몇 °C에서 가장 잘 일할까?',body:'20, 30, 37, 50, 70℃에서 아이오딘 반응이 사라지는 시간을 쟀다. 37℃에서 가장 빨랐다. 반응 속도를 수치로 비교하지 못한 점이 한계다.',acts:['동아리 효소 실험 설계'],parent:null,created:ago(40),status:'done',sample:true},
-{id:'r3',title:'카페인 반감기를 지수함수로 모델링하기',subject:'대수',unit:'',term:'2-1',tpl:'model',q:'마신 카페인은 몇 시간 뒤 절반이 될까?',body:'문헌의 반감기 값을 써서 혈중 농도를 지수 감소로 모델링하고, 심박수 실험의 60분 정점과 비교했다.',acts:['수학 탐구 발표'],parent:'r1',created:ago(20),status:'done',sample:true},
-{id:'r4',title:'운동 후 심박수 회복 곡선의 개인차',subject:'생명과학',unit:'',term:'1-2',tpl:'exp',q:'운동 뒤 심박수는 얼마나 빨리 돌아올까?',body:'줄넘기 2분 뒤 1분 간격으로 맥박을 쟀다. 5명 중 3명은 5분 안에 돌아왔다. 측정 간격이 길어 오차가 있고, 체력과 관계가 있는지 궁금하다.',acts:['체육 수행평가 기록'],parent:'r1',rel:'wide',created:ago(100),status:'done',sample:true},
-{id:'r5',title:'아데노신 수용체로 카페인 각성 효과 설명하기',subject:'생명과학',unit:'',term:'2-1',tpl:'lit',q:'카페인은 왜 졸음을 줄일까?',body:'문헌에서 아데노신 수용체 차단 기전을 정리했다. 심박수 실험 결과를 기전으로 설명했다. 내성이 생기는 이유는 다음 질문으로 남겼다.',acts:['생명과학 발표'],parent:'r1',rel:'deep',created:ago(60),status:'done',sample:true},
-{id:'r6',title:'pH에 따른 카탈레이스 활성 변화',subject:'세포와 물질대사',unit:'',term:'2-1',tpl:'exp',q:'카탈레이스는 어떤 pH에서 가장 잘 일할까?',body:'감자 추출액으로 pH 4, 7, 10에서 기체 부피를 쟀다. pH 7에서 가장 많았다. 반복이 2회라 한계가 있고, 반응 속도를 식으로 비교하고 싶다.',acts:['화학 동아리 실험'],parent:'r2',rel:'wide',created:ago(35),status:'done',sample:true},
-{id:'r7',title:'효소 반응 속도를 미카엘리스-멘텐 식으로 맞추기',subject:'화학 반응의 세계',unit:'',term:'2-2',tpl:'model',q:'기질 농도가 늘면 반응 속도는 어디까지 빨라질까?',body:'기질 농도 5단계에서 초기 속도를 쟀고 미카엘리스-멘텐 식에 맞췄다. Km은 약 0.3이었다. 측정 오차가 커서 다음에 억제제를 넣어 보고 싶다.',acts:['과학 탐구 보고서'],parent:'r6',rel:'deep',bases:['r2'],created:ago(28),status:'done',sample:true},
-{id:'r8',title:'분할 투여와 단일 투여의 유효 농도 지속시간 비교',subject:'대수',unit:'',term:'2-2',tpl:'model',q:'나눠 마시면 효과가 더 오래 갈까?',body:'반감기 모델로 두 번 나눠 마실 때와 한 번에 마실 때 유효 농도 구간을 계산했다. 분할 투여가 약 1.5배 길었다. 흡수 속도를 넣지 않은 한계가 있다.',acts:['수학 탐구 발표'],parent:'r3',rel:'deep',created:ago(24),status:'done',sample:true},
-{id:'r9',title:'카페인 섭취 시각과 수면 질 설문 분석',subject:'확률과 통계',unit:'',term:'2-2',tpl:'data',q:'늦게 마실수록 잠을 못 잘까?',body:'반 친구 28명 설문으로 섭취 시각과 잠드는 시간을 비교했다. 오후 4시 이후 섭취 집단이 평균 20분 늦게 잠들었다. 자기 보고라 한계가 있다.',acts:['통계 수행평가'],parent:'r5',rel:'fuse',bases:['r4'],created:ago(18),status:'done',sample:true},
-{id:'r10',title:'대사 효소 속도로 본 카페인 반감기 개인차',subject:'화학 반응의 세계',unit:'',term:'3-1',tpl:'lit',q:'왜 사람마다 카페인이 빠지는 속도가 다를까?',body:'대사 효소 활성 차이를 문헌에서 찾아 효소 속도식과 반감기 모델을 연결했다. 실제 측정은 못 해서 다음에 자료를 더 찾아보고 싶다.',acts:['진로 탐구 보고서'],parent:'r7',rel:'fuse',bases:['r8'],created:ago(10),status:'done',sample:true},
-{id:'r11',title:'수면 부족이 심박 변이도에 주는 영향',subject:'생명과학',unit:'',term:'3-1',tpl:'data',q:'잠을 덜 자면 심박은 어떻게 달라질까?',body:'스마트 워치 기록 2주치로 수면 시간과 심박 변이도를 비교했다. 6시간 미만인 날 변이도가 낮았다. 표본이 나 한 명이라 한계가 크다.',acts:['개인 탐구'],parent:'r9',rel:'deep',created:ago(6),status:'done',sample:true},
-{id:'r12',title:'온도 계수 Q10으로 효소 반응 온도 의존성 정리하기',subject:'화학 반응의 세계',unit:'',term:'3-1',tpl:'model',q:'온도가 10도 오르면 반응은 몇 배 빨라질까?',body:'아밀레이스 실험 자료로 Q10을 계산했더니 약 2였다. 37도 이상에서는 맞지 않아 변성을 함께 다뤄야 한다.',acts:['화학 심화 발표'],parent:'r7',rel:'deep',created:ago(4),status:'done',sample:true}],
+{id:'r1',title:'카페인 섭취량에 따른 심박수 변화',subject:'통합과학2',unit:'',term:'1-2',q:'카페인을 마시면 심박수가 얼마나, 언제 오를까?',body:'커피 섭취 전후 30분 간격으로 맥박을 쟀다. 평균 8회/분 증가했고 60분 무렵 가장 높았다. 표본이 3명이라 한계가 있고, 혈중 농도가 언제 줄어드는지 궁금해졌다.',acts:['생명과학 수행평가 실험'],parent:null,created:ago(120),status:'done',sample:true},
+{id:'r2',title:'온도에 따른 아밀레이스 활성 변화',subject:'세포와 물질대사',unit:'',term:'2-1',q:'아밀레이스는 몇 °C에서 가장 잘 일할까?',body:'20, 30, 37, 50, 70℃에서 아이오딘 반응이 사라지는 시간을 쟀다. 37℃에서 가장 빨랐다. 반응 속도를 수치로 비교하지 못한 점이 한계다.',acts:['동아리 효소 실험 설계'],parent:null,created:ago(40),status:'done',sample:true},
+{id:'r3',title:'카페인 반감기를 지수함수로 모델링하기',subject:'대수',unit:'',term:'2-1',q:'마신 카페인은 몇 시간 뒤 절반이 될까?',body:'문헌의 반감기 값을 써서 혈중 농도를 지수 감소로 모델링하고, 심박수 실험의 60분 정점과 비교했다.',acts:['수학 탐구 발표'],parent:'r1',created:ago(20),status:'done',sample:true},
+{id:'r4',title:'운동 후 심박수 회복 곡선의 개인차',subject:'생명과학',unit:'',term:'1-2',q:'운동 뒤 심박수는 얼마나 빨리 돌아올까?',body:'줄넘기 2분 뒤 1분 간격으로 맥박을 쟀다. 5명 중 3명은 5분 안에 돌아왔다. 측정 간격이 길어 오차가 있고, 체력과 관계가 있는지 궁금하다.',acts:['체육 수행평가 기록'],parent:'r1',rel:'wide',created:ago(100),status:'done',sample:true},
+{id:'r5',title:'아데노신 수용체로 카페인 각성 효과 설명하기',subject:'생명과학',unit:'',term:'2-1',q:'카페인은 왜 졸음을 줄일까?',body:'문헌에서 아데노신 수용체 차단 기전을 정리했다. 심박수 실험 결과를 기전으로 설명했다. 내성이 생기는 이유는 다음 질문으로 남겼다.',acts:['생명과학 발표'],parent:'r1',rel:'deep',created:ago(60),status:'done',sample:true},
+{id:'r6',title:'pH에 따른 카탈레이스 활성 변화',subject:'세포와 물질대사',unit:'',term:'2-1',q:'카탈레이스는 어떤 pH에서 가장 잘 일할까?',body:'감자 추출액으로 pH 4, 7, 10에서 기체 부피를 쟀다. pH 7에서 가장 많았다. 반복이 2회라 한계가 있고, 반응 속도를 식으로 비교하고 싶다.',acts:['화학 동아리 실험'],parent:'r2',rel:'wide',created:ago(35),status:'done',sample:true},
+{id:'r7',title:'효소 반응 속도를 미카엘리스-멘텐 식으로 맞추기',subject:'화학 반응의 세계',unit:'',term:'2-2',q:'기질 농도가 늘면 반응 속도는 어디까지 빨라질까?',body:'기질 농도 5단계에서 초기 속도를 쟀고 미카엘리스-멘텐 식에 맞췄다. Km은 약 0.3이었다. 측정 오차가 커서 다음에 억제제를 넣어 보고 싶다.',acts:['과학 탐구 보고서'],parent:'r6',rel:'deep',bases:['r2'],created:ago(28),status:'done',sample:true},
+{id:'r8',title:'분할 투여와 단일 투여의 유효 농도 지속시간 비교',subject:'대수',unit:'',term:'2-2',q:'나눠 마시면 효과가 더 오래 갈까?',body:'반감기 모델로 두 번 나눠 마실 때와 한 번에 마실 때 유효 농도 구간을 계산했다. 분할 투여가 약 1.5배 길었다. 흡수 속도를 넣지 않은 한계가 있다.',acts:['수학 탐구 발표'],parent:'r3',rel:'deep',created:ago(24),status:'done',sample:true},
+{id:'r9',title:'카페인 섭취 시각과 수면 질 설문 분석',subject:'확률과 통계',unit:'',term:'2-2',q:'늦게 마실수록 잠을 못 잘까?',body:'반 친구 28명 설문으로 섭취 시각과 잠드는 시간을 비교했다. 오후 4시 이후 섭취 집단이 평균 20분 늦게 잠들었다. 자기 보고라 한계가 있다.',acts:['통계 수행평가'],parent:'r5',rel:'fuse',bases:['r4'],created:ago(18),status:'done',sample:true},
+{id:'r10',title:'대사 효소 속도로 본 카페인 반감기 개인차',subject:'화학 반응의 세계',unit:'',term:'3-1',q:'왜 사람마다 카페인이 빠지는 속도가 다를까?',body:'대사 효소 활성 차이를 문헌에서 찾아 효소 속도식과 반감기 모델을 연결했다. 실제 측정은 못 해서 다음에 자료를 더 찾아보고 싶다.',acts:['진로 탐구 보고서'],parent:'r7',rel:'fuse',bases:['r8'],created:ago(10),status:'done',sample:true},
+{id:'r11',title:'수면 부족이 심박 변이도에 주는 영향',subject:'생명과학',unit:'',term:'3-1',q:'잠을 덜 자면 심박은 어떻게 달라질까?',body:'스마트 워치 기록 2주치로 수면 시간과 심박 변이도를 비교했다. 6시간 미만인 날 변이도가 낮았다. 표본이 나 한 명이라 한계가 크다.',acts:['개인 탐구'],parent:'r9',rel:'deep',created:ago(6),status:'done',sample:true},
+{id:'r12',title:'온도 계수 Q10으로 효소 반응 온도 의존성 정리하기',subject:'화학 반응의 세계',unit:'',term:'3-1',q:'온도가 10도 오르면 반응은 몇 배 빨라질까?',body:'아밀레이스 실험 자료로 Q10을 계산했더니 약 2였다. 37도 이상에서는 맞지 않아 변성을 함께 다뤄야 한다.',acts:['화학 심화 발표'],parent:'r7',rel:'deep',created:ago(4),status:'done',sample:true}],
 saved:[],events:[]}};
 
 let S;
@@ -828,7 +826,7 @@ const safe=(v,d=0)=>typeof v==='string'?v.slice(0,5000):typeof v==='number'?(isF
 const SKEYS=['reports','consent','target','targets','asks','tickets','bookings','runs','attach','interest','mentorDraft','saved','me','savedPosts','events','pid','seedOff'];
 const cleanS=o=>{if(!o||typeof o!=='object'||Array.isArray(o))return null;const c={};SKEYS.forEach(k=>{if(Object.prototype.hasOwnProperty.call(o,k))c[k]=safe(o[k])});
 if(!Array.isArray(c.reports))return null;c.reports=c.reports.filter(r=>r&&typeof r==='object'&&typeof r.id==='string'&&/^[\w-]{1,40}$/.test(r.id)&&typeof r.title==='string');
-c.reports.forEach(r=>{r.title=r.title.slice(0,140);['q','why'].forEach(k=>{if(typeof r[k]==='string')r[k]=r[k].slice(0,300)});if(r.file)r.file=String(r.file).split('.').pop().slice(0,8).replace(/[^\w]/g,'')||null;delete r.recordStatus;delete r.acts;if(r.tags)r.tags=[].concat(r.tags).filter(t=>typeof t==='string'&&LEX[t])}); /* 학생부 반영 체크는 뺐음: 예전 값은 불러올 때 버림 */
+c.reports.forEach(r=>{r.title=r.title.slice(0,140);['q','why'].forEach(k=>{if(typeof r[k]==='string')r[k]=r[k].slice(0,300)});if(r.file)r.file=String(r.file).split('.').pop().slice(0,8).replace(/[^\w]/g,'')||null;delete r.recordStatus;delete r.acts;delete r.tpl;if(r.tags)r.tags=[].concat(r.tags).filter(t=>typeof t==='string'&&LEX[t])}); /* 학생부 반영 체크는 뺐음: 예전 값은 불러올 때 버림 */
 if(Array.isArray(c.events))c.events=c.events.slice(-1000);return c};
 try{S=cleanS(JSON.parse(localStorage.getItem(KEY)||localStorage.getItem('tgieum.v2')))}catch(e){S=null} /* v2 기록은 지우지 않고 이어받음 */
 if(!S||!S.reports)S=SEED(); /* seedOff(지우기 뒤)면 reports:[]가 있어 여기 안 옴 */
@@ -1136,7 +1134,7 @@ if(rel)r.rel=rel;if(why!==undefined)r.why=why;r.pf={next,qs};log('portfolio_save
 const okSave=save();memoSaved=okSave?{id:r.id,t:Date.now()}:null;renderMy();if(okSave)$('#pfNext')?.focus()}; /* 실패 때는 save()의 기존 실패 토스트 */
 if(isPhone())sheetOpen(r.title,host,$('#focusGo'),zoomClose);
 $('#detail').querySelectorAll('[data-save]').forEach(b=>b.onclick=()=>{const id=b.dataset.save;if(!S.saved.includes(id)){S.saved.push(id);log('topic_saved',{report_id:r.id,topic_id:id,rank:+b.dataset.rank})}b.textContent='찜함';toast('찜했습니다','ok')});
-$('#detail').querySelectorAll('[data-start]').forEach(b=>b.onclick=()=>{const t=LIB.find(x=>x.id===b.dataset.start);const nr={id:'r'+Date.now().toString(36),title:t.title,subject:t.subj,unit:'',term:r.term,tpl:'exp',q:'',body:'',acts:[],parent:r.id,created:new Date().toISOString(),status:'plan'};
+$('#detail').querySelectorAll('[data-start]').forEach(b=>b.onclick=()=>{const t=LIB.find(x=>x.id===b.dataset.start);const nr={id:'r'+Date.now().toString(36),title:t.title,subject:t.subj,unit:'',term:r.term,q:'',body:'',acts:[],parent:r.id,created:new Date().toISOString(),status:'plan'};
 S.reports.push(nr);log('topic_started',{from_report_id:r.id,topic_id:t.id,rank:+b.dataset.rank,new_report_id:nr.id});fresh=nr.id;sel=nr.id;renderMy();toast('새 탐구를 시작했습니다. 이어진 탐구 +1','ok')});};
 
 /* 올리기 */
@@ -1165,8 +1163,7 @@ const autoFill=md=>{const ls=md.split('\n').filter(x=>!/^\s*#/.test(x)).map(x=>x
 const h=(md.match(/^#{1,2}\s+(.+)$/m)||[])[1],title=(h||ls[0]||'').replace(/[*_`]/g,'').trim().slice(0,80);
 const sent=ls.flatMap(x=>x.split(/(?<=[.?!。])\s+/)),q=sent.find(x=>/\?$/.test(x)&&x.length<=140)||sent.find(x=>/(궁금|알아보|확인하|목적)/.test(x)&&x.length<=140)||'';
 const set=(el,k,v)=>{const cur=el.value.trim();if(!cur||cur===(autoVals[k]||''))el.value=v;autoVals[k]=v};set(f.title,'title',(h||q||ls[0]||'').replace(/[*_`]/g,'').trim().slice(0,140)); /* 탐구 주제 = 파일 제목, 없으면 질문 문장. 비었거나 지난번 자동값 그대로일 때만 새 파일 값으로 */
-if(!f.subject.dataset.picked){f.subject.value='';upSubj.sync()} /* 과목은 학생이 고름(학생이 고른 분야로만 좁힘). 직접 고른 과목은 그대로 */
-if(/모델|함수|수식/.test(plain))f.tpl.value='model';else if(/문헌|논문|자료 조사/.test(plain))f.tpl.value='lit';else if(/설문|데이터|통계/.test(plain))f.tpl.value='data'};
+if(!f.subject.dataset.picked){f.subject.value='';upSubj.sync()} /* 과목은 학생이 고름(학생이 고른 분야로만 좁힘). 직접 고른 과목은 그대로 */};
 const isRecord=n=>/생활기록부|학생부|생기부/.test(n);
 const normT=t=>String(t||'').normalize('NFC').replace(/[\u200B-\u200D\u2060\uFEFF]/g,'');
 const isRecordText=t=>(t=normT(t),true)&&/학교\s*생활\s*기록부|세부\s*능력\s*및\s*특기\s*사항|창의적\s*체험\s*활동\s*상황|행동\s*특성\s*및\s*종합\s*의견|교과\s*학습\s*발달\s*상황|봉사\s*활동\s*실적/.test(t); /* shortcut: 학생부 서식 낱말만 보는 검사라 놓치는 경우가 있음, 실제 서비스 전 사람 검수로 보완 */
@@ -1182,8 +1179,8 @@ f.onsubmit=e=>{e.preventDefault();const fd=new FormData(f);const file=f.file.fil
 if(file&&isRecord(file.name)){$('#fileErr').textContent='학생부 파일은 올릴 수 없습니다. 내가 쓴 보고서 파일만 골라 주십시오.';$('#fileErr').hidden=false;f.file.setAttribute('aria-invalid','true');f.file.focus();log('upload_blocked',{reason:'filename_student_record'});return}
 if(isRecordText(convMd)||isRecordText(f.title.value)){$('#fileErr').textContent='파일에 학생부 서식 내용이 있습니다. 내가 쓴 보고서 파일만 올려 주십시오.';$('#fileErr').hidden=false;f.file.setAttribute('aria-invalid','true');f.file.focus();log('upload_blocked',{reason:'body_student_record'});return}
 if(!fieldPick.value.length){$('#upFieldErr').hidden=false;$('#upField input').focus();return}
-pending={id:'r'+Date.now().toString(36),title:fd.get('title').trim(),subject:fd.get('subject')||(SUBJECTS.includes(fieldPick.value[0])?fieldPick.value[0]:'통합과학1'),unit:fd.get('unit'),term:fd.get('term'),tpl:fd.get('tpl'),tags:tagsOf(f.title.value+' '+convMd),summary:'',file:file?(file.name.split('.').pop()||'').toLowerCase().replace(/[^\w]/g,'').slice(0,8)||null:null,fields:fieldPick.value,fieldSource:fieldPick.source,parent:null,created:new Date().toISOString(),status:'done'};
-log('report_submitted',{report_id:pending.id,subject:pending.subject,term:pending.term,tpl:pending.tpl,has_file:!!file,fields_n:pending.fields.length,field_source:pending.fieldSource});
+pending={id:'r'+Date.now().toString(36),title:fd.get('title').trim(),subject:fd.get('subject')||(SUBJECTS.includes(fieldPick.value[0])?fieldPick.value[0]:'통합과학1'),unit:fd.get('unit'),term:fd.get('term'),tags:tagsOf(f.title.value+' '+convMd),summary:'',file:file?(file.name.split('.').pop()||'').toLowerCase().replace(/[^\w]/g,'').slice(0,8)||null:null,fields:fieldPick.value,fieldSource:fieldPick.source,parent:null,created:new Date().toISOString(),status:'done'};
+log('report_submitted',{report_id:pending.id,subject:pending.subject,term:pending.term,has_file:!!file,fields_n:pending.fields.length,field_source:pending.fieldSource});
 renderStep2()};
 const renderStep2=()=>{const c=linkCands(pending);let pick=-1,rel='',why='';
 $('#step1').hidden=true;const s2=$('#step2');s2.hidden=false;upStep(3);
@@ -1299,7 +1296,7 @@ $('#findStatus').textContent=ks.length?'입력한 말과 닿는 개념입니다.
 renderSeniors(sk);if(!sn)$('#snList').innerHTML='<p class="small mute">맞는 선배 탐구가 없습니다.</p>';return ts.length+sn};
 const topicOpen=(id,trig)=>{const t=LIB.find(x=>x.id===id),c=rankAll(S.reports,'link').map(personal).find(x=>x.x.id===id);if(!t)return;const h=$('#gPopHost');
 h.innerHTML=`<div class="gpop"><span class="dicon">${subjIcon(t.subj,40)}</span><p class="small mute">${esc(t.subj)}</p><p class="small" style="margin:var(--s1) 0">${esc(t.tags.join(', '))}</p>${t.method?`<p class="small" style="margin:var(--s1) 0"><b>방법</b> ${esc(t.method)}</p>`:''}${t.data?`<p class="small" style="margin:var(--s1) 0"><b>쓸 자료</b> ${esc(t.data)}</p>`:''}${c?`<p class="small mute">${esc(c.pwhy)}</p>`:''}<button type="button" class="btn acc" id="tStart">이 주제로 시작</button></div>`;
-sheetOpen(t.title,h,trig,()=>{h.innerHTML=''});$('#tStart').onclick=()=>{const nr={id:'r'+Date.now().toString(36),title:t.title,subject:t.subj,unit:'',term:'',tpl:'exp',q:'',body:'',acts:[],parent:null,created:new Date().toISOString(),status:'plan'};
+sheetOpen(t.title,h,trig,()=>{h.innerHTML=''});$('#tStart').onclick=()=>{const nr={id:'r'+Date.now().toString(36),title:t.title,subject:t.subj,unit:'',term:'',q:'',body:'',acts:[],parent:null,created:new Date().toISOString(),status:'plan'};
 S.reports.push(nr);log('topic_started',{topic_id:t.id,from:'find',new_report_id:nr.id});save();sheetClose(true);location.hash='my';toast('새 탐구를 시작했습니다','ok')}};
 const renderSeniors=(keep=null)=>{const mine=new Set(S.reports.filter(r=>!r.sample).flatMap(rTags)),me=meGet(),dep=(S.targets||[]).map(t=>t.dept),score=p=>snNodes(p).flatMap(r=>r.tags).filter(g=>mine.has(g)).length+snNodes(p).filter(r=>me.fields.includes(catOf(r.subject))||me.courses.includes(r.subject)).length+(dep.some(d=>d.includes(p.dept.replace(/(학과|학부|과)$/,'')))?5:0);
 $('#snList').innerHTML=SENIOR.filter(p=>!keep||keep(p)).sort((a,b)=>score(b)-score(a)).map(p=>`<a class="card sncard" href="#senior/${esc(p.id)}"><span class="sninfo"><b>${esc(p.univ)} ${esc(p.dept)}</b><span class="small mute">${esc(p.grade)}</span><span>${p.kw.map(tg).join('')}</span></span>${miniMap(p)}</a>`).join('')};
