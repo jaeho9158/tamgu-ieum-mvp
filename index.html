@@ -353,10 +353,6 @@ main p,main li{text-wrap:pretty}main p{margin-bottom:clamp(var(--s3),1.1vw,var(-
 .dslots{list-style:none;margin:var(--s3) 0 0;padding:0;display:grid;gap:var(--s2)}.dslots b{font-weight:600}.dmiss{margin:var(--s3) 0 0}
 .dlab{display:grid;gap:var(--s1);margin:var(--s3) 0 0;font-size:.9375rem}.drow{display:flex;align-items:center;gap:var(--s2)}.drow input{flex:1}.dsaved{font-size:.8125rem;color:var(--mute);white-space:nowrap}
 .dmore{margin:var(--s3) 0 0}.dmore summary{font-size:.9375rem;color:var(--mute);cursor:pointer}#pfSave{margin-top:var(--s4)}
-.fgrp{font-size:1.0625rem;margin:var(--s6) 0 var(--s2)}.post details h4{font-size:1.0625rem;margin:var(--s5) 0 var(--s2)}.post details h5,.post details h6{font-size:1rem;margin:var(--s4) 0 var(--s2)}
-.post details ul,.post details ol{padding-left:var(--s5);margin:0 0 var(--s3)}.post details li{margin:0 0 var(--s1)}.post details blockquote{margin:var(--s3) 0;padding-left:var(--s3);border-left:2px solid var(--line-strong);color:var(--mute)}
-.post details table{width:100%;border-collapse:collapse;font-size:.9375rem;margin:0 0 var(--s3)}.post details th,.post details td{text-align:left;vertical-align:top;padding:var(--s2);border-bottom:1px solid var(--line)}
-@media(max-width:600px){.post details table,.post details tbody,.post details tr,.post details td{display:block}.post details thead{display:none}.post details tr{padding:var(--s2) 0;border-bottom:1px solid var(--line)}.post details td{border:0;padding:2px 0}.post details td::before{content:attr(data-label);display:block;font-size:.8125rem;color:var(--mute)}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -427,7 +423,8 @@ main p,main li{text-wrap:pretty}main p{margin-bottom:clamp(var(--s3),1.1vw,var(-
 <!-- 칼럼 -->
 <section id="v-column" hidden>
 <h1 tabindex="-1">칼럼</h1>
-<nav class="ftabs" id="feedTabs" aria-label="칼럼 분류"><button type="button" data-f="all">전체</button><button type="button" data-f="article">연구 가이드</button><button type="button" data-f="showcase">연구 사례</button><button type="button" data-f="saved">저장</button></nav>
+<p class="small mute">모든 글은 화면 예시로 만든 견본입니다. 실제 작가나 통계가 아닙니다.</p>
+<nav class="ftabs" id="feedTabs" aria-label="칼럼 분류"><button type="button" data-f="all">전체</button><button type="button" data-f="stuck">막힐 때</button><button type="button" data-f="next">이어 가기</button><button type="button" data-f="saved">저장</button></nav>
 <div id="feed" class="feed"></div>
 <p class="small mute">글은 운영자만 씁니다.</p>
 </section>
@@ -726,6 +723,11 @@ const LIB=[
 
 /* 아래는 모두 화면 예시용 견본. 상태(S)에 넣지 않고 상수로만 둬서 학생이 쓴 것과 섞이지 않게 함.
    이름·학교·가격·별점·논문 인용 필드는 일부러 두지 않음 */
+const LABNOTES=[
+{id:'l1',title:'표본이 3명일 때 결론 쓰는 법',lex:['통계'],kind:'method',steps:['결론의 범위를 잰 사람 수로 좁혀 적기','평균과 함께 가장 큰 값과 작은 값 적기','한계 칸에 표본 수 적기','다음 탐구에서 늘릴 인원 정하기']},
+{id:'l2',title:'한계 칸은 무엇이 → 영향 → 다음엔 순서로 쓰기',lex:['온도','반응속도'],kind:'method',steps:['잰 횟수와 도구 적기','통제하지 못한 조건 한 가지 적기','그 조건이 결과를 어느 쪽으로 바꿨을지 적기','남은 궁금증 한 줄로 잇기']},
+{id:'l3',title:'2주 안에 끝내는 실험 일정',lex:['효소'],kind:'method',steps:['첫 3일: 질문과 변인 정하기','4~8일: 예비 실험 한 번, 본 실험 두 번','9~12일: 표와 그래프 만들기','마지막 이틀: 한계와 다음 질문 적기']},
+{id:'l4',title:'가져온 값의 출처 적는 법',lex:['약물동태','지수함수'],kind:'method',steps:['자료 이름과 쪽수 적기','값이 자료마다 다르면 범위로 적기','내가 잰 값과 가져온 값을 표에서 구분하기']}];
 const QNA=[
 {id:'q1',subj:'통합과학2',asker:'탐구자-견본',q:'표본이 3명뿐인데 결론을 써도 됩니까?',ans:[{who:'생명과학 전공 대학생 (견본)',text:'결론을 "3명에게서는 이랬다"로 좁혀 쓰고, 한계 칸에 표본 수를 적습니다. 다음 탐구에서 인원을 늘리는 계획을 붙이면 이어집니다.'}]},
 {id:'q2',subj:'화학',asker:'탐구자-견본',q:'아이오딘 반응이 사라지는 시간을 눈으로 재도 됩니까?',ans:[{who:'화학 전공 대학생 (견본)',text:'같은 사람이 같은 기준으로 재고, 세 번 반복해 평균을 냅니다. 일정한 간격으로 사진을 찍어 두면 나중에 다시 확인할 수 있습니다.'}]},
@@ -1263,21 +1265,22 @@ $('#wipeAll').onclick=e=>arm(e.currentTarget,'이 브라우저의 ENGRAM 기록�
 {let w=null;try{w=sessionStorage.getItem('engramWiped');sessionStorage.removeItem('engramWiped')}catch(e){}if(w){const ks=Object.keys(localStorage).filter(k=>/^tgieum\./.test(k));console.assert(ks.length===1&&ks[0]===KEY&&JSON.parse(localStorage.getItem(KEY)).reports.length===0,'지우기 뒤 남은 키',ks);console.assert(!localStorage.getItem(TOKK),'토큰 남음');setTimeout(()=>toast('이 브라우저의 ENGRAM 기록을 모두 지웠습니다.'),0)}}
 const renderProfile=()=>acctPaint();
 
+/* 크리에이터 (견본) */
+const CR=[{id:'c1',who:'뇌신경과학 전공 작가 (견본)',title:'카페인 한 잔에서 아데노신 수용체까지',tags:['생명과학','신경전달'],lex:['카페인','신경전달'],kind:'mech',steps:['심박수 측정에서 시작한 질문','수용체 차단 가설로 졸음이 사라지는 이유 설명','문헌에서 수용체 결합 자료 찾기','남은 질문: 내성은 왜 생길까']},
+{id:'c2',who:'약학 전공 작가 (견본)',title:'반감기 하나로 복용 간격 설명하기',tags:['대수','약물동태'],lex:['약물동태','지수함수'],kind:'method',steps:['지수 감소 모델 세우기','분할 투여와 단일 투여 비교','유효 농도 구간을 넘는 시간 계산','남은 질문: 흡수 속도를 넣으면?']},
+{id:'c3',who:'화학 전공 작가 (견본)',title:'효소 실험을 수식으로 바꾸는 법',tags:['화학','반응속도'],lex:['효소','반응속도'],kind:'method',steps:['초기 속도 측정 설계','미카엘리스-멘텐 식 맞추기','Km 값의 의미 해석','남은 질문: 억제제를 넣으면?']}];
+/* 칼럼: SNS 피드처럼 글쓴이·본문·태그를 한 줄로 이어 보여 줌. 모두 견본 */
+const COLS=[{"t":"탐구는 보통 어떤 순서로 깊어질까","b":"현상을 측정하는 탐구에서 시작해, 그 현상을 설명하는 기전으로 내려가고, 마지막에 수식이나 모델로 정리하는 흐름을 자주 볼 수 있습니다. 이 순서가 정답은 아닙니다. 내 질문이 어느 단계에 있는지 보는 데만 써 주십시오."},{"t":"다른 과목과 이어 볼 때","b":"한 과목에서 나온 질문을 다른 과목의 방법으로 풀어 볼 수 있습니다. 예를 들어 생명과학 실험에서 나온 변화를 수학의 함수로 옮겨 보는 식입니다. 질문을 풀려면 그 과목의 방법이 필요할 때만 이어 주십시오."}];
 /* 칼럼 피드(트위터식): 위 탭으로 거르고, 글은 한 줄로 흐르며 누르면 제자리에서 펼침. 좋아요·팔로워 수 없음 */
 let feedF='all';
-/* 칼럼: 연구랩 가이드(사용자 본인 글)를 tools/build-columns.mjs로 바꾼 columns.json을 그대로 씀. 본문 HTML은 빌드 때 이스케이프·링크 걸러 둠 */
-let COLJ=null;const colLoad=()=>COLJ?Promise.resolve(COLJ):fetch('columns.json').then(r=>r.json()).then(j=>COLJ=j);
-const KIND={guide:'연구 가이드',article:'연구 가이드',showcase:'연구 사례'};
-const POSTS=()=>{const it=COLJ?COLJ.items:[],by=k=>it.filter(c=>c.kind===k);return [...by('guide').sort((a,b)=>a.order-b.order).map(c=>({...c,kind:'article'})),...by('article').sort((a,b)=>(b.featured-a.featured)||(a.order-b.order)),...by('showcase').sort((a,b)=>a.order-b.order)].map(c=>({id:c.id,f:c.kind,who:'연구랩 가이드',kind:KIND[c.kind],title:c.title,lead:c.summary,body:c.html,tags:c.keywords}))};
+const POSTS=()=>[...LABNOTES.map(c=>({id:c.id,f:'stuck',who:'랩노트',kind:'막힐 때',title:c.title,lead:c.steps[0],body:steps(c.steps),tags:c.lex})),...COLS.map((c,i)=>({id:'d'+i,f:'next',who:'운영자',kind:'이어 가기',title:c.t,lead:c.b.split('. ')[0]+'.',body:`<p>${esc(c.b)}</p>`,tags:[]})),...CR.map(c=>({id:c.id,f:'next',who:c.who.replace(/ \(견본\)$/,''),kind:'이어 가기',title:c.title,lead:c.steps[0],body:steps(c.steps),tags:c.tags}))];
 const post=p=>{const sv=(S.savedPosts||[]).includes(p.id);return `<article class="post"><header><span class="av" aria-hidden="true">${esc(p.who[0])}</span><span><b>${esc(p.who)}</b><span class="small mute">${p.kind}</span></span></header><details><summary><h3>${esc(p.title)}</h3><span class="plead">${esc(p.lead)}</span><span class="pmore" aria-hidden="true"></span></summary>${p.body}</details>${p.tags.length?`<p class="small ptags">${p.tags.map(t=>'#'+esc(t)).join(' ')}</p>`:''}<button type="button" class="psave" data-sv="${esc(p.id)}" aria-pressed="${sv}">${sv?'저장함':'저장'}</button></article>`};
 const steps=a=>`<ol class="psteps">${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`;
-const renderCr=(open)=>{if(!COLJ){$('#feed').innerHTML='<p class="mute" style="padding:18px">글을 불러오는 중입니다…</p>';colLoad().then(()=>renderCr(open)).catch(()=>{$('#feed').innerHTML='<p class="mute" style="padding:18px">글을 불러오지 못했습니다. 잠시 뒤 다시 열어 주십시오.</p>'});return}
-if(open&&feedF!=='all'&&feedF!=='saved')feedF='all';const sv=S.savedPosts||[],ps=POSTS().filter(p=>feedF==='all'||(feedF==='saved'?sv.includes(p.id):p.f===feedF));
+const renderCr=()=>{const sv=S.savedPosts||[],ps=POSTS().filter(p=>feedF==='all'||(feedF==='saved'?sv.includes(p.id):p.f===feedF));
 document.querySelectorAll('#feedTabs [data-f]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.f===feedF);b.onclick=()=>{feedF=b.dataset.f;renderCr()}});
-$('#feed').innerHTML=(feedF==='all'?['article','showcase'].map(k=>{const g=ps.filter(p=>p.f===k);return g.length?`<h2 class="fgrp">${KIND[k]}</h2>`+g.map(post).join(''):''}).join(''):ps.map(post).join(''))||'<p class="mute" style="padding:18px">저장한 글이 없습니다. 글 아래 저장을 누르면 여기에 모입니다.</p>';
-$('#feed').querySelectorAll('[data-sv]').forEach(b=>b.onclick=()=>{const id=b.dataset.sv,l=S.savedPosts=S.savedPosts||[],k=l.indexOf(id);k<0?l.push(id):l.splice(k,1);log('column_saved',{post_id:id,on:k<0});save();renderCr()});
-if(open){const a=document.querySelector(`#feed [data-sv="${CSS.escape(open)}"]`)?.closest('.post');if(a){const d=a.querySelector('details');d.open=true;a.scrollIntoView({block:'start'})}}};
-const NOTES=[]; /* 지어낸 노트는 지웠음. 묻기 기능은 라우트에서 빠져 있음 */
+$('#feed').innerHTML=ps.map(post).join('')||'<p class="mute" style="padding:18px">저장한 글이 없습니다. 글 아래 저장을 누르면 여기에 모입니다.</p>';
+$('#feed').querySelectorAll('[data-sv]').forEach(b=>b.onclick=()=>{const id=b.dataset.sv,l=S.savedPosts=S.savedPosts||[],k=l.indexOf(id);k<0?l.push(id):l.splice(k,1);log('column_saved',{post_id:id,on:k<0});save();renderCr()})};
+const NOTES=[...CR,...LABNOTES];
 document.querySelectorAll('.sublegend').forEach(p=>p.innerHTML=subjLegend());
 renderCr();
 
@@ -1381,7 +1384,6 @@ const ASK={mine:renderMine,open:renderOpen,ticket:renderTix,mentor:renderMentor,
 const renderAsk=tab=>{paintConsent();ASK[tab]()};
 
 
-colLoad().then(j=>console.assert(j.items.length===58,'columns.json 58편 아님',j.items.length)).catch(()=>{});
 /* 시작할 때 한 번 도는 자체 점검 (견본 데이터 기준) */
 {const nr={id:'zz',title:'전혀 다른 주제',q:'',body:'',subject:'화학',created:new Date().toISOString(),status:'done'};console.assert(linkCands(nr).every(c=>c.shared.length>0),'후보는 개념이 하나 이상 겹침');console.assert(!tagsOf('마지막에 잠시 힘들었다').includes('막'),'한 글자 낱말 오탐 없음')}
 {const keep=[f.title.value,f.q.value,f.body.value,f.subject.value,f.q.placeholder],av=autoVals;autoVals={};f.title.value=f.q.value=f.body.value='';autoFill('# 첫 파일 제목\n첫 본문입니다.');const t1=f.title.value;autoFill('# 둘째 파일 제목\n둘째 본문입니다. 왜 그럴까?');console.assert(t1==='첫 파일 제목'&&f.title.value==='둘째 파일 제목'&&f.q.value==='왜 그럴까?','두 번째 파일 뒤 첫 파일 값이 남지 않음');f.title.value='사용자 제목';autoFill('# 셋째\n본문.');console.assert(f.title.value==='사용자 제목'&&f.q.value==='','고친 칸은 유지, 질문은 제목으로 채우지 않음');[f.title.value,f.q.value,f.body.value,f.subject.value,f.q.placeholder]=keep;autoVals=av;upSubj.sync()}
@@ -1402,7 +1404,7 @@ const route=()=>{if(!$('#sheet').hidden)sheetClose(true);zs=null;const [v00,sub]
 VIEWS.forEach(x=>$('#v-'+x).hidden=x!==v);if(v!==lastV&&!firstRoute)$('#v-'+v).animate(RM()?[{opacity:0},{opacity:1}]:[{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:160,easing:EO});document.querySelectorAll('#nav a,#tabbar a').forEach(a=>a.getAttribute('href')==='#'+(v==='new'?'':v==='profile'?'settings':v==='senior'?'find':v)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
 if(tab){TABS.forEach(t=>$('#ask-'+t).hidden=t!==tab);document.querySelectorAll('#askNav a').forEach(a=>a.getAttribute('href')==='#ask/'+tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
 zSave=null;focus=null;sel=null;$('#stL').hidden=$('#stR').hidden=$('#focusGo').hidden=true;if(v==='my'&&pendingFocus){focus=pendingFocus;pendingFocus=null}
-log('page_view',tab?{view:v,tab}:{view:v});if(v==='find')renderFind();if(v==='profile'){renderProfile();renderUniv()}if(v==='senior')renderSenior(sub);if(v==='my')renderMy();if(v==='ask')renderAsk(tab);if(v==='column')renderCr(sub);
+log('page_view',tab?{view:v,tab}:{view:v});if(v==='find')renderFind();if(v==='profile'){renderProfile();renderUniv()}if(v==='senior')renderSenior(sub);if(v==='my')renderMy();if(v==='ask')renderAsk(tab);if(v==='column')renderCr();
 const sameView=v===lastV&&tab; /* 묻기 안에서 탭만 바뀌면 위로 올리지 않고 탭 제목으로 초점 */
 const hd=$(sameView?'#ask-'+tab+' h2':'#v-'+v+' h1');
 if(!sameView)window.scrollTo(0,0);else if(hd){const y=hd.getBoundingClientRect().top;if(y<80||y>innerHeight-60)hd.scrollIntoView({block:'start'})} /* 아래쪽 링크로 탭을 바꿨을 때만 탭 제목을 화면에 들임 */
