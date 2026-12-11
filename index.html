@@ -343,7 +343,7 @@ main p,main li{text-wrap:pretty}main p{margin-bottom:clamp(var(--s3),1.1vw,var(-
 <section id="v-home" hidden>
 <div class="hero">
 <div>
-<h1 tabindex="-1">지난 탐구에서, 다음 탐구로.</h1>
+<h1 tabindex="-1">내 탐구 보고서를 올리고 다음 탐구를 정해요</h1>
 <p>올린 보고서가 없어도 괜찮아요. 선배의 탐구 흐름(견본)을 먼저 둘러보고, 내 탐구를 하나씩 올릴수록 다음 질문으로 이어 줘요. 글은 처음부터 끝까지 내가 써요.</p>
 <div class="row" style="margin-top:18px"><a class="btn acc" href="#find">선배 탐구 보기</a><a class="btn ghost" href="#new">내 탐구 올리기</a></div>
 <div id="homeCont"></div>
@@ -353,7 +353,7 @@ main p,main li{text-wrap:pretty}main p{margin-bottom:clamp(var(--s3),1.1vw,var(-
 <h2>이렇게 달라요</h2>
 <div class="grid3">
 <div class="card"><h3>학생부를 받지 않아요</h3><p class="small">학생부 원본, PDF, 사진, 사본은 올릴 수 없어요. 내가 내 말로 적은 활동 목록과 내가 쓴 보고서만 다뤄요.</p></div>
-<div class="card"><h3>과정을 기록해요</h3><p class="small">질문, 가설, 방법, 결과, 한계, 다음 질문. 탐구가 어떻게 자라 왔는지 이어진 기록으로 남아서, 탐구가 어떤 순서로 이어졌는지 다시 볼 수 있어요.</p></div>
+<div class="card"><h3>과정을 기록해요</h3><p class="small">질문, 가설, 방법, 결과, 한계, 다음 질문. 이 칸들이 탐구마다 남아서, 어떤 탐구가 어떤 순서로 이어졌는지 다시 볼 수 있어요.</p></div>
 <div class="card"><h3>수업에서 출발해요</h3><p class="small">과목, 단원, 학년·학기를 기준으로 이어 갈 주제를 찾아요. 처음엔 생명과학·화학·약학 쪽 탐구부터 깊게 다뤄요.</p></div>
 </div>
 </section>
@@ -603,6 +603,11 @@ main p,main li{text-wrap:pretty}main p{margin-bottom:clamp(var(--s3),1.1vw,var(-
 const $=s=>document.querySelector(s);
 const safeUrl=u=>/^https:\/\//.test(String(u))?String(u):'#';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* 지니어스 클럽 서버 API 자리 (기획-상세 6-1). 앱은 Supabase 키를 갖지 않고 이 서버만 부름.
+   shortcut: API_BASE가 비어 있으면 모두 null을 돌려주고 localStorage만 씀. 서버가 생기면 주소를 넣고 CSP connect-src에 그 주소를 추가 */
+const API_BASE='';
+const api=(path,method='GET',body)=>API_BASE?fetch(API_BASE+path,{method,credentials:'include',headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined}).then(r=>r.ok?(r.status===204?true:r.json()):Promise.reject(r.status)):Promise.resolve(null);
+const API={cards:()=>api('/tamgu/cards'),saveCard:c=>api('/tamgu/cards','POST',c),updateCard:c=>api('/tamgu/cards/'+encodeURIComponent(c.id),'PUT',c),deleteCard:id=>api('/tamgu/cards/'+encodeURIComponent(id),'DELETE'),profile:()=>api('/tamgu/profile'),saveProfile:p=>api('/tamgu/profile','PUT',p),event:e=>api('/tamgu/events','POST',e),deleteAll:()=>api('/tamgu/me','DELETE')};
 const KEY='tgieum.v3';
 
 /* 2022 개정 교육과정 고등학교 과학·수학 과목. 단원은 학생이 교과서에 적힌 대로 직접 입력 */
@@ -641,9 +646,9 @@ const tagsOf=t=>Object.keys(LEX).filter(k=>LEX[k].some(w=>t.includes(w)));
 /* 다음 탐구 라이브러리 (팀 바이오 전공자 검토 전 초안) */
 const LIB=[
 {id:'t01',title:'카페인 반감기를 지수함수로 모델링하기',subj:'대수',tags:['카페인','약물동태','지수함수'],why:'측정한 변화를 시간에 따른 농도 곡선으로 옮겨 봐요.'},
-{id:'t02',title:'아데노신 수용체 차단으로 카페인 각성 효과 설명하기',subj:'생명과학',tags:['카페인','신경전달','항상성'],why:'현상에서 기전으로 한 단계 내려가요.'},
+{id:'t02',title:'아데노신 수용체 차단으로 카페인 각성 효과 설명하기',subj:'생명과학',tags:['카페인','신경전달','항상성'],why:'심박수가 오른 이유를 수용체 수준에서 설명해요.'},
 {id:'t03',title:'카페인 섭취 시각과 수면 질 설문 분석',subj:'확률과 통계',tags:['카페인','수면','통계'],why:'한 사람 실험을 여러 사람 자료로 넓혀요.'},
-{id:'t04',title:'효소 반응 초기 속도와 기질 농도: 미카엘리스-멘텐 맞추기',subj:'화학 반응의 세계',tags:['효소','반응속도','지수함수'],why:'정성 비교를 수식 파라미터로 바꿔요.'},
+{id:'t04',title:'효소 반응 초기 속도와 기질 농도로 미카엘리스-멘텐 식 맞추기',subj:'화학 반응의 세계',tags:['효소','반응속도','지수함수'],why:'정성 비교를 수식 파라미터로 바꿔요.'},
 {id:'t05',title:'pH가 카탈레이스 활성에 주는 영향',subj:'세포와 물질대사',tags:['효소','pH'],why:'변인을 온도에서 pH로 바꿔 같은 설계를 재사용해요.'},
 {id:'t06',title:'제산제의 중화 능력 적정으로 비교하기',subj:'화학',tags:['pH','약물동태'],why:'산·염기 단원을 실제 의약품에 붙여요.'},
 {id:'t07',title:'분할 투여와 단일 투여의 유효 농도 지속시간 비교',subj:'대수',tags:['약물동태','지수함수'],why:'반감기 모델에 투여 전략을 얹어요.'},
@@ -653,7 +658,7 @@ const LIB=[
 /* LLM 위키(신경과학) 근거로 만든 고교 탐구 초안. '위키 근거 약함'은 논문에서 동기만 빌려 옴 */
 {id:'w01',title:'음파 세기에 따른 수중 기포 진동 관찰',subj:'역학과 에너지',tags:['파동','유체'],why:'눈에 보이는 진동을 측정값으로 바꿔요.'},
 {id:'w02',title:'주파수에 따른 소리 감쇠 비교',subj:'물리학',tags:['파동'],why:'같은 실험에서 변인을 주파수로 바꿔요.'},
-{id:'w03',title:'맥동은 유체를 한 방향으로 밀까: 고무관 펌프 모형',subj:'역학과 에너지',tags:['유체','압력'],why:'왕복 운동과 순이동을 구분해 봐요.'},
+{id:'w03',title:'고무관 펌프 모형으로 맥동이 유체를 한 방향으로 미는지 확인하기',subj:'역학과 에너지',tags:['유체','압력'],why:'왕복 운동과 순이동을 구분해 봐요.'},
 {id:'w04',title:'코일 전류와 자기장 세기 측정',subj:'전자기와 양자',tags:['자기장'],why:'휴대폰 자기장 센서로 전자기 법칙을 확인해요. 위키 근거 약함.'},
 {id:'w05',title:'계면활성제 종류와 비누막 수명',subj:'물질과 에너지',tags:['막'],why:'분자 구조 차이를 막의 성질로 연결해요.'},
 {id:'w06',title:'흐름 속 막 주머니가 터지는 조건',subj:'화학',tags:['막','유체'],why:'정지 상태의 막을 흐르는 조건으로 옮겨요.'},
@@ -671,7 +676,7 @@ const LIB=[
 {id:'w18',title:'히스토그램 임계값으로 영상 영역 나누기',subj:'데이터 과학',tags:['통계','분류'],why:'밝기 분포로 경계를 찾아요.'},
 {id:'w19',title:'시뮬레이션의 병목 단계 찾기',subj:'정보',tags:['시뮬레이션'],why:'정확도 다음으로 속도를 따져요.'},
 /* 실제 학생 보고서 7개에서 이어 갈 주제로 만든 초안(이름·학번·원문은 넣지 않음) */
-{id:'s01',title:'공부 시간과 성적의 상관, 인과로 볼 수 있을까: 교란변수 통제 전후 비교',subj:'확률과 통계',tags:['통계'],why:'조건부확률로 집단을 나누어 비교하면 교란변수가 결과를 얼마나 흐리는지 직접 확인할 수 있어요.'},
+{id:'s01',title:'공부 시간과 성적의 상관을 교란변수 통제 전후로 비교하기',subj:'확률과 통계',tags:['통계'],why:'조건부확률로 집단을 나누어 비교하면 교란변수가 결과를 얼마나 흐리는지 직접 확인할 수 있어요.'},
 {id:'s02',title:'수면 시간과 집중도 설문 데이터로 선택편향 시뮬레이션하기',subj:'데이터 과학',tags:['통계','수면','시뮬레이션'],why:'가상 표본을 만들어 편향된 추출이 평균 추정을 얼마나 바꾸는지 눈으로 볼 수 있어요.'},
 {id:'s03',title:'중심차분과 전방차분의 오차를 테일러 전개로 비교하기',subj:'미적분Ⅱ',tags:['시뮬레이션'],why:'간격 h를 줄일 때 오차가 어느 속도로 줄어드는지 수치로 확인할 수 있어요.'},
 {id:'s04',title:'경사하강법의 학습률에 따른 수렴과 발산 관찰',subj:'인공지능 수학',tags:['시뮬레이션'],why:'이차함수 하나로도 학습률이 너무 크면 발산하는 이유를 미분으로 설명할 수 있어요.'},
@@ -688,7 +693,7 @@ const LIB=[
    이름·학교·가격·별점·논문 인용 필드는 일부러 두지 않음 */
 const LABNOTES=[
 {id:'l1',title:'표본이 3명일 때 결론 쓰는 법',lex:['통계'],kind:'method',steps:['결론의 범위를 잰 사람 수로 좁혀 적기','평균과 함께 가장 큰 값과 작은 값 적기','한계 칸에 표본 수 적기','다음 탐구에서 늘릴 인원 정하기']},
-{id:'l2',title:'한계 칸: 무엇이 → 영향 → 다음엔',lex:['온도','반응속도'],kind:'method',steps:['잰 횟수와 도구 적기','통제하지 못한 조건 한 가지 적기','그 조건이 결과를 어느 쪽으로 바꿨을지 적기','남은 궁금증 한 줄로 잇기']},
+{id:'l2',title:'한계 칸은 무엇이 → 영향 → 다음엔 순서로 쓰기',lex:['온도','반응속도'],kind:'method',steps:['잰 횟수와 도구 적기','통제하지 못한 조건 한 가지 적기','그 조건이 결과를 어느 쪽으로 바꿨을지 적기','남은 궁금증 한 줄로 잇기']},
 {id:'l3',title:'2주 안에 끝내는 실험 일정',lex:['효소'],kind:'method',steps:['첫 3일: 질문과 변인 정하기','4~8일: 예비 실험 한 번, 본 실험 두 번','9~12일: 표와 그래프 만들기','마지막 이틀: 한계와 다음 질문 적기']},
 {id:'l4',title:'가져온 값의 출처 적는 법',lex:['약물동태','지수함수'],kind:'method',steps:['자료 이름과 쪽수 적기','값이 자료마다 다르면 범위로 적기','내가 잰 값과 가져온 값을 표에서 구분하기']}];
 const QNA=[
@@ -729,7 +734,7 @@ let S;
 /* 저장된 값·백업 파일은 믿지 않는 입력으로 다룸: 허용한 키만 옮기고 길이를 자름 */
 const BAD=new Set(['__proto__','constructor','prototype']);
 const safe=(v,d=0)=>typeof v==='string'?v.slice(0,5000):typeof v==='number'?(isFinite(v)?v:0):typeof v==='boolean'||v===null?v:d>6?null:Array.isArray(v)?v.slice(0,2000).map(x=>safe(x,d+1)):typeof v==='object'?Object.fromEntries(Object.keys(v).filter(k=>!BAD.has(k)).slice(0,200).map(k=>[k.slice(0,80),safe(v[k],d+1)])):null;
-const SKEYS=['reports','consent','target','targets','asks','tickets','bookings','runs','attach','interest','mentorDraft','saved','me','votes','savedPosts','events','pid','lastBackup'];
+const SKEYS=['reports','consent','target','targets','asks','tickets','bookings','runs','attach','interest','mentorDraft','saved','me','savedPosts','events','pid','lastBackup'];
 const cleanS=o=>{if(!o||typeof o!=='object'||Array.isArray(o))return null;const c={};SKEYS.forEach(k=>{if(Object.prototype.hasOwnProperty.call(o,k))c[k]=safe(o[k])});
 if(!Array.isArray(c.reports))return null;c.reports=c.reports.filter(r=>r&&typeof r==='object'&&typeof r.id==='string'&&/^[\w-]{1,40}$/.test(r.id)&&typeof r.title==='string');
 c.reports.forEach(r=>{r.title=r.title.slice(0,120);['q','why'].forEach(k=>{if(typeof r[k]==='string')r[k]=r[k].slice(0,300)});if(r.file)r.file=String(r.file).split('.').pop().slice(0,8).replace(/[^\w]/g,'')||null});
@@ -941,17 +946,13 @@ links.length?`심화 ${rc('deep')}번, 확장 ${rc('wide')}번, 융합 ${rc('fus
 return `<div class="card stat"><p class="stat-1">탐구 <b>${done.length}개</b>, 가장 긴 흐름 <b>${ch.length}단계</b></p><details><summary>흐름 요약 보기</summary><dl class="statl"><div><dt>대주제</dt><dd>${esc(theme)}</dd></div><div><dt>탐구 수</dt><dd>${done.length}개${rs.length>done.length?` (시작 전 ${rs.length-done.length}개)`:''}</dd></div><div><dt>가장 긴 흐름</dt><dd>${ch.length}단계</dd></div><div><dt>최근 활동</dt><dd>${fmtD(last.created)} ${esc(last.title)}</dd></div></dl><p class="small" style="margin:10px 0 0">${say}</p><p class="small mute" style="margin:4px 0 0">기록에 적힌 과목·학년·연결만 세서 쓴 요약이에요. 평가가 아니에요.</p></details></div>`};
 const nodeHtml=r=>{const p=byId(r.parent),kids=S.reports.filter(x=>x.parent===r.id),open=r.id===sel;
 return `<li class="tl-i"><span class="tl-b${open?' on':''}" aria-hidden="true"></span><button type="button" class="node${open?' on':''}" data-node="${esc(r.id)}" aria-expanded="${open}"><span class="node-t">${esc(r.title)}</span><span class="node-g">${tg(r.subject)}${r.sample?tg('예시'):''}${r.status==='plan'?tg('시작 전'):''}</span></button>${open&&!isPhone()?'<div id="detail" class="node-body"></div>':''}</li>`};
-/* 하루 한 문항: 날짜로 돌아가는 고정 문항. 내 답만 이 기기에 저장하고, 다른 학생 결과는 서버가 생긴 뒤에 보여 줌 */
-const VOTEQ=['실험 탐구보다 자료 조사 탐구가 더 편하다','탐구 주제는 수업 시간에 떠오르는 편이다','결과가 예상과 다를 때 더 재미있다','숫자로 된 결과를 그래프로 그리는 게 어렵다','한 주제를 오래 파는 쪽이 좋다','다른 과목과 섞은 주제가 더 끌린다','실험은 혼자보다 친구와 하는 게 낫다','탐구 질문을 정하는 데 시간이 제일 오래 걸린다','한계를 적는 칸이 가장 어렵다','논문이나 자료를 찾아 읽는 게 부담스럽다','탐구가 끝나면 다음 궁금증이 바로 생긴다','측정을 여러 번 반복하는 게 귀찮다','수식으로 정리하면 이해가 더 잘 된다','생활 속에서 탐구 주제를 찾는 편이다','보고서 쓰기보다 실험 자체가 더 좋다','결과를 발표하는 것이 부담스럽다','가설을 먼저 세우고 시작하는 편이다','방학에 탐구를 더 해 보고 싶다'];
-const voteToday=()=>{const d=new Date(),k=d.toISOString().slice(0,10),i=Math.floor(d.setHours(0,0,0,0)/864e5)%VOTEQ.length;return {k,q:VOTEQ[i]}};
-const voteCard=()=>{const {k,q}=voteToday(),a=(S.votes||{})[k];return `<div class="card hcard"><h2>오늘의 물음</h2><p style="margin:0 0 10px"><b>${esc(q)}</b></p><div class="row"><button type="button" class="btn ghost" data-vote="yes" aria-pressed="${a==='yes'}">나도 그래</button><button type="button" class="btn ghost" data-vote="no" aria-pressed="${a==='no'}">난 아닌데</button></div><p class="small mute" style="margin:8px 0 0">${a?'내 답은 이 기기에만 저장했어요. ':''}다른 학생 결과는 아직 볼 수 없어요.</p></div>`};
 const hRow=(r,main)=>`<li><button type="button" class="hrow" data-open="${esc(r.id)}"><b>${esc(main)}</b><span class="small mute">${esc(r.title===main?r.subject:r.title)} · ${esc((r.acts||[])[0]||r.subject)} · 채운 칸 ${fillN(r)}/5</span><span class="small mute hdate">${esc(fmtD(r.created))}</span></button></li>`;
 const myTarget=()=>{const t=tgts()[0];if(!t)return null;const u=uData(t);return u?{...u,univ:t.univ,dept:t.dept}:{univ:t.univ,dept:t.dept,summary:'',courses:{recommended:[]},nodata:true}};
 const homeSum=()=>{const mine=S.reports.filter(r=>!r.sample),recent=shown().slice().sort((a,b)=>a.created<b.created?1:-1),u=myTarget(),subs=new Set([...mine.map(r=>r.subject),...meGet().courses]),gaps=u?u.courses.recommended.map(x=>recGap(x,subs)).filter(g=>!g.ok):[];
 const acts=recent.slice(0,3).map(r=>[r.acts?.[0]||r.title,r]), /* 활동을 안 적은 보고서도 최근 활동에 남게 */qs=recent.filter(r=>r.q).slice(0,3),iq=mine.reduce((n,r)=>n+((r.pf?.qs||'').split('\n').filter(Boolean).length),0);
-return `${voteCard()}${tgts().length?`<div class="card hcard"><h2>목표 대학</h2><ol class="tglist">${tgts().map((t,k)=>`<li><span class="tag">${k+1}지망</span> <b>${esc(t.univ)}</b> ${esc(t.dept)}</li>`).join('')}</ol>${u&&!u.nodata&&mine.length?`<p class="small" style="margin:6px 0 0"><span class="mute">1지망 기준 아직 안 다룬 권장 과목</span> ${gaps.length?gaps.map(g=>esc(g.item)).join(', '):'없어요'}</p>`:''}<a class="small" href="#settings">목표 바꾸기 ›</a></div>`:''}
+return `${tgts().length?`<div class="card hcard"><h2>목표 대학</h2><ol class="tglist">${tgts().map((t,k)=>`<li><span class="tag">${k+1}지망</span> <b>${esc(t.univ)}</b> ${esc(t.dept)}</li>`).join('')}</ol>${u&&!u.nodata&&mine.length?`<p class="small" style="margin:6px 0 0"><span class="mute">1지망 기준 아직 안 다룬 권장 과목</span> ${gaps.length?gaps.map(g=>esc(g.item)).join(', '):'없어요'}</p>`:''}<a class="small" href="#settings">목표 바꾸기 ›</a></div>`:''}
 ${recent.length?`<div class="card hcard"><h2>최근 탐구</h2><ul class="hl">${recent.slice(0,4).map(r=>hRow(r,r.q||r.title)).join('')}</ul>${iq?`<p class="small mute" style="margin:6px 0 0">면접 예상 질문 ${iq}개를 메모에 적어 뒀어요.</p>`:''}</div>`:''}`};
-$('#myHome').onclick=e=>{const v=e.target.closest('[data-vote]');if(v){const k=voteToday().k;S.votes=S.votes||{};S.votes[k]=v.dataset.vote;log('vote_answered',{});save();$('#myHome').innerHTML=homeSum();return}const b=e.target.closest('[data-open]');if(!b)return;focus=sel=b.dataset.open;fresh=null;location.hash='graph'};
+$('#myHome').onclick=e=>{const b=e.target.closest('[data-open]');if(!b)return;focus=sel=b.dataset.open;fresh=null;location.hash='graph'};
 const renderMy=()=>{const mine=S.reports.filter(r=>!r.sample);$('#myHome').innerHTML=homeSum();
 $('#myHint').textContent=mine.length?'기록은 이 브라우저에만 저장돼요.':'지금은 예시를 보여 주고 있어요. 오른쪽 위에서 보고서를 올리면 내 기록으로 바뀌어요.';
 $('#myStat').innerHTML=myStatus(shown());drawTree($('#pfSvg'),shown(),{bands:true,click:id=>{focus=sel=id;fresh=null;location.hash='graph'}});
@@ -1109,15 +1110,15 @@ const SENIOR=[
 {id:'s1',univ:'○○대학교',dept:'약학과',no:'24학번',kw:['카페인','약물동태','분할 투여'],
 n:[['t10',1,[],'마시던 음료의 라벨이 궁금해서 시작했어요.'],['t08',1,[],'몸의 반응을 직접 재 보고 싶었어요.'],['t01',2,[0],'라벨의 함량이 몸에 얼마나 남는지 식으로 옮겼어요.'],['t02',2,[0,1],'심박이 왜 달라지는지 작용 기전으로 내려갔어요.'],['t07',3,[2,3],'반감기 모델과 기전을 합쳐 나눠 마시는 경우를 비교했어요.']],
 story:'처음에는 매일 마시던 음료의 라벨을 읽는 것에서 시작했어요. 숫자 하나가 몸에서 어떻게 바뀌는지 따라가다 보니 수학 모델이 필요해졌고, 모델이 설명하지 못하는 부분은 생명과학으로 다시 봤어요.',
-review:'처음 주제는 작아도 괜찮았어요. 같은 소재를 방법만 바꿔 이어 가니 다음 질문이 자연스럽게 나왔어요.'},
+review:'처음 주제는 작아도 괜찮았어요. 같은 소재에 방법만 바꿔 이어 가니 다음에 할 질문을 정하기 쉬웠어요.'},
 {id:'s2',univ:'△△대학교',dept:'화학과',no:'23학번',kw:['효소','반응속도','pH'],
 n:[['t05',1,[],'감자즙 실험에서 거품 양이 달라지는 게 신기했어요.'],['t04',2,[0],'많고 적음을 넘어 속도를 숫자로 비교하고 싶었어요.'],['t06',2,[0],'pH를 다루는 방법을 다른 소재에 써 봤어요.'],['t09',3,[1],'같은 효소 자료를 온도 축으로 다시 정리했어요.']],
 story:'눈으로 본 차이를 숫자로 바꾸는 데 시간이 가장 오래 걸렸어요. 한 번 식을 세우고 나니 pH에서 온도로 질문을 옮기는 일은 훨씬 쉬웠어요.',
 review:'실패한 측정도 남겨 두길 권해요. 왜 흔들렸는지가 다음 탐구의 출발점이 됐어요.'},
 {id:'s3',univ:'□□대학교',dept:'생명과학부',no:'24학번',kw:['심박수','신경전달','수면'],
 n:[['t08',1,[],'체육 시간에 잰 맥박이 사람마다 달라서 시작했어요.'],['t02',2,[0],'회복 속도를 신호 전달 쪽에서 설명해 보려 했어요.'],['t03',2,[0],'생활 습관과의 관계를 설문으로 살폈어요.'],['t01',3,[1,2],'밤에도 남는 카페인 양을 반감기로 계산해 두 결과를 이었어요.']],
-story:'내 몸에서 잰 숫자가 출발점이었어요. 실험만으로는 부족해서 문헌을 읽었고, 친구들 설문을 더하니 개인의 차이를 보는 눈이 생겼어요.',
-review:'표본이 작다는 한계를 먼저 적어 두면 마음이 편해요. 한계가 다음 질문을 알려 줬어요.'},
+story:'내 몸에서 잰 숫자가 출발점이었어요. 실험만으로는 이유를 설명할 수 없어서 문헌을 읽었고, 친구들 설문을 더해 사람마다 차이가 있는지 봤어요.',
+review:'표본이 작다는 한계를 먼저 적어 뒀어요. 한계 칸에 적은 내용이 다음 탐구 질문이 됐어요.'},
 {id:'s4',univ:'◇◇대학교',dept:'통계학과',no:'25학번',kw:['설문','통계','카페인'],
 n:[['t03',1,[],'늦게 마시면 잠이 안 온다는 말이 맞는지 궁금했어요.'],['t08',2,[0],'설문에서 본 차이를 직접 잰 자료로도 보고 싶었어요.'],['t10',2,[0],'섭취량을 조사 항목에 넣으려고 라벨 자료를 모았어요.'],['t01',3,[1,2],'모은 자료를 시간에 따른 모델로 묶었어요.']],
 story:'설문 문항을 한 번 잘못 만들어서 처음부터 다시 했어요. 그 뒤로는 무엇을 재는지 먼저 정하고 자료를 모았어요.',
@@ -1162,11 +1163,11 @@ $('#wipeAll').onclick=e=>arm(e.currentTarget,'이 브라우저의 ENGRAM 기록�
 const renderProfile=()=>{renderMe();bkLastPaint()};
 
 /* 크리에이터 (견본) */
-const CR=[{id:'c1',who:'뇌신경과학 전공 작가 (견본)',title:'카페인 한 잔에서 아데노신 수용체까지',tags:['생명과학','신경전달'],lex:['카페인','신경전달'],kind:'mech',steps:['심박수 측정에서 시작한 질문','왜 졸음이 사라질까: 수용체 차단 가설','문헌에서 수용체 결합 자료 찾기','남은 질문: 내성은 왜 생길까']},
+const CR=[{id:'c1',who:'뇌신경과학 전공 작가 (견본)',title:'카페인 한 잔에서 아데노신 수용체까지',tags:['생명과학','신경전달'],lex:['카페인','신경전달'],kind:'mech',steps:['심박수 측정에서 시작한 질문','수용체 차단 가설로 졸음이 사라지는 이유 설명','문헌에서 수용체 결합 자료 찾기','남은 질문: 내성은 왜 생길까']},
 {id:'c2',who:'약학 전공 작가 (견본)',title:'반감기 하나로 복용 간격 설명하기',tags:['대수','약물동태'],lex:['약물동태','지수함수'],kind:'method',steps:['지수 감소 모델 세우기','분할 투여와 단일 투여 비교','유효 농도 구간을 넘는 시간 계산','남은 질문: 흡수 속도를 넣으면?']},
 {id:'c3',who:'화학 전공 작가 (견본)',title:'효소 실험을 수식으로 바꾸는 법',tags:['화학','반응속도'],lex:['효소','반응속도'],kind:'method',steps:['초기 속도 측정 설계','미카엘리스-멘텐 식 맞추기','Km 값의 의미 해석','남은 질문: 억제제를 넣으면?']}];
 /* 칼럼: SNS 피드처럼 글쓴이·본문·태그를 한 줄로 이어 보여 줌. 모두 견본 */
-const COLS=[{"t":"탐구는 보통 어떤 순서로 깊어질까","b":"현상을 측정하는 탐구에서 시작해, 그 현상을 설명하는 기전으로 내려가고, 마지막에 수식이나 모델로 정리하는 흐름을 자주 볼 수 있어요. 이 순서가 정답은 아니에요. 내 질문이 어느 단계에 있는지 보는 데만 써 주세요."},{"t":"다른 과목과 이어 볼 때","b":"한 과목에서 나온 질문을 다른 과목의 도구로 풀어 보면 탐구가 넓어져요. 예를 들어 생명과학 실험에서 나온 변화를 수학의 함수로 옮겨 보는 식이에요. 억지로 섞기보다 질문이 자연스럽게 요구할 때 이어 주세요."}];
+const COLS=[{"t":"탐구는 보통 어떤 순서로 깊어질까","b":"현상을 측정하는 탐구에서 시작해, 그 현상을 설명하는 기전으로 내려가고, 마지막에 수식이나 모델로 정리하는 흐름을 자주 볼 수 있어요. 이 순서가 정답은 아니에요. 내 질문이 어느 단계에 있는지 보는 데만 써 주세요."},{"t":"다른 과목과 이어 볼 때","b":"한 과목에서 나온 질문을 다른 과목의 방법으로 풀어 볼 수 있어요. 예를 들어 생명과학 실험에서 나온 변화를 수학의 함수로 옮겨 보는 식이에요. 질문을 풀려면 그 과목의 방법이 필요할 때만 이어 주세요."}];
 /* 칼럼 피드(트위터식): 위 탭으로 거르고, 글은 한 줄로 흐르며 누르면 제자리에서 펼침. 좋아요·팔로워 수 없음 */
 let feedF='all';
 const POSTS=()=>[...LABNOTES.map(c=>({id:c.id,f:'stuck',who:'랩노트',kind:'막힐 때',title:c.title,lead:c.steps[0],body:steps(c.steps),tags:c.lex})),...COLS.map((c,i)=>({id:'d'+i,f:'next',who:'운영자',kind:'이어 가기',title:c.t,lead:c.b.split('. ')[0]+'.',body:`<p>${esc(c.b)}</p>`,tags:[]})),...CR.map(c=>({id:c.id,f:'next',who:c.who.replace(/ \(견본\)$/,''),kind:'이어 가기',title:c.title,lead:c.steps[0],body:steps(c.steps),tags:c.tags}))];
