@@ -11,7 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet">
 <style>
 /* Hallmark · audit fix · theme: genius club (by request) · scope: app */
-:root{--hair-hi:rgb(255 255 255/.7);--scrim:rgb(21 20 18/.6);--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:20px;--s6:24px;--s7:28px;--s8:32px}
+:root{--hair-hi:rgb(255 255 255/.7);--scrim:rgb(21 20 18/.6);--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:20px;--s6:24px;--s7:28px;--s8:32px;--ease-out:cubic-bezier(.23,1,.32,1);--ease-in-out:cubic-bezier(.77,0,.175,1)}
 /* 지니어스 클럽 톤: 아이보리 바탕 위 흰 카드, 검정, 금 한 색. 제목은 명조, 본문은 고딕 */
 :root{color-scheme:light; /* 라이트 고정(사용자 결정). data-theme=dark로만 어둡게 */
 --bg:light-dark(#f8f5ee,#131211);--ink:light-dark(#151412,#f2ecdf);--mute:light-dark(#5c564c,#a8a093);
@@ -84,12 +84,12 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-size:13px}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){.edge-new{animation:none!important}}
 @keyframes draw{from{stroke-dashoffset:400}to{stroke-dashoffset:0}}
-.edge-new{stroke-dasharray:400;animation:draw 1.2s ease-out both}
+.edge-new{stroke-dasharray:400;animation:draw .6s var(--ease-out) both}
 body{word-break:keep-all;overflow-wrap:anywhere}
 #tabbar{display:none}
 #tabbar::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:var(--hair-hi)} /* 반투명 탭 바 위의 밝은 선 */
 .btn,.node,.cand,.item,#tabbar a,summary{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-.btn:active,.node:active,.cand:active,#tabbar a:active{transform:scale(.97);transition:transform .1s}
+.btn:active,.node:active,.cand:active,#tabbar a:active{transform:scale(.97);transition:transform .12s var(--ease-out)}
 #sheetBack{position:fixed;inset:0;background:var(--scrim);z-index:15}
 #sheet{position:fixed;left:0;right:0;bottom:0;max-height:88vh;display:flex;flex-direction:column;background:var(--bg);border-top:1px solid var(--line-strong);border-radius:12px 12px 0 0;z-index:16;touch-action:none;padding-bottom:env(safe-area-inset-bottom)}
 #sheet .grab{display:grid;place-items:center;padding:var(--s2) 0 var(--s1);cursor:grab}#sheet .grab span{width:36px;height:5px;border-radius:3px;background:var(--line-strong)}
@@ -242,11 +242,6 @@ h1,h2,h3{font-weight:700;letter-spacing:-.02em}
 .hgrid{display:grid;gap:var(--s3);margin-top:var(--s3)}@media(min-width:900px){.hgrid{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}}
 .hcard{margin:0!important}.hcard h2{font-size:1rem;margin:0 0 var(--s2)}.hl{list-style:none;margin:0;padding:0}.hl li+li{border-top:1px solid var(--line)}
 /* 탐구 흐름은 전체 화면: 위 메뉴·아래 탭 없이 그래프만 */
-#v-graph:not([hidden]){position:fixed;inset:0;z-index:12;background:var(--bg);display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-#v-graph .backl{position:absolute;top:calc(8px + env(safe-area-inset-top));left:12px;z-index:2;background:color-mix(in srgb,var(--bg) 85%,transparent);border-radius:999px;padding:0 var(--s3)}
-#v-graph h1{position:absolute;top:calc(8px + env(safe-area-inset-top));left:0;right:0;text-align:center;font-size:1rem;line-height:44px;margin:0;pointer-events:none}
-#v-graph #myFig{flex:1;height:auto!important;min-height:0!important;margin:56px 0 0;border-radius:0;background:var(--card)}
-#v-graph .glegend{margin:0;padding:var(--s2) var(--s4);font-size:.75rem}
 #focusGo{bottom:calc(48px + env(safe-area-inset-bottom))}
 /* 화살표는 상자 없이 화살표와 키워드만. 창이 열려 어두운 배경 위에서도 읽히게 글씨 테두리 */
 .stcol .starrow{background:none!important;border-radius:0!important;padding:var(--s1) 0!important}
@@ -317,7 +312,7 @@ main p,main li{text-wrap:pretty}main p{margin-bottom:clamp(var(--s3),1.1vw,var(-
 .unreg{flex-wrap:wrap;margin-top:var(--s2)}.unreg .btn{padding:var(--s2) var(--s3);font-size:.8125rem;min-height:36px}
 
 /* 목표 대학 검색 */
-.unac{display:grid;max-height:320px;overflow-y:auto;margin-top:var(--s1)}.acrow{display:grid;gap:var(--s1);text-align:left;font:inherit;color:var(--ink);background:var(--bg);border:0;border-bottom:1px solid var(--line);padding:var(--s3) var(--s3);min-height:48px;cursor:pointer}.acrow:hover,.acrow:focus-visible{background:var(--soft)}.unfav{gap:var(--s2);margin-top:var(--s2);align-items:center}.unfav .btn{padding:var(--s1) var(--s3);min-height:36px;font-size:.8125rem}#unBrowse{margin-top:var(--s3)}.unslot.empty{min-height:40px;padding:var(--s2)}
+.unac{display:grid;max-height:320px;overflow-y:auto;margin-top:var(--s1)}.acrow{display:grid;gap:var(--s1);text-align:left;font:inherit;color:var(--ink);background:var(--bg);border:0;border-bottom:1px solid var(--line);padding:var(--s3) var(--s3);min-height:48px;cursor:pointer}.acrow:focus-visible{background:var(--soft)}@media(hover:hover) and (pointer:fine){.acrow:hover{background:var(--soft)}}.unfav{gap:var(--s2);margin-top:var(--s2);align-items:center}.unfav .btn{padding:var(--s1) var(--s3);min-height:36px;font-size:.8125rem}#unBrowse{margin-top:var(--s3)}.unslot.empty{min-height:40px;padding:var(--s2)}
 /* 칼럼: 접힌 글은 제목·첫 줄을 두 줄까지만 */
 .post summary h3,.plead{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 /* 과목 아이콘·학년 머리 */
@@ -332,6 +327,11 @@ main p,main li{text-wrap:pretty}main p{margin-bottom:clamp(var(--s3),1.1vw,var(-
 
 .acro{font-family:var(--serif);font-size:1.125rem;color:var(--mute);margin:0 0 var(--s4)}.acro b{color:var(--ink)}.isteps{margin:0;padding-left:var(--s6);display:grid;gap:var(--s3)}.isteps span{display:block;color:var(--mute)}
 .btn[disabled]{background:var(--soft);color:var(--mute);border-color:var(--line);cursor:not-allowed}
+/* 움직임: 드물게 보는 곳(그래프 첫 진입·소개·첫 저장)은 크게, 자주 누르는 곳은 짧게. transform·opacity·stroke-dashoffset만 */
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+.acro b{display:inline-block;animation:rise .5s var(--ease-out) both}.acro b:nth-of-type(2){animation-delay:.08s}.acro b:nth-of-type(3){animation-delay:.16s}.acro b:nth-of-type(4){animation-delay:.24s}.acro b:nth-of-type(5){animation-delay:.32s}.acro b:nth-of-type(6){animation-delay:.4s}
+.js .rv{opacity:0;transform:translateY(12px);transition:opacity .5s var(--ease-out),transform .5s var(--ease-out)}.js .rv.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){@keyframes rise{from{opacity:0}}.js .rv{transform:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -416,19 +416,13 @@ main p,main li{text-wrap:pretty}main p{margin-bottom:clamp(var(--s3),1.1vw,var(-
 <div id="myStat"></div>
 <div id="myHome" class="hgrid"></div>
 <h2>탐구 흐름</h2>
-<p class="glegend sublegend" id="pfSub"></p>
-<div class="fig gfig"><svg id="pfSvg" role="group" aria-label="내 탐구 흐름"></svg></div>
+<p class="glegend sublegend" id="gSub"></p>
+<div class="fig" id="myFig" aria-describedby="gLeg"><svg id="mySvg" role="group" aria-label="내 탐구가 이어진 흐름"></svg></div>
+<p class="glegend" id="gLeg"><span><i></i>앞 탐구에서 이어짐</span><span><i class="d"></i>비슷한 내용 (탐구를 누르면 보입니다)</span><span>이름을 누르면 그 탐구가 열립니다</span></p>
 <div id="myDetailHost"></div>
 </section>
 
 <!-- 탐구 흐름 그래프: 홈에서 버튼으로 들어옴 -->
-<section id="v-graph" hidden>
-<a href="#my" class="backl">‹ 홈</a>
-<h1 tabindex="-1">탐구 흐름</h1>
-<div class="fig" id="myFig" aria-describedby="gLeg"><svg id="mySvg" role="group" aria-label="내 탐구가 이어진 흐름"></svg></div>
-<p class="glegend sublegend" id="gSub"></p>
-<p class="glegend" id="gLeg"><span><i></i>앞 탐구에서 이어짐</span><span><i class="d"></i>비슷한 내용 (탐구를 누르면 보입니다)</span><span>이름을 누르면 그 탐구가 열립니다</span></p>
-</section>
 
 <!-- 올리기 -->
 <section id="v-new" hidden>
@@ -614,7 +608,7 @@ const TOKK='tgieum.engramToken',STK='tgieum.engramState'; /* tgieum.* 라서 '�
 if(st&&h.get('state')===st&&/^[A-Za-z0-9_-]{32,256}$/.test(t))localStorage.setItem(TOKK,JSON.stringify({t,exp:h.get('expires')||''}))}catch(e){}history.replaceState(null,'',location.pathname+location.search)})();
 const tokDel=()=>{try{localStorage.removeItem(TOKK)}catch(e){}};
 const tokGet=()=>{try{const o=JSON.parse(localStorage.getItem(TOKK)||'null');if(o&&o.t&&Date.parse(o.exp)>Date.now())return o.t;localStorage.removeItem(TOKK)}catch(e){}return null};
-const engramConnect=()=>{const st=crypto.randomUUID();sessionStorage.setItem(STK,st);location.href='https://genius-club.org/engram/connect?state='+encodeURIComponent(st)};
+/* 같은 탭에서 이동(새 탭 금지). 가입은 가입 → 로그인 → 연결 화면 순으로 돌아옴 */ const engramConnect=(signup=false)=>{const st=crypto.randomUUID();try{sessionStorage.setItem(STK,st)}catch(e){}const c='/engram/connect?state='+encodeURIComponent(st);location.assign('https://genius-club.org'+(signup?'/auth/signup?callbackUrl='+encodeURIComponent(c):c))};
 // shortcut: 저장은 아직 API로 보내지 않음(서버 배포 전·카드 형식 미정). 연결·해제와 요청 헤더만 준비
 const api=(path,method='GET',body)=>{const t=tokGet();if(!API_BASE||!t)return Promise.resolve(null);const hd={Authorization:'Bearer '+t};if(body)hd['Content-Type']='application/json';
 return fetch(API_BASE+path,{method,headers:hd,body:body?JSON.stringify(body):undefined}).then(r=>{if(r.status===401){tokDel();acctPaint();return Promise.reject('auth_required')}return r.ok?(r.status===204?true:r.json()):Promise.reject(r.status)})};
@@ -622,9 +616,9 @@ const API={cards:()=>api('/engram/cards'),saveCard:c=>api('/engram/cards','POST'
 const CONNECT_READY=false; /* 서버 /engram/connect 배포 전에는 false: 버튼은 '준비 중'으로 막고 이동하지 않음. B 연결 코드는 그대로 둠 */
 const acctPaint=()=>{const row=$('#acctRow'),m=$('#acctMsg');if(!row)return;
 if(!CONNECT_READY){row.innerHTML='<button type="button" class="btn" disabled aria-disabled="true">지니어스 클럽 로그인 (준비 중)</button><button type="button" class="btn" disabled aria-disabled="true">가입하기 (준비 중)</button>';m.textContent='지니어스 클럽 계정 연결은 준비 중입니다. 지금은 기록이 이 브라우저에만 저장됩니다.';return}
-const on=!!tokGet();row.innerHTML=(on?'<button type="button" class="btn ghost" id="acctBtn">연결 끊기</button>':'<button type="button" class="btn acc" id="acctBtn">지니어스 클럽으로 연결</button>')+'<a class="btn ghost" href="https://genius-club.org/auth/signup" target="_blank" rel="noopener">가입하기</a>';
+const on=!!tokGet();row.innerHTML=(on?'<button type="button" class="btn ghost" id="acctBtn">연결 끊기</button>':'<button type="button" class="btn acc" id="acctBtn">지니어스 클럽으로 연결</button>')+(on?'':'<button type="button" class="btn ghost" id="acctSignup">가입하기</button>');
 m.textContent=on?'지니어스 클럽에 연결되었습니다. 연결은 12시간 동안 유지됩니다.':'지니어스 클럽 계정으로 씁니다. 지금은 기록이 이 브라우저에만 저장됩니다.';
-$('#acctBtn').onclick=()=>{if(!tokGet())return engramConnect();API.logout().catch(()=>{}).finally(()=>{tokDel();acctPaint()})}};
+const su=$('#acctSignup');if(su)su.onclick=()=>engramConnect(true);$('#acctBtn').onclick=()=>{if(!tokGet())return engramConnect();API.logout().catch(()=>{}).finally(()=>{tokDel();acctPaint()})}};
 const KEY='tgieum.v3';
 
 /* 2022 개정 교육과정 고등학교 과학·수학 과목. 단원은 학생이 교과서에 적힌 대로 직접 입력 */
@@ -771,13 +765,14 @@ const log=(name,props={})=>{if(S.events.length>=1000)S.events.splice(0,S.events.
 /* 동작 원칙(Apple HIG·Vaul·Sonner 방식을 직접 구현): 애니메이션은 transform·opacity만, Web Animations로 지금 값에서 시작해 중간에 되돌릴 수 있게 */
 const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const curT=el=>getComputedStyle(el).transform;
-const anim=(el,to,ms=260,ease='cubic-bezier(.32,.72,0,1)')=>{el.getAnimations().forEach(a=>{a.commitStyles?.();a.cancel()});const from={transform:curT(el)==='none'?'translateY(0)':curT(el),opacity:getComputedStyle(el).opacity};
+const EO='cubic-bezier(.23,1,.32,1)';
+const anim=(el,to,ms=260,ease=EO)=>{el.getAnimations().forEach(a=>{a.commitStyles?.();a.cancel()});const from={transform:curT(el)==='none'?'translateY(0)':curT(el),opacity:getComputedStyle(el).opacity};
 const a=el.animate([from,to],{duration:RM()?120:ms,easing:ease,fill:'forwards'});a.onfinish=()=>{if(el.getClientRects().length)a.commitStyles?.();a.cancel()};return a}; /* 끝나기 전에 숨겨지면 commitStyles가 오류를 냄 */
 /* 토스트: 아래에서 쌓이고(최대 3개) 3초 뒤 사라짐, 옆으로 밀어 닫기. 종류: 상태(기본)·완료·경고·오류 */
 const TKIND={ok:'완료',warn:'확인 필요',err:'오류'};
 const toast=(m,kind='')=>{const box=$('#toasts'),t=document.createElement('div');t.className='toast '+kind;t.innerHTML=(TKIND[kind]?`<b>${TKIND[kind]}</b>`:'')+`<span>${esc(m)}</span>`;box.append(t);
 while(box.children.length>3)box.firstChild.remove();
-const gone=(dx=0)=>{clearTimeout(t.h);const a=anim(t,{transform:`translateX(${dx}px)`,opacity:0},200);a.finished.then(()=>t.remove(),()=>{})};
+const gone=(dx=0)=>{clearTimeout(t.h);const a=anim(t,{transform:dx?`translateX(${dx}px)`:'translateY(12px)',opacity:0},200);a.finished.then(()=>t.remove(),()=>{})};
 t.style.opacity=0;t.style.transform='translateY(12px)';anim(t,{transform:'translateY(0)',opacity:1},220);t.h=setTimeout(()=>gone(),3200);
 let x0=null;t.onpointerdown=e=>{x0=e.clientX;t.setPointerCapture(e.pointerId);clearTimeout(t.h)};
 t.onpointermove=e=>{if(x0===null)return;const dx=e.clientX-x0;t.style.transform=`translateX(${dx}px)`;t.style.opacity=1-Math.min(1,Math.abs(dx)/160)};
@@ -910,8 +905,13 @@ reports.forEach(r=>{const p=at[r.id],R=rad(r.id),plan=r.status==='plan',sel=r.id
 const t=lines[r.id].map((s,i)=>`<tspan x="${p.x}" dy="${i?lh:0}">${esc(s)}</tspan>`).join('');
 n+=`<g data-id="${esc(r.id)}" style="cursor:${opts.click?'pointer':'default'}"${opts.click?` tabindex="0" role="button" aria-label="${esc(r.title)} 열기"`:''} data-x="${p.x}" data-y="${p.y}"${plan?' opacity=".6"':''}>
 <svg x="${ix}" y="${iy}" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--acc)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SUBJ_ICON[subjCat(r.subject)]}</svg><text text-anchor="middle" x="${p.x}" y="${p.y-(lines[r.id].length-1)*lh/2+fs2*.35}" font-size="${fs2}" font-weight="${sel||hub?700:600}" fill="${sel?'var(--acc)':'var(--ink)'}" text-decoration="${sel?'underline':'none'}" stroke="var(--card)" stroke-width="5" stroke-linejoin="round" paint-order="stroke">${t}</text><text text-anchor="middle" x="${p.x}" y="${p.y+(lines[r.id].length-1)*lh/2+fs2*.35+lh}" font-size="${fs2-2}" fill="var(--mute)" stroke="var(--card)" stroke-width="4" stroke-linejoin="round" paint-order="stroke">${esc(r.subject)}${plan?' (시작 전)':''}</text></g>`});
-svg.innerHTML=e+n;svg.dataset.w=W;svg.dataset.h=H;
+svg.innerHTML=e+n;svg.dataset.w=W;svg.dataset.h=H;graphFx(svg,opts);
 if(opts.click)svg.querySelectorAll('g[data-id]').forEach(g=>{g.onclick=()=>opts.click(g.dataset.id);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();opts.click(g.dataset.id)}}});};
+/* 별자리 연출: 홈 그래프를 이 세션에서 처음 볼 때 한 번만. 노드는 50ms 간격으로, 선은 그려지듯. 새로 저장한 노드는 그 자리에 한 번 내려앉음 */
+const graphFx=(svg,opts)=>{if(svg.id!=='mySvg'||RM())return;let first=false;try{first=!sessionStorage.getItem('tgieum.fx');if(first)sessionStorage.setItem('tgieum.fx','1')}catch(e){first=!graphFx.done}graphFx.done=true;
+if(first){svg.querySelectorAll('g[data-id]').forEach((g,i)=>g.animate([{opacity:0,transform:'scale(.95)'},{opacity:1,transform:'none'}],{duration:400,delay:Math.min(i*50,800),easing:EO,fill:'backwards'}));
+svg.querySelectorAll('path').forEach((p,i)=>{const L=p.getTotalLength();p.animate([{strokeDasharray:L,strokeDashoffset:L},{strokeDasharray:L,strokeDashoffset:0}],{duration:600,delay:200+Math.min(i*40,800),easing:EO,fill:'backwards'})});return}
+const f=opts.fresh&&svg.querySelector(`g[data-id="${CSS.escape(opts.fresh)}"]`);if(f&&graphFx.landed!==opts.fresh){graphFx.landed=opts.fresh;f.style.transformBox='fill-box';f.style.transformOrigin='center';f.animate([{opacity:0,transform:'translateY(-10px) scale(.9)'},{opacity:1,transform:'none'}],{duration:500,easing:EO,fill:'backwards'})}};
 const byIdIn=(arr,id)=>arr.find(r=>r.id===id);
 
 
@@ -922,11 +922,17 @@ const diag=r=>{const b=(r.q||'')+' '+(r.body||'');return [['질문',!!r.q],['가
 const fillN=r=>diag(r).filter(x=>x[1]).length;
 let detTab='',detFor=null,focus=null,detFull=false;
 /* 노드를 한 번 누르면 그 노드로 확대하고 좌우 화살표(기초·심화 이름)를 띄움. 같은 노드를 한 번 더 누르거나 '자세히'를 누르면 전체 화면 */
-const gClick=id=>{focus=sel=id;renderMy()}; /* 한 번 누르면 그 노드로 확대하면서 바로 동그라미 창 */
+/* 확대는 홈 그래프 칸 안에서만. 주소(#)는 그대로 두고 history에 한 칸만 쌓아 뒤로가기로도 풀림. 풀면 스크롤·포커스를 열기 전으로 */
+let zSave=null,pendingFocus=null;
+const zoomOpen=id=>{if(!zSave){zSave={y:scrollY,el:document.activeElement};history.pushState({z:1},'')}focus=sel=id;fresh=null;renderMy()};
+const zoomEnd=()=>{if(!zSave&&!focus&&!sel)return;const z=zSave;zSave=null;focus=null;sel=null;detFull=false;$('#sheet').classList.remove('full');renderMy();if(z){scrollTo(0,z.y);z.el?.focus?.({preventScroll:true})}};
+const zoomClose=()=>{if(history.state?.z)history.back();else zoomEnd()};
+addEventListener('popstate',()=>{if(zSave||focus)zoomEnd()});
+const gClick=id=>zoomOpen(id); /* 한 번 누르면 그 노드로 확대하면서 바로 동그라미 창 */
 const sideArrows=(bases,deeps,go)=>{const arw=(q,list,ch,l)=>{const c=$(q);c.hidden=false;c.innerHTML=list.map(t=>`<button type="button" class="starrow" data-to="${esc(t.id)}" aria-label="${l}: ${esc(t.title)}"><span aria-hidden="true">${ch}</span><em>${esc(keyLabel(t).split(' ').slice(0,2).join(' '))}</em></button>`).join('');
 c.querySelectorAll('[data-to]').forEach(b=>b.onclick=()=>{go(b.dataset.to);$(`${q} button`)?.focus()})};
 arw('#stL',bases,'‹','기초');arw('#stR',deeps,'›','심화')};
-const setArrows=id=>{const r=byId(id),on=!!r&&!$('#v-graph').hidden&&!detFull;$('#stL').hidden=$('#stR').hidden=!on;$('#focusGo').hidden=true;if(on)sideArrows(basesOf(r),deepsOf(r),to=>{if(sel)sel=to;focus=to;renderMy()})};
+const setArrows=id=>{const r=byId(id),on=!!r&&!$('#v-my').hidden&&!detFull;$('#stL').hidden=$('#stR').hidden=!on;$('#focusGo').hidden=true;if(on)sideArrows(basesOf(r),deepsOf(r),to=>{if(sel)sel=to;focus=to;renderMy()})};
 /* 그래프 확대: 고른 노드가 보이는 칸 가운데로 오도록 옮기며 키움. 현재 값에서 시작해 중간에 바꿔도 이어짐 */
 /* 확대는 transform 대신 SVG viewBox로: 글씨·선이 깨지지 않고, 스크롤 영역이 어긋나지 않음. 현재 보이는 영역에서 이어서 움직임 */
 let zs=null;
@@ -967,10 +973,10 @@ const homeSum=()=>{const mine=S.reports.filter(r=>!r.sample),recent=shown().slic
 const acts=recent.slice(0,3).map(r=>[r.acts?.[0]||r.title,r]), /* 활동을 안 적은 보고서도 최근 활동에 남게 */qs=recent.filter(r=>r.q).slice(0,3),iq=mine.reduce((n,r)=>n+((r.pf?.qs||'').split('\n').filter(Boolean).length),0);
 return `${tgts().length?`<div class="card hcard"><h2>목표 대학</h2><ol class="tglist">${tgts().map((t,k)=>`<li><span class="tag">${k+1}지망</span> <b>${esc(t.univ)}</b> ${esc(t.dept)}</li>`).join('')}</ol>${u&&!u.nodata&&mine.length?`<p class="small" style="margin:6px 0 0"><span class="mute">1지망 기준 아직 안 다룬 권장 과목</span> ${gaps.length?gaps.map(g=>esc(g.item)).join(', '):'없습니다'}</p>`:''}<a class="small" href="#settings">목표 바꾸기 ›</a></div>`:''}
 ${recent.length?`<div class="card hcard"><h2>최근 탐구</h2><ul class="hl">${recent.slice(0,4).map(r=>hRow(r,r.q||r.title)).join('')}</ul>${iq?`<p class="small mute" style="margin:6px 0 0">면접 예상 질문 ${iq}개를 메모에 적어 두었습니다.</p>`:''}</div>`:''}`};
-$('#myHome').onclick=e=>{const b=e.target.closest('[data-open]');if(!b)return;focus=sel=b.dataset.open;fresh=null;location.hash='graph'};
+$('#myHome').onclick=e=>{const b=e.target.closest('[data-open]');if(!b)return;zoomOpen(b.dataset.open)};
 const renderMy=()=>{const mine=S.reports.filter(r=>!r.sample);$('#myHome').innerHTML=homeSum();
 $('#myHint').textContent=mine.length?'기록은 이 브라우저에만 저장됩니다.':'지금은 예시를 보여 주고 있습니다. 오른쪽 위에서 보고서를 올리면 내 기록으로 바뀝니다.';
-$('#myStat').innerHTML=myStatus(shown());drawTree($('#pfSvg'),shown(),{bands:true,click:id=>{focus=sel=id;fresh=null;location.hash='graph'}});
+$('#myStat').innerHTML=myStatus(shown());
 drawTree($('#mySvg'),shown(),{sel:sel||focus,fresh,bands:true,click:gClick});
 const r=byId(sel),host=$('#myDetailHost');host.innerHTML=r&&isPhone()?'<div id="detail"></div>':''; /* 휴대폰: 노드 펼침은 바텀 시트로 */
 setArrows(sel||focus);zoomTo(sel||focus);
@@ -999,7 +1005,7 @@ $('#detail').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{sel=b.datas
 const ps=$('#pfSave');if(ps)ps.onclick=()=>{const nb=$('#addBase')?.value;if(nb){if(!r.parent)r.parent=nb;else r.bases=[...(r.bases||[]),nb];log('base_added',{report_id:r.id,base_id:nb})}const rel=$('#detail [name=pfRel]:checked')?.value,why=$('#pfWhy')?.value.trim(),next=$('#pfNext').value.trim(),qs=$('#pfQs').value.trim();
 if(rel)r.rel=rel;if(why!==undefined)r.why=why;r.pf={next,qs};log('portfolio_saved',{report_id:r.id,rel:r.rel||null,has_why:!!r.why,has_next:!!next,q_n:qs?qs.split('\n').filter(Boolean).length:0}); /* 적은 글은 로그에 남기지 않음 */
 renderMy();toast('메모를 저장했습니다','ok')};
-if(isPhone())sheetOpen(r.title,host,$('#focusGo'),()=>{focus=null;sel=null;detFull=false;$('#sheet').classList.remove('full');renderMy()});
+if(isPhone())sheetOpen(r.title,host,$('#focusGo'),zoomClose);
 $('#detail').querySelectorAll('[data-save]').forEach(b=>b.onclick=()=>{const id=b.dataset.save;if(!S.saved.includes(id)){S.saved.push(id);log('topic_saved',{report_id:r.id,topic_id:id,rank:+b.dataset.rank})}b.textContent='찜함';toast('찜했습니다','ok')});
 $('#detail').querySelectorAll('[data-start]').forEach(b=>b.onclick=()=>{const t=LIB.find(x=>x.id===b.dataset.start);const nr={id:'r'+Date.now().toString(36),title:t.title,subject:t.subj,unit:'',term:r.term,tpl:'exp',q:'',body:'',acts:[],parent:r.id,created:new Date().toISOString(),status:'plan'};
 S.reports.push(nr);log('topic_started',{from_report_id:r.id,topic_id:t.id,rank:+b.dataset.rank,new_report_id:nr.id});fresh=nr.id;sel=nr.id;renderMy();toast('새 탐구를 시작했습니다. 이어진 탐구 +1','ok')});};
@@ -1062,7 +1068,7 @@ if(focusIdx!==undefined)s2.querySelector(`.cand[data-i="${focusIdx}"]`)?.focus()
 $('#back').onclick=()=>{s2.hidden=true;$('#step1').hidden=false;$('#v-new h1').focus()};
 $('#confirm').onclick=()=>{if(pick>=0){pending.parent=c[pick].r.id;if(rel)pending.rel=rel;if(why.trim())pending.why=why.trim();log('link_selected',{report_id:pending.id,chosen_report_id:c[pick].r.id,rank:pick+1,rel:rel||null,has_why:!!why.trim()})}
 else log('link_skipped',{report_id:pending.id});
-S.reports.push(pending);fresh=pick>=0?pending.id:null;focus=pending.id;sel=null;pending=null;save();f.reset();fillSubj();resetField();s2.hidden=true;$('#step1').hidden=false;location.hash='graph';toast(fresh?'이어진 탐구 +1':'새 탐구로 저장했습니다','ok')}};paint()};
+S.reports.push(pending);fresh=pick>=0?pending.id:null;pendingFocus=pending.id;sel=null;pending=null;save();f.reset();fillSubj();resetField();s2.hidden=true;$('#step1').hidden=false;location.hash='my';toast(fresh?'이어진 탐구 +1':'새 탐구로 저장했습니다','ok')}};paint()};
 
 /* 목표 대학: 대학 공개 자료(권장 과목·출처·연도). 원문 출처가 확인된 항목만 옮김 */
 const UNIV=[{"univ":"연세대학교","dept":"생명과학부","summary":"","courses":{"core":[],"recommended":["기하","미적분Ⅱ","생명과학(일반선택)","과학 진로선택 3과목 이상"]},"source":"https://www2.yonsei.ac.kr/entrance/plan/2028_guide.pdf","year":"2028학년도(2026.4. 발표)"},{"univ":"연세대학교","dept":"화학과","summary":"","courses":{"core":[],"recommended":["기하","미적분Ⅱ","화학(일반선택)","과학 진로선택 3과목 이상"]},"source":"https://www2.yonsei.ac.kr/entrance/plan/2028_guide.pdf","year":"2028학년도(2026.4. 발표)"},{"univ":"연세대학교","dept":"물리학과","summary":"","courses":{"core":[],"recommended":["기하","미적분Ⅱ","물리학(일반선택)","과학 진로선택 3과목 이상"]},"source":"https://www2.yonsei.ac.kr/entrance/plan/2028_guide.pdf","year":"2028학년도(2026.4. 발표)"},{"univ":"연세대학교","dept":"컴퓨터과학과","summary":"","courses":{"core":[],"recommended":["기하","미적분Ⅱ","과학 일반선택 자율선택(물리학·화학·생명과학·지구과학 중)","과학 진로선택 3과목 이상"]},"source":"https://www2.yonsei.ac.kr/entrance/plan/2028_guide.pdf","year":"2028학년도(2026.4. 발표)"},{"univ":"연세대학교","dept":"의예과","summary":"","courses":{"core":[],"recommended":["기하","미적분Ⅱ","생명과학(일반선택)","과학 진로선택 3과목 이상"]},"source":"https://www2.yonsei.ac.kr/entrance/plan/2028_guide.pdf","year":"2028학년도(2026.4. 발표)"},{"univ":"연세대학교","dept":"약학과","summary":"","courses":{"core":[],"recommended":["기하","미적분Ⅱ","생명과학 또는 화학(일반선택)","과학 진로선택 3과목 이상"]},"source":"https://www2.yonsei.ac.kr/entrance/plan/2028_guide.pdf","year":"2028학년도(2026.4. 발표)"},{"univ":"중앙대학교","dept":"생명과학과","summary":"","courses":{"core":[],"recommended":["미적분Ⅱ","생명과학","화학","진로선택: 물질과 에너지·화학 반응의 세계·세포와 물질대사·생물의 유전 中 2과목 이상"]},"source":"https://admission.cau.ac.kr/files/2026/CAU_2028_subjects.pdf","year":"2028학년도"},{"univ":"중앙대학교","dept":"화학과","summary":"","courses":{"core":[],"recommended":["미적분Ⅱ","화학, 물리학 또는 화학, 생명과학","진로선택: 물질과 에너지·화학 반응의 세계·세포와 물질대사·생물의 유전 中 2과목 이상"]},"source":"https://admission.cau.ac.kr/files/2026/CAU_2028_subjects.pdf","year":"2028학년도"},{"univ":"중앙대학교","dept":"소프트웨어학부","summary":"","courses":{"core":[],"recommended":["미적분Ⅱ","기하","물리학","역학과 에너지","전자기와 양자"]},"source":"https://admission.cau.ac.kr/files/2026/CAU_2028_subjects.pdf","year":"2028학년도"},{"univ":"중앙대학교","dept":"약학부·의학부","summary":"","courses":{"core":[],"recommended":["미적분Ⅱ","기하","생명과학","화학","진로선택: 물질과 에너지·화학 반응의 세계·세포와 물질대사·생물의 유전 中 3과목 이상"]},"source":"https://admission.cau.ac.kr/files/2026/CAU_2028_subjects.pdf","year":"2028학년도"}];
@@ -1289,29 +1295,30 @@ console.assert(sents('농도 3.5%로 했다. 끝났다!').length===2,'sents')}
 /* 로그 */
 
 /* 라우팅 */
-const VIEWS=['home','find','my','new','graph','profile','senior','column']; /* 묻기(#ask)는 사용자 결정으로 뺌: 메뉴·탭·라우트에서 제외, 코드는 남겨 둠 */
+const VIEWS=['home','find','my','new','profile','senior','column']; /* 묻기(#ask)는 사용자 결정으로 뺌: 메뉴·탭·라우트에서 제외, 코드는 남겨 둠 */
 const TABS=['mine','open','ticket','mentor','notice']; /* 묻기 하위 메뉴: #ask/mine 처럼 씀 */
 let firstRoute=true,lastV=null;
-const ALIAS={'':'my',home:'my',intro:'home',seniors:'find',creators:'column',plan:'profile',settings:'profile',univ:'profile'}; /* 홈은 내 탐구. 예전 소개 화면은 #intro */
+const ALIAS={'':'my',home:'my',graph:'my',intro:'home',seniors:'find',creators:'column',plan:'profile',settings:'profile',univ:'profile'}; /* 홈은 내 탐구. 예전 소개 화면은 #intro */
 const route=()=>{if(!$('#sheet').hidden)sheetClose(true);zs=null;const [v00,sub]=location.hash.slice(1).split('/');const v0=ALIAS[v00]??v00,v=VIEWS.includes(v0)?v0:'my';const tab=v==='ask'?(TABS.includes(sub)?sub:'mine'):null;
-VIEWS.forEach(x=>$('#v-'+x).hidden=x!==v);document.querySelectorAll('#nav a,#tabbar a').forEach(a=>a.getAttribute('href')==='#'+(v==='new'?'':v==='graph'?'my':v==='profile'?'settings':v==='senior'?'find':v)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+VIEWS.forEach(x=>$('#v-'+x).hidden=x!==v);if(v!==lastV&&!firstRoute)$('#v-'+v).animate(RM()?[{opacity:0},{opacity:1}]:[{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:160,easing:EO});document.querySelectorAll('#nav a,#tabbar a').forEach(a=>a.getAttribute('href')==='#'+(v==='new'?'':v==='profile'?'settings':v==='senior'?'find':v)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
 if(tab){TABS.forEach(t=>$('#ask-'+t).hidden=t!==tab);document.querySelectorAll('#askNav a').forEach(a=>a.getAttribute('href')==='#ask/'+tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
-if(v!=='graph'){focus=null;sel=v==='my'?null:sel;$('#stL').hidden=$('#stR').hidden=$('#focusGo').hidden=true}
-log('page_view',tab?{view:v,tab}:{view:v});if(v==='find')renderSeniors();if(v==='profile'){renderProfile();renderUniv()}if(v==='senior')renderSenior(sub);if(v==='my'||v==='graph')renderMy();if(v==='ask')renderAsk(tab);if(v==='column')renderCr();
+zSave=null;focus=null;sel=null;$('#stL').hidden=$('#stR').hidden=$('#focusGo').hidden=true;if(v==='my'&&pendingFocus){focus=pendingFocus;pendingFocus=null}
+log('page_view',tab?{view:v,tab}:{view:v});if(v==='find')renderSeniors();if(v==='profile'){renderProfile();renderUniv()}if(v==='senior')renderSenior(sub);if(v==='my')renderMy();if(v==='ask')renderAsk(tab);if(v==='column')renderCr();
 const sameView=v===lastV&&tab; /* 묻기 안에서 탭만 바뀌면 위로 올리지 않고 탭 제목으로 초점 */
 const hd=$(sameView?'#ask-'+tab+' h2':'#v-'+v+' h1');
 if(!sameView)window.scrollTo(0,0);else if(hd){const y=hd.getBoundingClientRect().top;if(y<80||y>innerHeight-60)hd.scrollIntoView({block:'start'})} /* 아래쪽 링크로 탭을 바꿨을 때만 탭 제목을 화면에 들임 */
 if(!firstRoute)hd?.focus({preventScroll:true});firstRoute=false;lastV=v};
 $('#focusGo').onclick=()=>{if(focus){sel=focus;renderMy()}};
-$('#myFig').addEventListener('click',e=>{if(!e.target.closest('g[data-id]')&&focus&&!sel){focus=null;renderMy()}}); /* 그래프 빈 곳을 누르면 확대에서 나옴 */
-const myRO=new ResizeObserver(()=>{if($('#v-graph').hidden)return;drawTree($('#mySvg'),shown(),{sel:sel||focus,fresh,bands:true,click:gClick});zoomTo(sel||focus)});myRO.observe($('#myFig'));
+$('#myFig').addEventListener('click',e=>{if(!e.target.closest('g[data-id]')&&focus&&!sel)zoomClose()}); /* 그래프 빈 곳을 누르면 확대에서 나옴 */
+const myRO=new ResizeObserver(()=>{if($('#v-my').hidden)return;drawTree($('#mySvg'),shown(),{sel:sel||focus,fresh,bands:true,click:gClick});zoomTo(sel||focus)});myRO.observe($('#myFig'));
 /* 올리기 단계: 1 기본 → 2 내용 → 3 잇기(step2) */
 const upStep=n=>{const k=n>=3?2:1;$('#upSteps').querySelectorAll('li').forEach((li,i)=>{li.classList.toggle('done',i<k-1);i===k-1?li.setAttribute('aria-current','step'):li.removeAttribute('aria-current')})}; /* 올리기는 한 화면: 파일·내용을 함께 보여 주고 단계는 적기→잇기 둘만 */
 $('#upNext').onclick=()=>{$('#autoNote').hidden=true;upStep(2);log('upload_step',{step:2});f.title.focus();if(fieldPick.source!=='user')runClassify()};
 $('#upBack').onclick=()=>{upStep(1);f.file.focus()};
 f.addEventListener('reset',()=>upStep(1));
 /* 홈: 이어서 하기 카드 */
-acctPaint();
+acctPaint();addEventListener('storage',e=>{if(e.key===TOKK)acctPaint()}); /* 다른 탭에서 연결·해제되면 버튼 상태만 맞춤 */
+{document.documentElement.classList.add('js');const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -10% 0px'});document.querySelectorAll('#v-home>h2,#v-home>ol,#v-home>.grid3,#v-home>h2~p').forEach(el=>{el.classList.add('rv');io.observe(el)})}
 addEventListener('hashchange',route);route();
 $('#fav').href='data:image/svg+xml,'+encodeURIComponent($('.mark').outerHTML); /* 아이콘은 머리 로고를 그대로 씀 */
 }
