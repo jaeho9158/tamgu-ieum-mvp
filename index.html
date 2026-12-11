@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://genius-club.org; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <title>ENGRAM : Every Note Grows into a Research Atlas of Mind</title>
 <link rel="icon" type="image/svg+xml" id="fav">
 <meta name="description" content="고등학생이 자기 탐구보고서를 올리고 이전 탐구와 이어 심화해 가는 웹 앱. ENGRAM : Every Note Grows into a Research Atlas of Mind.">
@@ -329,7 +329,7 @@ main p,main li{text-wrap:pretty}main p{margin-bottom:clamp(var(--s3),1.1vw,var(-
 .flow{margin:0;padding-left:var(--s5)}.flow li{margin-bottom:var(--s4)}.flow li>*{display:block}
 .rows{display:grid;margin-top:var(--s6)}.rows a{display:flex;align-items:center;justify-content:space-between;min-height:52px;border-top:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600}.rows a::after{content:"›";color:var(--mute)}
 #v-profile .gfig{overflow-x:auto}
-:has(>.motto){container-type:inline-size}.motto{white-space:nowrap;font-size:min(2.5rem,4.7cqi)}.motto2{font-family:var(--serif);font-size:clamp(.8125rem,3.4cqi,1.25rem);color:var(--mute);margin:0 0 var(--s4)}
+:has(>.motto2){container-type:inline-size}.motto2{font-family:var(--serif);font-size:clamp(.8125rem,3.4cqi,1.25rem);color:var(--mute);margin:0 0 var(--s4)}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -344,7 +344,6 @@ main p,main li{text-wrap:pretty}main p{margin-bottom:clamp(var(--s3),1.1vw,var(-
 <section id="v-home" hidden>
 <div class="hero">
 <div>
-<h1 tabindex="-1" class="motto">배우고 때때로 익혀 새기니, 또한 기쁘지 아니한가</h1>
 <p class="motto2">흩어진 개념을 잇는 별자리, ENGRAM</p>
 <p>올린 보고서가 없어도 괜찮아요. 선배의 탐구 흐름(견본)을 먼저 둘러보고, 내 탐구를 하나씩 올릴수록 다음 질문으로 이어 줘요. 글은 처음부터 끝까지 내가 써요.</p>
 <div class="row" style="margin-top:18px"><a class="btn acc" href="#find">선배 탐구 보기</a><a class="btn ghost" href="#new">내 탐구 올리기</a></div>
@@ -390,7 +389,7 @@ main p,main li{text-wrap:pretty}main p{margin-bottom:clamp(var(--s3),1.1vw,var(-
 <div id="unCard"></div>
 <p class="small mute" style="margin-top:10px">대학·학과 출처: 공공데이터포털 전국대학별학과정보표준데이터(한국대학교육협의회), 기준일 2026-03-18. 권장 과목은 대학이 공개한 원문을 확인한 학과(연세대·중앙대 일부)만 보여 줘요. 바뀔 수 있으니 원문을 꼭 확인해 주세요.</p>
 </div>
-<div class="card"><h2 style="margin-top:0">계정</h2><p class="small" style="margin:0">아직 로그인 기능이 없어요. 기록은 이 브라우저에만 저장돼요. 소셜 로그인·로그아웃은 서버를 붙일 때 이 자리에 생겨요.</p></div>
+<div class="card"><h2 style="margin-top:0">계정</h2><p class="small" style="margin:0 0 var(--s3)">지니어스 클럽 계정으로 써요. 지금은 기록이 이 브라우저에만 저장돼요.</p><div class="row"><a class="btn acc" href="https://genius-club.org/auth/signin" target="_blank" rel="noopener">지니어스 클럽 로그인</a><a class="btn ghost" href="https://genius-club.org/auth/signup" target="_blank" rel="noopener">가입하기</a></div></div>
 <div class="card" style="margin-top:14px"><h2 style="margin-top:0">나에 대해</h2><div id="meBox"></div></div>
 <div class="card" id="bkCard" style="margin-top:14px"><h2 style="margin-top:0">기록 백업</h2>
 <p class="small" id="bkLast" style="margin:0 0 10px"></p>
@@ -614,7 +613,7 @@ const safeUrl=u=>/^https:\/\//.test(String(u))?String(u):'#';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* 지니어스 클럽 서버 API 자리 (기획-상세 6-1). 앱은 Supabase 키를 갖지 않고 이 서버만 부름.
    shortcut: API_BASE가 비어 있으면 모두 null을 돌려주고 localStorage만 씀. 서버가 생기면 주소를 넣고 CSP connect-src에 그 주소를 추가 */
-const API_BASE='';
+const API_BASE='https://genius-club.org/api';
 const api=(path,method='GET',body)=>API_BASE?fetch(API_BASE+path,{method,credentials:'include',headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined}).then(r=>r.ok?(r.status===204?true:r.json()):Promise.reject(r.status)):Promise.resolve(null);
 const API={cards:()=>api('/engram/cards'),saveCard:c=>api('/engram/cards','POST',c),updateCard:c=>api('/engram/cards/'+encodeURIComponent(c.id),'PUT',c),deleteCard:id=>api('/engram/cards/'+encodeURIComponent(id),'DELETE'),profile:()=>api('/engram/profile'),saveProfile:p=>api('/engram/profile','PUT',p),event:e=>api('/engram/events','POST',e),deleteAll:()=>api('/engram/me','DELETE')};
 const KEY='tgieum.v3';
