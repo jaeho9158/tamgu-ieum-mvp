@@ -281,6 +281,9 @@ h1,h2,h3,.sheet-h h2,.zone-h{font-family:var(--serif);font-weight:700;letter-spa
 .btn,input,select,textarea,#tabbar a,.tag,.small,#mySvg text,.starrow em,#focusGo{font-family:var(--sans)}
 .btn{font-weight:600;letter-spacing:-.005em}.small{letter-spacing:0}
 #mySvg text{font-weight:600}
+.two2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.two2 .btn{justify-content:center}
+#findList .card>.row:last-child{margin-top:10px}#findList .card>.row:last-child .btn{flex:1;justify-content:center}
+.critd>summary{color:var(--mute);min-height:44px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -338,12 +341,12 @@ h1,h2,h3,.sheet-h h2,.zone-h{font-family:var(--serif);font-weight:700;letter-spa
 <!-- 내 탐구 -->
 <section id="v-my" hidden>
 <div class="myhead"><h1 tabindex="-1">내 탐구</h1><a class="btn acc" href="#new">+ 올리기</a></div><p class="mute small">기록은 이 브라우저에만 저장돼요.</p>
-<div class="chips" style="margin-top:4px"><a class="btn ghost" href="#univ">목표 대학</a><a class="btn ghost" href="#seniors">선배 탐구 경로 (견본)</a></div>
 <div id="myEmpty"></div>
 <div id="myHome" class="hgrid"></div>
 <div id="myStat"></div>
 <a class="btn acc gbtn" href="#graph" id="toGraph">탐구 흐름 그래프 보기 ›</a>
 <div id="myDetailHost"></div>
+<p style="margin-top:20px"><a class="small" href="#seniors">선배 탐구 경로 견본 보기 ›</a></p>
 </section>
 
 <!-- 탐구 흐름 그래프: 홈에서 버튼으로 들어옴 -->
@@ -374,7 +377,7 @@ h1,h2,h3,.sheet-h h2,.zone-h{font-family:var(--serif);font-weight:700;letter-spa
 <p id="autoNote" class="note" hidden>파일에서 읽어 채웠어요. 틀린 곳만 고쳐 주세요.</p>
 <label>탐구 제목<input name="title" required maxlength="80" placeholder="예: 온도에 따른 아밀레이스 활성 변화"></label>
 <div><span id="upSubjL" style="font-weight:500">과목</span><div id="upSubjBox" aria-labelledby="upSubjL"></div><select name="subject" required hidden></select></div>
-<details><summary>단원·학년·탐구 종류 (선택, 기본값이 들어 있어요)</summary>
+<details><summary>단원·학년·종류 (선택)</summary>
 <div class="two" style="margin-top:8px">
 <label>단원 (교과서에 적힌 대로)<input name="unit" maxlength="40" placeholder="예: 반응 속도"></label>
 <label>학년·학기<select name="term" required><option>1-1</option><option>1-2</option><option selected>2-1</option><option>2-2</option><option>3-1</option></select></label>
@@ -903,10 +906,10 @@ const homeSum=()=>{const mine=S.reports.filter(r=>!r.sample),rs=mine.length?mine
 const u=S.target&&UNIV.find(x=>x.univ===S.target.univ&&x.dept===S.target.dept),subs=new Set(mine.map(r=>r.subject)),gaps=u?u.courses.recommended.map(x=>recGap(x,subs)).filter(g=>!g.ok):[];
 const acts=recent.flatMap(r=>(r.acts||[]).map(a=>[a,r])).slice(0,3),qs=recent.filter(r=>r.q).slice(0,3),iq=mine.reduce((n,r)=>n+((r.pf?.qs||'').split('\n').filter(Boolean).length),0);
 return `<div class="card hcard"><h2>목표 대학</h2>${u?`<p style="margin:0"><b>${esc(u.univ)} ${esc(u.dept)}</b></p><p class="small" style="margin:4px 0 0"><span class="mute">인재상</span> ${u.summary?esc(u.summary):'대학이 공개한 자료에 아직 없어요.'}</p><p class="small" style="margin:4px 0 0"><span class="mute">아직 안 다룬 권장 과목</span> ${gaps.length?gaps.map(g=>esc(g.item)).join(', '):'없어요'}</p><a class="small" href="#univ">바꾸기 ›</a>`:`<p class="small" style="margin:0 0 8px">목표 대학과 학과를 정하면 인재상과 권장 과목을 여기서 보여 줘요.</p><a class="btn ghost" href="#univ">목표 대학 정하기</a>`}</div>
-<div class="card hcard"><h2>최근 활동</h2>${acts.length?`<ul class="hl">${acts.map(([a,r])=>`<li><b>${esc(a)}</b><br><span class="small mute">${esc(r.title)}</span></li>`).join('')}</ul>`:'<p class="small mute" style="margin:0">보고서를 올릴 때 적은 활동이 여기 모여요.</p>'}</div>
-<div class="card hcard"><h2>내 질문</h2>${qs.length?`<ul class="hl">${qs.map(r=>`<li>${esc(r.q)}</li>`).join('')}</ul>`:'<p class="small mute" style="margin:0">탐구마다 적은 질문이 여기 모여요.</p>'}${iq?`<p class="small mute" style="margin:6px 0 0">면접 예상 질문 ${iq}개를 메모에 적어 뒀어요.</p>`:''}${!mine.length&&showSample?'<p class="small mute" style="margin:6px 0 0">예시 탐구 기준이에요.</p>':''}</div>`};
-const renderMy=()=>{$('#myHome').innerHTML=homeSum();const mine=S.reports.filter(r=>!r.sample),hide=!mine.length&&!showSample; /* 내 기록이 없으면 빈 상태: 시작 버튼 하나, 예시는 접어 둠 */
-$('#myEmpty').innerHTML=mine.length?'':`<div class="card"><h2 style="margin-top:0">아직 내 탐구가 없어요</h2><p>내가 쓴 보고서를 올리거나, 주제 하나를 골라 시작해 보세요.</p><div class="row"><a class="btn acc" href="#new">보고서 올리기</a><a class="btn ghost" href="#find">주제 하나 골라 시작</a><button type="button" class="btn ghost" id="sampleTog" aria-expanded="${showSample}">${showSample?'예시 접기':'예시 탐구 보기'}</button></div></div>`;
+${acts.length?`<div class="card hcard"><h2>최근 활동</h2><ul class="hl">${acts.map(([a,r])=>`<li><b>${esc(a)}</b><br><span class="small mute">${esc(r.title)}</span></li>`).join('')}</ul></div>`:''}
+${qs.length?`<div class="card hcard"><h2>내 질문</h2><ul class="hl">${qs.map(r=>`<li>${esc(r.q)}</li>`).join('')}</ul>${iq?`<p class="small mute" style="margin:6px 0 0">면접 예상 질문 ${iq}개를 메모에 적어 뒀어요.</p>`:''}${!mine.length&&showSample?'<p class="small mute" style="margin:6px 0 0">예시 탐구 기준이에요.</p>':''}</div>`:''}`};
+const renderMy=()=>{if(!$('#v-graph').hidden&&!S.reports.some(r=>!r.sample))showSample=true;$('#myHome').innerHTML=homeSum();const mine=S.reports.filter(r=>!r.sample),hide=!mine.length&&!showSample; /* 내 기록이 없으면 빈 상태: 시작 버튼 하나, 예시는 접어 둠 */
+$('#myEmpty').innerHTML=mine.length?'':`<div class="card"><h2 style="margin-top:0">아직 내 탐구가 없어요</h2><p>내가 쓴 보고서를 올리거나, 주제 하나를 골라 시작해 보세요.</p><a class="btn acc" href="#new" style="width:100%;justify-content:center">보고서 올리기</a><div class="two2"><a class="btn ghost" href="#find">주제 고르기</a><button type="button" class="btn ghost" id="sampleTog" aria-expanded="${showSample}">${showSample?'예시 접기':'예시 보기'}</button></div></div>`;$('.myhead .btn').hidden=!mine.length;
 $('#toGraph').hidden=$('#myFig').hidden=$('#gLeg').hidden=$('#myStat').hidden=hide;if($('#sampleTog'))$('#sampleTog').onclick=()=>{showSample=!showSample;renderMy()};if(hide)return;
 if(myAuto&&!byId(sel)&&S.reports.length)sel=S.reports.reduce((m,r)=>r.created>m.created?r:m).id;myAuto=false; /* 처음 한 번만 최근 탐구를 펼쳐 둠. 접으면 접힌 채로 */
 $('#myStat').innerHTML=myStatus(S.reports);
@@ -1130,10 +1133,10 @@ const lr=rankAll(S.reports,'link').map(c=>c.x.id);
 cur=findItems();const fk=[v,fq,fc].join('|');if(fk!==fKey){fKey=fk;fShow=5}const total=cur.length;cur=cur.slice(0,fShow);
 const more=renderMore(),done=S.reports.filter(r=>r.status==='done'),sm=done.filter(r=>r.sample).length;
 $('#findNote').innerHTML=done.length>sm?`<p class="small mute">내 탐구 ${done.length-sm}개${S.target?`와 목표 학과`:''}를 바탕으로 골랐어요.</p>`:`<div class="card up-nudge"><p style="margin:0 0 10px"><b>내 보고서를 올리면 나에게 맞춘 순서로 바뀌어요.</b><br><span class="small mute">지금은 예시 탐구 기준이에요.</span></p><a class="btn acc" href="#new">보고서 올리기</a></div>`;
-$('#findList').innerHTML=(cur.length?cur.map((c,n)=>{const x=c.x,own=S.reports.find(r=>r.title===x.title);return `<div class="card"><div class="row"><span class="rank">${n+1}</span><span class="tag">${esc(x.subj)}</span>${own?'<span class="small mute">내 탐구에 있음</span>':''}</div><h3 id="ft-${x.id}">${esc(x.title)}</h3><p class="small pwhy">${esc(c.pwhy)}</p><p class="small">${esc(x.why)}</p><details class="critd"><summary>7가지 기준으로 보기</summary>${critHtml(CRIT(x))}
-<p class="small">겹치는 개념 ${c.shared.length}개${c.shared.length?': '+esc(c.shared.join(', ')):''}<br>새 개념 ${c.fresh.length}개${c.fresh.length?': '+esc(c.fresh.join(', ')):''}<br>내 탐구 근거 ${c.ev.length}건${c.ev.some(r=>r.sample)?' (예시 포함)':''}</p></details>
-<div class="row">${own?`<button class="btn" data-open="${esc(own.id)}" aria-describedby="ft-${x.id}">내 탐구에서 열기</button>`:`<button class="btn" data-fstart="${x.id}" aria-describedby="ft-${x.id}">내 탐구로 시작</button>`}<button class="btn ghost" data-fsave="${x.id}" aria-describedby="ft-${x.id}">${S.saved.includes(x.id)?'찜함':'찜하기'}</button></div>
-<details data-ev="${x.id}"><summary>근거 자료 보기</summary>${evHtml(c)}</details><details data-calc="${x.id}"><summary>계산 보기</summary>${calcHtml(c,lr.indexOf(x.id)+1)}</details></div>`}).join('')+(total>fShow?`<button type="button" class="btn ghost" id="fMore" style="width:100%;justify-content:center;margin-top:12px">주제 더 보기 (${total-fShow}개 남음)</button>`:'')
+$('#findList').innerHTML=(cur.length?cur.map((c,n)=>{const x=c.x,own=S.reports.find(r=>r.title===x.title);return `<div class="card"><div class="row"><span class="rank">${n+1}</span><span class="tag">${esc(x.subj)}</span>${own?'<span class="small mute">내 탐구에 있음</span>':''}</div><h3 id="ft-${x.id}">${esc(x.title)}</h3><p class="small pwhy">${esc(c.pwhy)}</p><p class="small">${esc(x.why)}</p><details class="critd"><summary>자세히 보기</summary>${critHtml(CRIT(x))}
+<p class="small">겹치는 개념 ${c.shared.length}개${c.shared.length?': '+esc(c.shared.join(', ')):''}<br>새 개념 ${c.fresh.length}개${c.fresh.length?': '+esc(c.fresh.join(', ')):''}<br>내 탐구 근거 ${c.ev.length}건${c.ev.some(r=>r.sample)?' (예시 포함)':''}</p><details data-ev="${x.id}"><summary>근거 자료 보기</summary>${evHtml(c)}</details><details data-calc="${x.id}"><summary>계산 보기</summary>${calcHtml(c,lr.indexOf(x.id)+1)}</details></details>
+<div class="row">${own?`<button class="btn" data-open="${esc(own.id)}" aria-describedby="ft-${x.id}">열기</button>`:`<button class="btn" data-fstart="${x.id}" aria-describedby="ft-${x.id}">시작하기</button>`}<button class="btn ghost" data-fsave="${x.id}" aria-describedby="ft-${x.id}">${S.saved.includes(x.id)?'찜함':'찜하기'}</button></div>
+</div>`}).join('')+(total>fShow?`<button type="button" class="btn ghost" id="fMore" style="width:100%;justify-content:center;margin-top:12px">주제 더 보기 (${total-fShow}개 남음)</button>`:'')
 :`<div class="card"><p class="mute">${v&&fq?`‘${esc(v)}’ 과목 안에서만 찾았어요. 과목을 ‘전체 과목’으로 바꾸면 더 나올 수 있어요. `:''}${fq?(more?`‘${esc(fq)}’가 든 주제는 없어요. 아래에 다른 종류로 찾은 것이 있어요.`:`‘${esc(fq)}’로는 찾은 게 없어요. 시제품은 위 개념 12개와 과목 이름, 주제 제목에 든 낱말로 찾을 수 있어요.`):'이 과목은 아직 주제를 준비하고 있어요. 다른 과목을 골라 보세요.'}</p></div>`);
 $('#findList').querySelectorAll('[data-fsave]').forEach(b=>b.onclick=()=>{const id=b.dataset.fsave;if(!S.saved.includes(id)){S.saved.push(id);log('topic_saved',{topic_id:id,from:'find'})}b.textContent='찜함';toast('찜했어요','ok')});
 $('#findList').querySelectorAll('[data-fstart]').forEach(b=>b.onclick=()=>{const t=LIB.find(x=>x.id===b.dataset.fstart);const nr={id:'r'+Date.now().toString(36),title:t.title,subject:t.subj,unit:'',term:'',tpl:'exp',q:'',body:'',acts:[],parent:null,created:new Date().toISOString(),status:'plan'};
