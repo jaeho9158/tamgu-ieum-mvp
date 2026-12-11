@@ -315,14 +315,14 @@ main p,main li{text-wrap:pretty}main p{margin-bottom:clamp(var(--s3),1.1vw,var(-
 /* 칼럼: 제목부터 피드까지 한 단 600px로 맞춤. 탭은 피드 카드의 머리 */
 #v-column{max-width:600px;margin-inline:0!important}#v-column>p{max-width:none}.ftabs{max-width:none;margin:var(--s3) 0 0;background:var(--card);border-radius:16px 16px 0 0;padding:0 var(--s2);gap:0}.feed{max-width:none}.feed .post:last-child{border-radius:0 0 16px 16px}.post header{position:static;background:none;border:0;z-index:auto}
 .unreg{flex-wrap:wrap;margin-top:var(--s2)}.unreg .btn{padding:var(--s2) var(--s3);font-size:.8125rem;min-height:36px}
-.mechips{gap:var(--s2)}.mechips .btn{padding:var(--s2) var(--s3);font-size:.8125rem;min-height:36px}
+
 /* 목표 대학 검색 */
 .unac{display:grid;max-height:320px;overflow-y:auto;margin-top:var(--s1)}.acrow{display:grid;gap:var(--s1);text-align:left;font:inherit;color:var(--ink);background:var(--bg);border:0;border-bottom:1px solid var(--line);padding:var(--s3) var(--s3);min-height:48px;cursor:pointer}.acrow:hover,.acrow:focus-visible{background:var(--soft)}.unfav{gap:var(--s2);margin-top:var(--s2);align-items:center}.unfav .btn{padding:var(--s1) var(--s3);min-height:36px;font-size:.8125rem}#unBrowse{margin-top:var(--s3)}.unslot.empty{min-height:40px;padding:var(--s2)}
 /* 칼럼: 접힌 글은 제목·첫 줄을 두 줄까지만 */
 .post summary h3,.plead{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 /* 과목 아이콘·학년 머리 */
 .bandh{font:600 12px/1 var(--sans);fill:var(--ink)}.sicon{color:var(--acc);flex:none;vertical-align:-2px}.sublegend{display:flex;flex-wrap:wrap;gap:var(--s1) var(--s4)}.sublegend span{display:inline-flex;align-items:center;gap:var(--s1)}.dicon{display:block;color:var(--acc);margin:0 auto var(--s2);width:40px}
-.foot{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s3);justify-content:center;margin:48px 0 var(--s2);padding-top:var(--s4);border-top:1px solid var(--line);font-size:.8125rem;color:var(--mute)}.foot a{color:var(--mute)}.bkold{color:var(--danger)}
+.foot{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s3);justify-content:center;margin:48px 0 var(--s2);padding-top:var(--s4);border-top:1px solid var(--line);font-size:.8125rem;color:var(--mute)}.foot a{color:var(--mute)}
 .pmore{display:block;margin-top:var(--s1);font-size:.8125rem;color:var(--acc)}.pmore::before{content:"더 보기 ›"}.post details[open] .pmore{display:none}.tglist{list-style:none;margin:0;padding:0;display:grid;gap:var(--s2)}.tglist .tag{margin:0 var(--s1) 0 0}
 .sncard{display:flex;align-items:center;gap:var(--s3);color:inherit;text-decoration:none;margin:0 0 var(--s3);background:var(--card);border-radius:16px;padding:var(--s5)}.sninfo{display:grid;gap:var(--s1);flex:1;min-width:0}.sncard .tag{margin-bottom:0}
 .mini{width:96px;height:64px;flex:none}.mini line{stroke:var(--acc);stroke-width:2.5;stroke-linecap:round}
@@ -331,6 +331,7 @@ main p,main li{text-wrap:pretty}main p{margin-bottom:clamp(var(--s3),1.1vw,var(-
 #v-profile .gfig{overflow-x:auto}
 
 .acro{font-family:var(--serif);font-size:1.125rem;color:var(--mute);margin:0 0 var(--s4)}.acro b{color:var(--ink)}.isteps{margin:0;padding-left:var(--s6);display:grid;gap:var(--s3)}.isteps span{display:block;color:var(--mute)}
+.btn[disabled]{background:var(--soft);color:var(--mute);border-color:var(--line);cursor:not-allowed}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -390,16 +391,8 @@ main p,main li{text-wrap:pretty}main p{margin-bottom:clamp(var(--s3),1.1vw,var(-
 <div id="unCard"></div>
 <p class="small mute" style="margin-top:10px">대학·학과 출처: 공공데이터포털 전국대학별학과정보표준데이터(한국대학교육협의회), 기준일 2026-03-18. 권장 과목은 대학이 공개한 원문을 확인한 학과(연세대·중앙대 일부)만 보여 줍니다. 바뀔 수 있으니 원문을 꼭 확인해 주십시오.</p>
 </div>
-<div class="card"><h2 style="margin-top:0">계정</h2><p class="small" style="margin:0 0 var(--s3)" id="acctMsg">지니어스 클럽 계정으로 씁니다. 지금은 기록이 이 브라우저에만 저장됩니다.</p><div class="row"><button type="button" class="btn acc" id="acctBtn">지니어스 클럽으로 연결</button><a class="btn ghost" href="https://genius-club.org/auth/signup" target="_blank" rel="noopener">가입하기</a></div></div>
-<div class="card" style="margin-top:14px"><h2 style="margin-top:0">나에 대해</h2><div id="meBox"></div></div>
-<div class="card" id="bkCard" style="margin-top:14px"><h2 style="margin-top:0">기록 백업</h2>
-<p class="small" id="bkLast" style="margin:0 0 10px"></p>
-<div class="row"><button type="button" class="btn" id="bkFile">파일로 내려받기</button><button type="button" class="btn ghost" id="bkCopy">글자로 복사</button></div>
-<label style="margin-top:12px">불러오기: 백업 파일<input type="file" id="bkIn" accept=".json,application/json"></label>
-<label>또는 복사해 둔 글자 붙여넣기<textarea id="bkText" style="min-height:72px" maxlength="3000000"></textarea></label>
-<div class="row"><button type="button" class="btn ghost" id="bkLoad">붙여넣은 글자로 불러오기</button></div>
-<p class="small" role="status" id="bkStatus"></p>
-<p class="small mute" style="margin:16px 0 8px">공용·학교 PC라면 다 쓴 뒤 지워 주십시오. 이 브라우저에 저장된 ENGRAM 기록이 모두 사라집니다.</p>
+<div class="card"><h2 style="margin-top:0">계정</h2><div class="row" id="acctRow"></div><p class="small mute" id="acctMsg" style="margin:var(--s3) 0 0"></p></div>
+<div class="card" style="margin-top:14px"><p class="small mute" style="margin:0 0 8px">공용·학교 PC라면 다 쓴 뒤 지워 주십시오. 이 브라우저에 저장된 ENGRAM 기록이 모두 사라집니다.</p>
 <button type="button" class="btn ghost" id="wipeAll">이 기기 기록 모두 지우기</button></div>
 </section>
 
@@ -626,7 +619,12 @@ const engramConnect=()=>{const st=crypto.randomUUID();sessionStorage.setItem(STK
 const api=(path,method='GET',body)=>{const t=tokGet();if(!API_BASE||!t)return Promise.resolve(null);const hd={Authorization:'Bearer '+t};if(body)hd['Content-Type']='application/json';
 return fetch(API_BASE+path,{method,headers:hd,body:body?JSON.stringify(body):undefined}).then(r=>{if(r.status===401){tokDel();acctPaint();return Promise.reject('auth_required')}return r.ok?(r.status===204?true:r.json()):Promise.reject(r.status)})};
 const API={cards:()=>api('/engram/cards'),saveCard:c=>api('/engram/cards','POST',c),updateCard:c=>api('/engram/cards/'+encodeURIComponent(c.id),'PUT',c),deleteCard:id=>api('/engram/cards/'+encodeURIComponent(id),'DELETE'),profile:()=>api('/engram/profile'),saveProfile:p=>api('/engram/profile','PUT',p),event:e=>api('/engram/events','POST',e),deleteAll:()=>api('/engram/me','DELETE'),logout:()=>api('/engram/token','DELETE')};
-const acctPaint=()=>{const b=document.getElementById('acctBtn'),m=document.getElementById('acctMsg');if(!b)return;const on=!!tokGet();b.textContent=on?'연결 끊기':'지니어스 클럽으로 연결';b.className=on?'btn ghost':'btn acc';m.textContent=on?'지니어스 클럽에 연결되었습니다. 연결은 12시간 동안 유지됩니다.':'지니어스 클럽 계정으로 씁니다. 지금은 기록이 이 브라우저에만 저장됩니다.'};
+const CONNECT_READY=false; /* 서버 /engram/connect 배포 전에는 false: 버튼은 '준비 중'으로 막고 이동하지 않음. B 연결 코드는 그대로 둠 */
+const acctPaint=()=>{const row=$('#acctRow'),m=$('#acctMsg');if(!row)return;
+if(!CONNECT_READY){row.innerHTML='<button type="button" class="btn" disabled aria-disabled="true">지니어스 클럽 로그인 (준비 중)</button><button type="button" class="btn" disabled aria-disabled="true">가입하기 (준비 중)</button>';m.textContent='지니어스 클럽 계정 연결은 준비 중입니다. 지금은 기록이 이 브라우저에만 저장됩니다.';return}
+const on=!!tokGet();row.innerHTML=(on?'<button type="button" class="btn ghost" id="acctBtn">연결 끊기</button>':'<button type="button" class="btn acc" id="acctBtn">지니어스 클럽으로 연결</button>')+'<a class="btn ghost" href="https://genius-club.org/auth/signup" target="_blank" rel="noopener">가입하기</a>';
+m.textContent=on?'지니어스 클럽에 연결되었습니다. 연결은 12시간 동안 유지됩니다.':'지니어스 클럽 계정으로 씁니다. 지금은 기록이 이 브라우저에만 저장됩니다.';
+$('#acctBtn').onclick=()=>{if(!tokGet())return engramConnect();API.logout().catch(()=>{}).finally(()=>{tokDel();acctPaint()})}};
 const KEY='tgieum.v3';
 
 /* 2022 개정 교육과정 고등학교 과학·수학 과목. 단원은 학생이 교과서에 적힌 대로 직접 입력 */
@@ -753,7 +751,7 @@ let S;
 /* 저장된 값·백업 파일은 믿지 않는 입력으로 다룸: 허용한 키만 옮기고 길이를 자름 */
 const BAD=new Set(['__proto__','constructor','prototype']);
 const safe=(v,d=0)=>typeof v==='string'?v.slice(0,5000):typeof v==='number'?(isFinite(v)?v:0):typeof v==='boolean'||v===null?v:d>6?null:Array.isArray(v)?v.slice(0,2000).map(x=>safe(x,d+1)):typeof v==='object'?Object.fromEntries(Object.keys(v).filter(k=>!BAD.has(k)).slice(0,200).map(k=>[k.slice(0,80),safe(v[k],d+1)])):null;
-const SKEYS=['reports','consent','target','targets','asks','tickets','bookings','runs','attach','interest','mentorDraft','saved','me','savedPosts','events','pid','lastBackup'];
+const SKEYS=['reports','consent','target','targets','asks','tickets','bookings','runs','attach','interest','mentorDraft','saved','me','savedPosts','events','pid'];
 const cleanS=o=>{if(!o||typeof o!=='object'||Array.isArray(o))return null;const c={};SKEYS.forEach(k=>{if(Object.prototype.hasOwnProperty.call(o,k))c[k]=safe(o[k])});
 if(!Array.isArray(c.reports))return null;c.reports=c.reports.filter(r=>r&&typeof r==='object'&&typeof r.id==='string'&&/^[\w-]{1,40}$/.test(r.id)&&typeof r.title==='string');
 c.reports.forEach(r=>{r.title=r.title.slice(0,120);['q','why'].forEach(k=>{if(typeof r[k]==='string')r[k]=r[k].slice(0,300)});if(r.file)r.file=String(r.file).split('.').pop().slice(0,8).replace(/[^\w]/g,'')||null});
@@ -766,7 +764,7 @@ S.sid='ses_'+Math.random().toString(36).slice(2,8);
 /* 저장이 막히면(사생활 보호 창·용량 초과 등) 조용히 넘기지 않고 한 번 알려 줌 */
 if(/KAKAOTALK/i.test(navigator.userAgent))$('#kakaoNote').hidden=false;
 let saveWarned=false;
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){if(!saveWarned){saveWarned=true;setTimeout(()=>toast('이 기기에 저장되지 않았습니다. 설정 › 기록 백업에서 파일로 받아 두십시오','warn'),0)}return false}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){if(!saveWarned){saveWarned=true;setTimeout(()=>toast('이 기기에 저장되지 않았습니다. 브라우저의 저장 공간이나 개인정보 보호 설정을 확인해 주십시오','warn'),0)}return false}};
 
 /* 이벤트 기록: Supabase로 옮길 때 같은 모양으로 insert 하면 됨 */
 const log=(name,props={})=>{if(S.events.length>=1000)S.events.splice(0,S.events.length-999);S.events.push({event_id:'ev_'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),ts:new Date().toISOString(),user_pid:S.pid,session_id:S.sid,name,props});save()};
@@ -1159,25 +1157,9 @@ $('#snHead').innerHTML=`<h1 tabindex="-1">${esc(p.univ)} ${esc(p.dept)}</h1><p c
 $('#snBody').innerHTML=`<h2>플로우</h2><ol class="flow">${ns.map(r=>`<li><span class="small mute">${r._g} ${esc(r.subject)}</span><b>${esc(r.title)}</b>${r.parent?`<span class="small mute">앞 탐구: ${esc([r.parent,...r.bases].map(short).join(', '))}</span>`:''}<span class="small">${esc(r.why)}</span></li>`).join('')}</ol>
 <h2>스토리</h2><p>${esc(p.story)}</p><h2>선배의 평</h2><p class="card">${esc(p.review)}</p><p class="small mute">플로우, 스토리, 평은 모두 화면 예시로 지어낸 글입니다. 실제 선배의 기록이 아닙니다.</p>`;
 drawSenior()};
-/* 나에 대해: 관심 분야·들은 과목을 칩으로 한 번만 고름. 선배 추천 순서와 목표 대학 권장 과목 맞대기에 씀 */
 const meGet=()=>S.me||(S.me={fields:[],courses:[]});
-const renderMe=()=>{const m=meGet(),chip=(k,v,on)=>`<button type="button" class="btn ghost" data-${k}="${esc(v)}" aria-pressed="${on}">${esc(v)}</button>`;
-$('#meBox').innerHTML=`<p class="small" style="margin:0 0 6px">관심 분야 (여러 개 골라도 됩니다)</p><div class="row mechips">${Object.keys(CAT).filter(c=>c!=='공통').map(c=>chip('mf',c,m.fields.includes(c))).join('')}</div>
-<details style="margin-top:12px"${m.courses.length?' open':''}><summary class="small">들었거나 듣고 있는 과목 ${m.courses.length?`(${m.courses.length}개)`:''}</summary>${SUBJ_GROUPS.map(([g,l])=>`<p class="small mute" style="margin:10px 0 4px">${esc(g)}</p><div class="row mechips">${l.map(x=>chip('mc',x,m.courses.includes(x))).join('')}</div>`).join('')}</details>`;
-$('#meBox').querySelectorAll('[data-mf],[data-mc]').forEach(b=>b.onclick=()=>{const k=b.dataset.mf?'fields':'courses',v=b.dataset.mf||b.dataset.mc,l=m[k],i=l.indexOf(v);i<0?l.push(v):l.splice(i,1);log('me_set',{kind:k,n:l.length});save();renderMe()})};
-/* 백업: 이벤트 로그·가명 ID는 빼고 내 기록만. 불러오기는 cleanS를 거쳐 허용한 칸만 옮김 */
-const bkData=()=>{const {events,pid,sid,...rest}=S;return JSON.stringify({tgieum:1,at:new Date().toISOString(),data:rest})};
-const bkMark=how=>{S.lastBackup=new Date().toISOString();save();log('backup_made',{how});bkLastPaint()};
-const bkLastPaint=()=>{const l=S.lastBackup,old=!l||Date.now()-new Date(l)>7*864e5;$('#bkLast').innerHTML=l?`마지막 백업: ${esc(fmtD(l))}${old?' <b class="bkold">7일이 넘었습니다</b>':''}`:'<b class="bkold">아직 백업하지 않았습니다</b>'};
-$('#bkFile').onclick=()=>{try{const u=URL.createObjectURL(new Blob([bkData()],{type:'application/json'})),a=Object.assign(document.createElement('a'),{href:u,download:`ENGRAM-백업-${new Date().toISOString().slice(0,10)}.json`});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);bkMark('file');toast('백업 파일을 내려받았습니다','ok')}catch(e){toast('파일이 막혔습니다. 글자로 복사해 주십시오','err')}};
-$('#bkCopy').onclick=async()=>{const json=bkData();try{await navigator.clipboard.writeText(json);bkMark('text');toast('복사했습니다. 메모장에 붙여 두십시오','ok')}catch(e){const t=$('#bkText');t.value=json;t.select();toast('복사가 막혔습니다. 아래 칸 글자를 직접 복사해 주십시오','err')}};
-const bkApply=(txt,b)=>{let o=null;try{o=JSON.parse(String(txt).slice(0,3e6))}catch(e){}const d=o&&o.tgieum===1&&cleanS(o.data);
-if(!d){$('#bkStatus').textContent='ENGRAM 백업이 아닙니다. 내려받은 파일이나 복사한 글자를 그대로 넣어 주십시오.';return}
-arm(b,`지금 기록을 덮어씁니다. 백업의 탐구 ${d.reports.length}개로 바뀌고, 지금 기록은 사라집니다.`,'덮어쓰고 불러오기',()=>{S=Object.assign(DEF(),d,{events:S.events,pid:S.pid,sid:S.sid});sel=fresh=pending=null;save();log('backup_restored',{reports:d.reports.length});$('#bkStatus').textContent=`불러왔습니다. 탐구 ${d.reports.length}개.`;$('#bkText').value='';bkLastPaint()})};
-$('#bkLoad').onclick=e=>bkApply($('#bkText').value,e.currentTarget);
-$('#bkIn').onchange=async e=>{const f=e.target.files[0];if(f&&f.size<5e6)bkApply(await f.text(),$('#bkLoad'));else if(f)$('#bkStatus').textContent='파일이 너무 큽니다.';e.target.value=''};
 $('#wipeAll').onclick=e=>arm(e.currentTarget,'이 브라우저의 ENGRAM 기록을 모두 지웁니다. 되돌릴 수 없습니다.','모두 지우기',()=>{Object.keys(localStorage).filter(k=>/^tgieum\./.test(k)).forEach(k=>localStorage.removeItem(k));location.hash='';location.reload()});
-const renderProfile=()=>{renderMe();bkLastPaint()};
+const renderProfile=()=>acctPaint();
 
 /* 크리에이터 (견본) */
 const CR=[{id:'c1',who:'뇌신경과학 전공 작가 (견본)',title:'카페인 한 잔에서 아데노신 수용체까지',tags:['생명과학','신경전달'],lex:['카페인','신경전달'],kind:'mech',steps:['심박수 측정에서 시작한 질문','수용체 차단 가설로 졸음이 사라지는 이유 설명','문헌에서 수용체 결합 자료 찾기','남은 질문: 내성은 왜 생길까']},
@@ -1329,7 +1311,7 @@ $('#upNext').onclick=()=>{$('#autoNote').hidden=true;upStep(2);log('upload_step'
 $('#upBack').onclick=()=>{upStep(1);f.file.focus()};
 f.addEventListener('reset',()=>upStep(1));
 /* 홈: 이어서 하기 카드 */
-$('#acctBtn').onclick=()=>{if(!tokGet())return engramConnect();API.logout().catch(()=>{}).finally(()=>{tokDel();acctPaint()})};acctPaint();
+acctPaint();
 addEventListener('hashchange',route);route();
 $('#fav').href='data:image/svg+xml,'+encodeURIComponent($('.mark').outerHTML); /* 아이콘은 머리 로고를 그대로 씀 */
 }
