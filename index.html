@@ -390,7 +390,7 @@ main p,main li{text-wrap:pretty}main p{margin-bottom:clamp(var(--s3),1.1vw,var(-
 <div id="unCard"></div>
 <p class="small mute" style="margin-top:10px">대학·학과 출처: 공공데이터포털 전국대학별학과정보표준데이터(한국대학교육협의회), 기준일 2026-03-18. 권장 과목은 대학이 공개한 원문을 확인한 학과(연세대·중앙대 일부)만 보여 줘요. 바뀔 수 있으니 원문을 꼭 확인해 주세요.</p>
 </div>
-<div class="card"><h2 style="margin-top:0">계정</h2><p class="small" style="margin:0 0 var(--s3)">지니어스 클럽 계정으로 써요. 지금은 기록이 이 브라우저에만 저장돼요.</p><div class="row"><a class="btn acc" href="https://genius-club.org/auth/signin" target="_blank" rel="noopener">지니어스 클럽 로그인</a><a class="btn ghost" href="https://genius-club.org/auth/signup" target="_blank" rel="noopener">가입하기</a></div></div>
+<div class="card"><h2 style="margin-top:0">계정</h2><p class="small" style="margin:0 0 var(--s3)" id="acctMsg">지니어스 클럽 계정으로 써요. 지금은 기록이 이 브라우저에만 저장돼요.</p><div class="row"><button type="button" class="btn acc" id="acctBtn">지니어스 클럽으로 연결</button><a class="btn ghost" href="https://genius-club.org/auth/signup" target="_blank" rel="noopener">가입하기</a></div></div>
 <div class="card" style="margin-top:14px"><h2 style="margin-top:0">나에 대해</h2><div id="meBox"></div></div>
 <div class="card" id="bkCard" style="margin-top:14px"><h2 style="margin-top:0">기록 백업</h2>
 <p class="small" id="bkLast" style="margin:0 0 10px"></p>
@@ -615,8 +615,18 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 /* 지니어스 클럽 서버 API 자리 (기획-상세 6-1). 앱은 Supabase 키를 갖지 않고 이 서버만 부름.
    shortcut: API_BASE가 비어 있으면 모두 null을 돌려주고 localStorage만 씀. 서버가 생기면 주소를 넣고 CSP connect-src에 그 주소를 추가 */
 const API_BASE='https://genius-club.org/api';
-const api=(path,method='GET',body)=>API_BASE?fetch(API_BASE+path,{method,credentials:'include',headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined}).then(r=>r.ok?(r.status===204?true:r.json()):Promise.reject(r.status)):Promise.resolve(null);
-const API={cards:()=>api('/engram/cards'),saveCard:c=>api('/engram/cards','POST',c),updateCard:c=>api('/engram/cards/'+encodeURIComponent(c.id),'PUT',c),deleteCard:id=>api('/engram/cards/'+encodeURIComponent(id),'DELETE'),profile:()=>api('/engram/profile'),saveProfile:p=>api('/engram/profile','PUT',p),event:e=>api('/engram/events','POST',e),deleteAll:()=>api('/engram/me','DELETE')};
+/* 로그인 방식 B: 엔그램 전용 토큰. 연결 화면에서 #engram_token=…&state=…&expires=… 로 돌아옴. state가 맞을 때만 받고 #은 바로 지움 */
+const TOKK='tgieum.engramToken',STK='tgieum.engramState'; /* tgieum.* 라서 '이 기기 기록 모두 지우기'에 같이 지워짐 */
+(()=>{if(!location.hash.includes('engram_token='))return;try{const h=new URLSearchParams(location.hash.slice(1)),st=sessionStorage.getItem(STK),t=h.get('engram_token')||'';sessionStorage.removeItem(STK);
+if(st&&h.get('state')===st&&/^[A-Za-z0-9_-]{32,256}$/.test(t))localStorage.setItem(TOKK,JSON.stringify({t,exp:h.get('expires')||''}))}catch(e){}history.replaceState(null,'',location.pathname+location.search)})();
+const tokDel=()=>{try{localStorage.removeItem(TOKK)}catch(e){}};
+const tokGet=()=>{try{const o=JSON.parse(localStorage.getItem(TOKK)||'null');if(o&&o.t&&Date.parse(o.exp)>Date.now())return o.t;localStorage.removeItem(TOKK)}catch(e){}return null};
+const engramConnect=()=>{const st=crypto.randomUUID();sessionStorage.setItem(STK,st);location.href='https://genius-club.org/engram/connect?state='+encodeURIComponent(st)};
+// shortcut: 저장은 아직 API로 보내지 않음(서버 배포 전·카드 형식 미정). 연결·해제와 요청 헤더만 준비
+const api=(path,method='GET',body)=>{const t=tokGet();if(!API_BASE||!t)return Promise.resolve(null);const hd={Authorization:'Bearer '+t};if(body)hd['Content-Type']='application/json';
+return fetch(API_BASE+path,{method,headers:hd,body:body?JSON.stringify(body):undefined}).then(r=>{if(r.status===401){tokDel();acctPaint();return Promise.reject('auth_required')}return r.ok?(r.status===204?true:r.json()):Promise.reject(r.status)})};
+const API={cards:()=>api('/engram/cards'),saveCard:c=>api('/engram/cards','POST',c),updateCard:c=>api('/engram/cards/'+encodeURIComponent(c.id),'PUT',c),deleteCard:id=>api('/engram/cards/'+encodeURIComponent(id),'DELETE'),profile:()=>api('/engram/profile'),saveProfile:p=>api('/engram/profile','PUT',p),event:e=>api('/engram/events','POST',e),deleteAll:()=>api('/engram/me','DELETE'),logout:()=>api('/engram/token','DELETE')};
+const acctPaint=()=>{const b=document.getElementById('acctBtn'),m=document.getElementById('acctMsg');if(!b)return;const on=!!tokGet();b.textContent=on?'연결 끊기':'지니어스 클럽으로 연결';b.className=on?'btn ghost':'btn acc';m.textContent=on?'지니어스 클럽에 연결됐어요. 연결은 12시간 동안 유지돼요.':'지니어스 클럽 계정으로 써요. 지금은 기록이 이 브라우저에만 저장돼요.'};
 const KEY='tgieum.v3';
 
 /* 2022 개정 교육과정 고등학교 과학·수학 과목. 단원은 학생이 교과서에 적힌 대로 직접 입력 */
@@ -1319,6 +1329,7 @@ $('#upNext').onclick=()=>{$('#autoNote').hidden=true;upStep(2);log('upload_step'
 $('#upBack').onclick=()=>{upStep(1);f.file.focus()};
 f.addEventListener('reset',()=>upStep(1));
 /* 홈: 이어서 하기 카드 */
+$('#acctBtn').onclick=()=>{if(!tokGet())return engramConnect();API.logout().catch(()=>{}).finally(()=>{tokDel();acctPaint()})};acctPaint();
 addEventListener('hashchange',route);route();
 $('#fav').href='data:image/svg+xml,'+encodeURIComponent($('.mark').outerHTML); /* 아이콘은 머리 로고를 그대로 씀 */
 }
