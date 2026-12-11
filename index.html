@@ -181,6 +181,14 @@ h1{font-size:1.625rem;line-height:1.25}
 #upGo .btn.acc{flex:1}
 #tabbar a{font-size:.6875rem}
 }
+input[type=file]{padding:22px 16px;border:1.5px dashed var(--line-strong);background:var(--card);cursor:pointer;font-size:.875rem;color:var(--mute)}
+input[type=file]::file-selector-button{border:0;border-radius:999px;background:var(--robe);color:var(--onrobe);padding:10px 16px;margin-right:12px;font:inherit;font-weight:600;cursor:pointer}
+.statl dd{font-size:1.125rem}.statl>div:last-child{grid-column:1/-1}.statl>div:last-child dd{font-size:1rem;font-weight:500}
+.stat>p.small:first-of-type{background:var(--soft);border-radius:var(--r-ctl);padding:12px 14px;line-height:1.65}
+.zone-h{border-bottom:0;font-size:1.125rem}
+@media(max-width:760px){h2{font-size:1.25rem}#myEmpty .row .btn{flex:1 1 100%;justify-content:center}}
+.btn:not(.ghost):not(.acc){border-color:var(--line-strong)}
+#findList,#findNote,#v-find>form,#v-find>p,#findSubjBox,#findChips{max-width:820px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
