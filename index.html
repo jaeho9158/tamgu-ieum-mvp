@@ -312,7 +312,7 @@ main p,main li{text-wrap:pretty}main p{margin-bottom:clamp(var(--s3),1.1vw,var(-
 .unreg{flex-wrap:wrap;margin-top:var(--s2)}.unreg .btn{padding:var(--s2) var(--s3);font-size:.8125rem;min-height:36px}
 
 /* 목표 대학 검색 */
-.unac{display:grid;max-height:320px;overflow-y:auto;margin-top:var(--s1)}.acrow{display:grid;gap:var(--s1);text-align:left;font:inherit;color:var(--ink);background:var(--bg);border:0;border-bottom:1px solid var(--line);padding:var(--s3) var(--s3);min-height:48px;cursor:pointer}.acrow:focus-visible{background:var(--soft)}@media(hover:hover) and (pointer:fine){.acrow:hover{background:var(--soft)}}.unfav{gap:var(--s2);margin-top:var(--s2);align-items:center}.unfav .btn{padding:var(--s1) var(--s3);min-height:36px;font-size:.8125rem}#unBrowse{margin-top:var(--s3)}.unslot.empty{min-height:40px;padding:var(--s2)}
+.unlist{margin:var(--s4) 0 0;padding-left:0;list-style:none}.unlist li{padding:var(--s2) 0;border-bottom:1px solid var(--line)}.unbtns{display:inline-flex;gap:var(--s3);margin-left:var(--s2)}.unac .acrow{display:flex;justify-content:space-between;align-items:center;gap:var(--s3)}.unac .acrow .btn{flex:none;white-space:nowrap}.unac{display:grid;max-height:320px;overflow-y:auto;margin-top:var(--s1)}.acrow{display:grid;gap:var(--s1);text-align:left;font:inherit;color:var(--ink);background:var(--bg);border:0;border-bottom:1px solid var(--line);padding:var(--s3) var(--s3);min-height:48px;cursor:pointer}.acrow:focus-visible{background:var(--soft)}@media(hover:hover) and (pointer:fine){.acrow:hover{background:var(--soft)}}.unfav{gap:var(--s2);margin-top:var(--s2);align-items:center}.unfav .btn{padding:var(--s1) var(--s3);min-height:36px;font-size:.8125rem}#unBrowse{margin-top:var(--s3)}.unslot.empty{min-height:40px;padding:var(--s2)}
 /* 칼럼: 접힌 글은 제목·첫 줄을 두 줄까지만 */
 .post summary h3,.plead{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 /* 과목 아이콘·학년 머리 */
@@ -361,7 +361,7 @@ main p,main li{text-wrap:pretty}main p{margin-bottom:clamp(var(--s3),1.1vw,var(-
 .dslots{list-style:none;margin:var(--s3) 0 0;padding:0;display:grid;gap:var(--s2)}.dslots b{font-weight:600}.dmiss{margin:var(--s3) 0 0}
 .dlab{display:grid;gap:var(--s1);margin:var(--s3) 0 0;font-size:.9375rem}.drow{display:flex;align-items:center;gap:var(--s2)}.drow input{flex:1}.dsaved{font-size:.8125rem;color:var(--mute);white-space:nowrap}
 .dmore{margin:var(--s3) 0 0}.dmore summary{font-size:.9375rem;color:var(--mute);cursor:pointer}#pfSave{margin-top:var(--s4)}
-.mlp{margin:var(--s2) 0 var(--s4)}.mlp progress{width:min(240px,100%);height:4px}.gap{margin:72px 0 var(--s6);border-top:2px solid var(--ink);padding-top:var(--s5)}.gap>h2{margin:0 0 var(--s4)}.gtal{margin:0 0 var(--s3);padding-left:var(--s4);font-family:var(--serif);color:var(--ink)}.gap h3{font-family:var(--serif);font-size:1.1875rem;margin:var(--s6) 0 var(--s3)}.gapnote{margin-top:var(--s5)}.linkb{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.mlp{margin:var(--s2) 0 var(--s4)}.mlp progress{width:min(240px,100%);height:4px}.gap{margin:72px 0 var(--s6);border-top:2px solid var(--ink);padding-top:var(--s5)}.gap>h2{margin:0 0 var(--s4)}.h2a{font-family:var(--sans);font-weight:400;margin-left:var(--s2)}.gtal{margin:0 0 var(--s3);padding-left:var(--s4);font-family:var(--serif);color:var(--ink)}.gap h3{font-family:var(--serif);font-size:1.1875rem;margin:var(--s6) 0 var(--s3)}.gapnote{margin-top:var(--s5)}.linkb{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -417,12 +417,10 @@ main p,main li{text-wrap:pretty}main p{margin-bottom:clamp(var(--s3),1.1vw,var(-
 <section id="v-profile" hidden>
 <h1 tabindex="-1">설정</h1>
 <div class="card"><h2 style="margin-top:0">목표 대학</h2>
-<div id="unSlots" class="unslots" aria-label="고른 목표 (3개까지)"></div>
-<label>대학·학과 검색<input type="search" id="unQ" maxlength="30" placeholder="예: 연세 화학, 약학, ㅇㅅ" autocomplete="off"></label>
-<div id="unFav" class="row unfav" aria-label="자주 찾는 학과"></div>
-<div id="unAc" class="unac" role="listbox" aria-label="검색 결과"></div>
-<details id="unBrowse"><summary class="small">지역에서 대학 고르기</summary><div class="chips unreg" id="unReg" role="radiogroup" aria-label="지역"></div><div id="unList" role="group" aria-label="대학·학과"></div></details>
-<div id="unCard"></div>
+<label>대학·학과 검색<input type="search" id="unQ" maxlength="30" placeholder="대학이나 학과 이름(예: 연세 화학)" autocomplete="off"></label>
+<p class="small mute" id="unFull" hidden>3개까지 고를 수 있습니다.</p>
+<div id="unAc" class="unac" aria-label="검색 결과"></div>
+<ol id="unSlots" class="unlist" aria-label="고른 목표 (3개까지)"></ol>
 <p class="small"><a href="#my/gap">목표 학과와 비교 보기</a></p>
 <p class="small mute" style="margin-top:10px">대학·학과 출처: 공공데이터포털 전국대학별학과정보표준데이터(한국대학교육협의회), 기준일 2026-03-18. 권장 과목은 대학이 공개한 원문을 확인한 학과(연세대·중앙대 일부)만 보여 줍니다. 바뀔 수 있으니 원문을 꼭 확인해 주십시오.</p>
 </div>
@@ -445,7 +443,6 @@ main p,main li{text-wrap:pretty}main p{margin-bottom:clamp(var(--s3),1.1vw,var(-
      출처: ①지금은 주제 목록을 개념 태그로 연결 ②자료를 산 뒤엔 선배 갈래 2 + 주제 목록 2 ③데이터가 쌓이면 학생들이 실제 고른 길. 고른 것만 기록(안 고른 후보는 기록하지 않음). 갈래마다 출처 표시. -->
 <section id="v-my" hidden>
 <h1 tabindex="-1">흩어진 개념을 잇는 별자리, ENGRAM</h1>
-<p class="small" id="myGoal"></p>
 <p class="mute small" id="myHint"></p>
 <div id="myStat"></div>
 <div id="myGap" class="gap"></div>
@@ -1080,13 +1077,12 @@ const gapOf=rs=>{const mine=new Set(rs.map(r=>r.subject));return tgts().map((t,k
 console.assert(came.length+not.length===rec.length,'나온 과목 + 안 나온 과목 = 권장 과목',t.dept);return {t,k,u,rec,came,not}})};
 const gapHtml=rs=>{const g=gapOf(rs);if(!g.length)return `<p>설정에서 목표 대학을 고르면 비교가 나타납니다. <a href="#settings">목표 대학 고르기</a></p>`;
 return g.map(({t,k,u,rec,came,not})=>`<h3>${k+1}지망 ${esc(t.univ)} ${esc(t.dept)}</h3>${u&&u.talent&&u.talent.text?`<blockquote class="gtal">${esc(u.talent.text)}${u.talent.source?` <a href="${safeUrl(u.talent.source)}" target="_blank" rel="noopener">인재상 원문</a>`:''}</blockquote>`:''}${!u?'<p class="small">이 학과는 대학 원문을 아직 확인하지 않았습니다.</p>':`<dl class="sdl"><div><dt>대학 권장 과목</dt><dd>${u.courses.recommended.map(esc).join('<br>')}</dd></div><div><dt>내 탐구에 나온 과목</dt><dd>${came.length?came.map(x=>`${esc(x.item)}${x.note?` (${esc(x.note)})`:''}: ${x.reps.map(r=>`<button type="button" class="linkb" data-open="${esc(r.id)}">${esc(r.title)}</button>`).join(', ')}`).join('<br>'):'없음'}</dd></div><div><dt>아직 나오지 않은 과목</dt><dd>${not.length?not.map(x=>esc(x.item)+(x.note&&x.note!=='내 탐구에 아직 없습니다'?` (${esc(x.note)})`:'')).join(', '):'없음'}</dd></div><div><dt>출처</dt><dd><a href="${safeUrl(u.source)}" target="_blank" rel="noopener">${esc(u.doc||'대학 원문')}</a>${u.page?` ${esc(u.page)}`:''}</dd></div></dl>`}`).join('')+'<p class="small mute gapnote">대학 공개 자료와 내 기록을 비교한 표입니다. 입학 결과와는 관계가 없습니다.</p>'};
-const renderGap=()=>{const rs=S.reports.filter(r=>!r.sample);$('#myGap').innerHTML=`<h2>목표 학과와 비교</h2>${gapHtml(rs)}`};
+const renderGap=()=>{const rs=S.reports.filter(r=>!r.sample);const ts=tgts();$('#myGap').innerHTML=`<h2>목표 학과와 비교${ts.length?` · ${esc(shortU(ts[0].univ))} ${esc(ts[0].dept)}${ts.length>1?` 외 ${ts.length-1}곳`:''}`:''}${ts.length?' <a class="small h2a" href="#settings">바꾸기</a>':''}</h2>${gapHtml(rs)}`};
 $('#myGap').onclick=e=>{const b=e.target.closest('[data-open]');if(b)zoomOpen(b.dataset.open)};
 const myTarget=()=>{const t=tgts()[0];if(!t)return null;const u=uData(t);return u?{...u,univ:t.univ,dept:t.dept}:{univ:t.univ,dept:t.dept,summary:'',courses:{recommended:[]},nodata:true}};
 const homeSum=()=>{const mine=S.reports.filter(r=>!r.sample),recent=shown().slice().sort((a,b)=>a.created<b.created?1:-1),u=myTarget(),subs=new Set([...mine.map(r=>r.subject),...meGet().courses]),gaps=u?u.courses.recommended.map(x=>recGap(x,subs)).filter(g=>!g.ok):[];
 const acts=recent.slice(0,3).map(r=>[r.acts?.[0]||r.title,r]), /* 활동을 안 적은 보고서도 최근 활동에 남게 */qs=recent.filter(r=>r.q).slice(0,3),iq=mine.reduce((n,r)=>n+((r.pf?.qs||'').split('\n').filter(Boolean).length),0);
-return `${tgts().length?`<div class="card hcard"><h2>목표 대학</h2><ol class="tglist">${tgts().map((t,k)=>`<li><span class="tag">${k+1}지망</span> <b>${esc(t.univ)}</b> ${esc(t.dept)}</li>`).join('')}</ol>${u&&!u.nodata&&mine.length?`<p class="small" style="margin:6px 0 0"><span class="mute">1지망 기준 아직 안 다룬 권장 과목</span> ${gaps.length?gaps.map(g=>esc(g.item)).join(', '):'없습니다'}</p>`:''}<a class="small" href="#settings">목표 바꾸기 ›</a></div>`:''}
-${recent.length?`<div class="card hcard"><h2>최근 탐구</h2><ul class="hl">${recent.slice(0,4).map(r=>hRow(r,r.q||r.title)).join('')}</ul>${iq?`<p class="small mute" style="margin:6px 0 0">면접 예상 질문 ${iq}개를 메모에 적어 두었습니다.</p>`:''}</div>`:''}`};
+return `${recent.length?`<div class="card hcard"><h2>최근 탐구</h2><ul class="hl">${recent.slice(0,4).map(r=>hRow(r,r.q||r.title)).join('')}</ul>${iq?`<p class="small mute" style="margin:6px 0 0">면접 예상 질문 ${iq}개를 메모에 적어 두었습니다.</p>`:''}</div>`:''}`};
 $('#myHome').onclick=e=>{const b=e.target.closest('[data-open]');if(!b)return;zoomOpen(b.dataset.open)};
 /* 자세히(전체 화면): 상자 없이 크기·여백·글꼴로만. 칸 판정 문장은 diag와 같은 규칙으로 본문에서 찾은 것만 인용 */
 const SLOT_RE={가설:/가설|예상|것이다|것 같다|라고 생각/,방법:/측정|쟀|실험|모델|조사|설문|분석|비교/,결과:/\d|결과|나타났|높았|낮았|많았/,성찰:/한계|부족|오차|궁금|다음|아쉬/};
@@ -1111,7 +1107,7 @@ ${can.length?`<label class="dlab">기초 탐구 더 잇기<select id="addBase"><
 ${nc.length?`<section class="dsec"><h3>이어 갈 다음 탐구</h3>${nc.map((c,i)=>`<div class="nxr"><div><span class="small mute">${esc(c.x.subj)}</span><br><b class="small">${esc(c.x.title)}</b></div><div class="row" style="flex-wrap:nowrap"><button class="btn" data-start="${esc(c.x.id)}" data-rank="${i+1}">시작</button><button class="btn ghost" data-save="${esc(c.x.id)}" data-rank="${i+1}">${(S.saved||[]).includes(c.x.id)?'찜함':'찜'}</button></div></div>`).join('')}</section>`:''}`};
 const renderMy=()=>{const mine=S.reports.filter(r=>!r.sample);$('#myHome').innerHTML=homeSum();
 $('#myHint').textContent=mine.length?'기록은 이 브라우저에만 저장됩니다.':!S.reports.length?'아직 탐구가 없습니다. 오른쪽 위에서 보고서를 올리면 여기에 쌓입니다.':'지금은 예시를 보여 주고 있습니다. 오른쪽 위에서 보고서를 올리면 내 기록으로 바뀝니다.';
-$('#myStat').innerHTML=myStatus(shown());renderGap();{const ts=tgts();$('#myGoal').innerHTML=ts.length?`<a href="#my/gap">목표: ${esc(shortU(ts[0].univ))} ${esc(ts[0].dept)}${ts.length>1?` 외 ${ts.length-1}곳`:''}</a>`:'<a href="#settings">목표 대학 고르기</a>'}
+$('#myStat').innerHTML=myStatus(shown());renderGap()
 drawTree($('#mySvg'),shown(),{sel:sel||focus,fresh,bands:true,click:gClick});
 const r=byId(sel),host=$('#myDetailHost');host.innerHTML=r&&isPhone()?'<div id="detail"></div>':''; /* 휴대폰: 노드 펼침은 바텀 시트로 */
 setArrows(sel||focus);zoomTo(sel||focus);
@@ -1234,49 +1230,29 @@ console.assert(recGap('미적분Ⅱ',new Set(['미적분Ⅱ'])).ok&&!recGap('화
 console.assert(JSON.stringify(recSplit('진로선택(수학): 기하, 미적분II'))==='["기하","미적분Ⅱ"]'&&recSplit('일반선택(과학): 생명과학 또는 화학').length===1&&recGap(recSplit('진로선택(과학): 물질과 에너지, 화학반응의 세계, 세포와 물질대사, 생물의 유전 中 2개 과목 이상')[0],new Set(['화학 반응의 세계','생물의 유전'])).ok&&!recGap(recSplit('진로선택(과학): 3과목 이상')[0],new Set(['물질과 에너지'])).ok,'recSplit');
 /* 목표 대학(메가스터디 목표 대학 설정 참고): 지역 → 대학 → 학과를 골라 1~3지망 칸에 넣음.
    대학·학과는 공공데이터포털 '전국대학별학과정보표준데이터'(2025년, 학사 과정, 폐과 제외)를 univ-majors.json으로 옮긴 것 */
-let UM=null,unSel=0,unReg='서울',unPick=null;
+let UM=null,tgClean=false;
 const umLoad=()=>UM?Promise.resolve(UM):fetch('univ-majors.json').then(r=>r.json()).then(j=>UM=j.data).catch(()=>{UM={};return UM});
 const umHas=t=>UM&&Object.values(UM).some(g=>(g[t.univ]||[]).includes(t.dept));
 const hasRec=(u,d)=>!!uData({univ:u,dept:d}),univRec=u=>UNIV.some(x=>x.univ===u); /* 권장 과목 원문을 확인한 학과(연세대 6·중앙대 4) */
 const recTag='<span class="rectag">권장 과목 있음</span>';
 const uData=t=>t&&UNIV.find(x=>x.univ===t.univ&&((x.match||[]).includes(t.dept)||x.dept===t.dept||x.dept.split('·').some(p=>t.dept.startsWith(p.replace(/부$/,'')))));
-const tgts=()=>{if(!S.targets)S.targets=S.target?[S.target]:[];if(UM)S.targets=S.targets.filter(umHas);return S.targets},tgSync=()=>{S.target=tgts()[0]||null;save()};
+const tgts=()=>{if(!S.targets)S.targets=S.target?[S.target]:[];if(UM&&!tgClean&&Object.keys(UM).length){tgClean=true;for(let i=S.targets.length-1;i>=0;i--)if(!umHas(S.targets[i]))S.targets.splice(i,1)}return S.targets},tgSync=()=>{S.target=tgts()[0]||null;save()};
 const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ',cho=t=>[...t].map(c=>{const k=c.charCodeAt(0)-0xAC00;return k>=0&&k<11172?CHO[Math.floor(k/588)]:c}).join('');
 let UMALL=null;const umAll=()=>UMALL||(UMALL=[...new Map(Object.values(UM).flatMap(g=>Object.entries(g).flatMap(([u,ds])=>ds.map(d=>[u+'|'+d,{u,d,k:(u+' '+d).replace(/대학교/,''),c:cho((u+' '+d).replace(/대학교/,''))}])))).values()]);
 /* 띄어 쓴 낱말이 모두 대학 이름이나 학과 이름에 들어 있으면 맞음. 초성만 쳐도 됨 */
 const acHits=q=>{const ts=q.split(/\s+/).filter(Boolean);const sc=x=>ts.filter(t=>x.d.startsWith(t)||x.u.startsWith(t)).length;return umAll().filter(x=>ts.every(t=>x.k.includes(t)||x.c.includes(t))).sort((a,b)=>sc(b)-sc(a))}; /* 학과·대학 이름이 그 낱말로 시작하면 위로 */
 console.assert(cho('연세대')==='ㅇㅅㄷ','cho');
-const FAVK={물리학:'물리',화학:'화학',생명과학:'생명',지구과학:'지구',수학:'수학',정보:'컴퓨터'};
-const renderUniv=()=>{if(!UM){$('#unList').innerHTML='<p class="small mute">대학 목록을 불러오는 중입니다…</p>';umLoad().then(renderUniv);return}
-const q=$('#unQ').value.trim(),ts=tgts(),same=(a,b)=>a.univ===b.univ&&a.dept===b.dept;
-const addT=t=>{const k=ts.findIndex(x=>same(x,t));if(k>=0)unSel=k;else if(ts.length>=3){toast('3지망까지 넣을 수 있습니다. 위에서 하나를 빼 주십시오','warn');return false}else{ts.push(t);unSel=ts.length-1;log('target_set',{rank:ts.length})}tgSync();return true};
-const fav=(meGet().fields.length?meGet().fields.map(f=>FAVK[f]).filter(Boolean):['약학','화학','생명','컴퓨터','의예']);
-$('#unFav').innerHTML=q?'':'<span class="small mute">자주 찾는 학과</span>'+fav.map(k=>`<button type="button" class="btn ghost" data-fav="${esc(k)}">${esc(k)}</button>`).join('');
-$('#unFav').querySelectorAll('[data-fav]').forEach(b=>b.onclick=()=>{$('#unQ').value=b.dataset.fav;renderUniv();$('#unQ').focus()});
+const renderUniv=()=>{if(!UM){$('#unAc').innerHTML='<p class="small mute">대학 목록을 불러오는 중입니다…</p>';umLoad().then(renderUniv);return}
+const q=$('#unQ').value.trim(),ts=tgts(),same=(a,b)=>a.univ===b.univ&&a.dept===b.dept,full=ts.length>=3;
+$('#unFull').hidden=!full;
 const hits=q?acHits(q):[];
-$('#unAc').innerHTML=q?(hits.length?`<p class="small mute" style="margin:6px 0 4px">${hits.length>30?`${hits.length}개 중 30개`:`${hits.length}개`}</p>`+hits.slice(0,30).map(x=>`<button type="button" class="acrow" role="option" data-au="${esc(x.u)}" data-ad="${esc(x.d)}"><b>${esc(x.d)}${hasRec(x.u,x.d)?' '+recTag:''}</b><span class="small mute">${esc(x.u)}</span></button>`).join(''):'<p class="small mute" style="margin:6px 0">찾은 학과가 없습니다. 대학 이름이나 학과 이름 일부를 띄어 써 보십시오.</p>'):'';
-$('#unAc').querySelectorAll('[data-au]').forEach(b=>b.onclick=()=>{if(addT({univ:b.dataset.au,dept:b.dataset.ad})){$('#unQ').value='';renderUniv();$('#unSlots').scrollIntoView({block:'nearest'})}});
-$('#unReg').innerHTML=Object.keys(UM).map(r=>`<button type="button" class="btn ghost" role="radio" aria-checked="${r===unReg}" aria-pressed="${r===unReg}" data-r="${esc(r)}">${esc(r)}</button>`).join('');
-$('#unReg').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{unReg=b.dataset.r;unPick=null;renderUniv()});
-const us=Object.keys(UM[unReg]||{});
-const majors=unPick?[...new Set(Object.values(UM).flatMap(g=>g[unPick]||[]))].sort():[];
-$('#unList').innerHTML=`<div class="ungrp"><b class="small">[${esc(unReg)} 대학 ${us.length}곳]</b><div class="row">${us.map(u=>`<button type="button" class="btn ghost" aria-pressed="${u===unPick}" data-u="${esc(u)}">${esc(u)}${univRec(u)?' '+recTag:''}</button>`).join('')||'<span class="small mute">찾은 대학이 없습니다.</span>'}</div></div>`
-+(unPick?`<div class="ungrp" id="unMaj"><b class="small">[${esc(unPick)} 학과 ${majors.length}개]</b><input type="search" id="unMq" maxlength="20" placeholder="학과 이름으로 좁히기" style="margin-top:6px"><div class="row" id="unMl">${majors.map(m=>`<button type="button" class="btn ghost" aria-pressed="${ts.some(t=>same(t,{univ:unPick,dept:m}))}" data-m="${esc(m)}">${esc(m)}${hasRec(unPick,m)?' '+recTag:''}</button>`).join('')}</div></div>`:'<p class="small mute" style="margin-top:8px">대학을 누르면 그 대학의 학과가 나옵니다.</p>');
-const mq=$('#unMq');if(mq)mq.oninput=()=>{const v=mq.value.trim();$('#unMl').querySelectorAll('[data-m]').forEach(b=>b.hidden=!!v&&!b.dataset.m.includes(v))};
-$('#unList').querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{unPick=b.dataset.u;renderUniv();$('#unMaj')?.scrollIntoView({block:'nearest'})});
-$('#unList').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{if(!addT({univ:unPick,dept:b.dataset.m}))return;renderUniv();$('#unSlots').scrollIntoView({block:'nearest'})});
-$('#unSlots').innerHTML=[0,1,2].map(k=>{const t=ts[k];return t?`<div class="unslot${k===unSel?' on':''}"><button type="button" class="unpick" data-k="${k}"><span class="tag">${k+1}지망</span><b>${esc(t.univ)}</b><span class="small">${esc(t.dept)}</span></button><button type="button" class="unx" data-x="${k}" aria-label="${k+1}지망 빼기">×</button></div>`:`<div class="unslot empty"><span class="small mute">${k+1}지망 비어 있음</span></div>`}).join('');
-$('#unSlots').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{unSel=+b.dataset.k;renderUniv()});
-$('#unSlots').querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{ts.splice(+b.dataset.x,1);unSel=0;log('target_cleared',{});tgSync();renderUniv()});
-const t=ts[Math.min(unSel,ts.length-1)];if(!t){$('#unCard').innerHTML='';return}
-const u=uData(t);if(!u){$('#unCard').innerHTML=`<div class="card" style="margin-top:12px"><h2 style="margin-top:0;font-size:1.0625rem">${esc(t.univ)} ${esc(t.dept)}</h2><p class="small" style="margin:0">아직 이 학과의 권장 과목 원문을 확인하지 못했습니다. 대학 입학처 자료를 직접 확인해 주십시오.</p></div>`;return}
-const mine=new Set([...S.reports.filter(r=>!r.sample).map(r=>r.subject),...meGet().courses]),gaps=u.courses.recommended.map(x=>recGap(x,mine)).filter(g=>!g.ok);
-$('#unCard').innerHTML=`<div class="card" style="margin-top:12px"><h2 style="margin-top:0;font-size:1.0625rem">${esc(t.univ)} ${esc(t.dept)}</h2>
-${u.summary?`<h3>인재상 요지</h3><p class="small">${esc(u.summary)}</p>`:''}
-<h3>권장 과목 <span class="small mute">(${esc(u.dept)} 기준)</span></h3><ul class="small">${u.courses.recommended.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
-<p class="small">출처: <a href="${esc(safeUrl(u.source))}" target="_blank" rel="noopener">${esc(u.univ)} 공개 자료</a><br>기준: ${esc(u.year)}${u.univ==='중앙대학교'?'<br>중앙대학교는 추후 변경될 수 있다고 밝혔습니다.':''}</p>
-<h3>아직 안 다룬 권장 과목</h3>${!mine.size?'<p class="small mute">내 탐구가 아직 없어서 맞대 볼 수 없습니다.</p>':gaps.length?`<ul class="small">${gaps.map(g=>`<li>${esc(g.item)}${g.note?` <span class="mute">(${esc(g.note)})</span>`:''}</li>`).join('')}</ul>`:'<p class="small">권장 과목이 모두 내 탐구에 한 번 이상 나왔습니다.</p>'}
-<p class="small mute">내 탐구에 나온 과목만 맞댄 것입니다. 실제로 들은 과목과 다를 수 있습니다. 점수나 합격 가능성이 아닙니다.</p></div>`};
+$('#unAc').innerHTML=q?(hits.length?`<p class="small mute" style="margin:6px 0 4px">${hits.length>30?`${hits.length}개 중 30개`:`${hits.length}개`}</p>`+hits.slice(0,30).map(x=>{const on=ts.some(t=>same(t,{univ:x.u,dept:x.d}));return `<div class="acrow"><span><b>${esc(x.d)}${hasRec(x.u,x.d)?' '+recTag:''}</b> <span class="small mute">${esc(x.u)}</span></span>${on?'<span class="small mute">추가함</span>':`<button type="button" class="btn ghost" data-au="${esc(x.u)}" data-ad="${esc(x.d)}"${full?' disabled':''}>추가</button>`}</div>`}).join(''):'<p class="small mute">찾은 학과가 없습니다.</p>'):'';
+$('#unAc').querySelectorAll('[data-au]').forEach(b=>b.onclick=()=>{if(tgts().length>=3)return;S.targets.push({univ:b.dataset.au,dept:b.dataset.ad});log('target_set',{rank:S.targets.length});tgSync();renderUniv()});
+$('#unSlots').innerHTML=ts.map((t,k)=>`<li><span class="tag">${k+1}지망</span> <b>${esc(t.univ)}</b> ${esc(t.dept)}${hasRec(t.univ,t.dept)?' '+recTag:''} <span class="unbtns"><button type="button" class="linkb small" data-up="${k}" ${k?'':'disabled'} aria-label="${k+1}지망 위로">위로</button> <button type="button" class="linkb small" data-dn="${k}" ${k<ts.length-1?'':'disabled'} aria-label="${k+1}지망 아래로">아래로</button> <button type="button" class="linkb small" data-x="${k}">빼기</button></span></li>`).join('');
+const mv=(k,d)=>{const x=S.targets.splice(k,1)[0];S.targets.splice(k+d,0,x);tgSync();renderUniv()};
+$('#unSlots').querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>mv(+b.dataset.up,-1));
+$('#unSlots').querySelectorAll('[data-dn]').forEach(b=>b.onclick=()=>mv(+b.dataset.dn,1));
+$('#unSlots').querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{S.targets.splice(+b.dataset.x,1);log('target_cleared',{});tgSync();renderUniv()})};
 umLoad();
 let unT;$('#unQ').addEventListener('input',()=>{clearTimeout(unT);unT=setTimeout(renderUniv,200)});
 /* 선배 탐구: 실제 데이터가 없어 화면 예시로 지어낸 견본. 대학 이름은 ○○ 꼴, 실제 인물이나 후기가 아님.
