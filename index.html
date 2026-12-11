@@ -934,6 +934,7 @@ memo:()=>`${byId(r.parent)?`<div class="seg" role="radiogroup" aria-label="이�
 ${(()=>{const can=shown().filter(x=>x.id!==r.id&&!basesOf(r).includes(x)&&!deepsOf(r).includes(x));return can.length?`<label>기초 탐구 더 잇기 (여러 탐구에서 나왔다면)<span class="row" style="flex-wrap:nowrap"><select id="addBase"><option value="">고르지 않음</option>${can.map(x=>`<option value="${esc(x.id)}">${esc(x.title)}</option>`).join('')}</select></span></label>`:''})()}
 <button type="button" class="btn acc" id="pfSave" style="width:100%;justify-content:center">메모 저장</button><p class="small mute" style="margin:4px 0 0">내가 직접 적는 칸이에요. 이 브라우저에만 저장돼요.</p>`,
 next:()=>`${nc.map((c,i)=>`<div class="nxr"><div><span class="small mute">${esc(c.x.subj)}</span><br><b class="small">${esc(c.x.title)}</b></div><div class="row" style="flex-wrap:nowrap"><button class="btn" data-start="${c.x.id}" data-rank="${i+1}">시작</button><button class="btn ghost" data-save="${c.x.id}" data-rank="${i+1}">${S.saved.includes(c.x.id)?'찜함':'찜'}</button></div></div>`).join('')}<a class="small" href="#plan" id="applyWait">1:1 탐구 흐름 설계 대기 신청 ›</a>`};
+// TODO(UX): 상세 화면 순서. 기초·심화 버튼(.fnav)이 위를 크게 차지해요. 질문과 보고서를 먼저 보여 주고 이동 버튼은 아래에 두는 편이 읽기 쉬워요.
 $('#detail').innerHTML=`<div class="fnav">${basesOf(r).map(t=>`<button type="button" class="btn ghost" data-go="${esc(t.id)}">‹ 기초: ${esc(t.title)}</button>`).join('')}${deepsOf(r).map(t=>`<button type="button" class="btn ghost" data-go="${esc(t.id)}">심화: ${esc(t.title)} ›</button>`).join('')}</div>
 <p class="small mute" style="margin:0">${GRADE(r)} ${esc(r.subject)}${r.rel?`, ${REL[r.rel]}`:''}</p>
 ${r.q?`<p class="clamp2" style="margin:6px 0 0">${esc(r.q)}</p>`:''}
@@ -945,6 +946,7 @@ const ps=$('#pfSave');if(ps)ps.onclick=()=>{const nb=$('#addBase')?.value;if(nb)
 if(rel)r.rel=rel;if(why!==undefined)r.why=why;r.pf={next,qs};log('portfolio_saved',{report_id:r.id,rel:r.rel||null,has_why:!!r.why,has_next:!!next,q_n:qs?qs.split('\n').filter(Boolean).length:0}); /* 적은 글은 로그에 남기지 않음 */
 renderMy();toast('메모를 저장했어요','ok')};
 if(isPhone())sheetOpen(r.title,host,$('#focusGo'),()=>{focus=null;sel=null;detFull=false;$('#sheet').classList.remove('full');renderMy()});
+// TODO(UX): 빼기로 한 기능의 흔적. 상세 화면의 '이 탐구를 자료로 붙이기' 버튼은 질문(묻기) 기능에 속한 것으로 보여 함께 빼야 해요. 노트 상세의 '자료로 붙이기'(#attN)도 확인.
 attBtn($('#attR'),'r',r.id,'이 탐구를 자료로 붙이기'); /* renderMy를 다시 부르지 않음: 부르면 diagnosis_viewed가 또 남음 */
 $('#detail').querySelectorAll('[data-save]').forEach(b=>b.onclick=()=>{const id=b.dataset.save;if(!S.saved.includes(id)){S.saved.push(id);log('topic_saved',{report_id:r.id,topic_id:id,rank:+b.dataset.rank})}b.textContent='찜함';toast('찜했어요','ok')});
 $('#detail').querySelectorAll('[data-start]').forEach(b=>b.onclick=()=>{const t=LIB.find(x=>x.id===b.dataset.start);const nr={id:'r'+Date.now().toString(36),title:t.title,subject:t.subj,unit:'',term:r.term,tpl:'exp',q:'',body:'',acts:[],parent:r.id,created:new Date().toISOString(),status:'plan'};
