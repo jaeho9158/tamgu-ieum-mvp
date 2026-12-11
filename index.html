@@ -448,8 +448,6 @@ main p,main li{text-wrap:pretty}main p{margin-bottom:clamp(10px,1.1vw,16px)}
 <fieldset id="upField"></fieldset>
 <p id="upFieldErr" class="err" role="alert" hidden>분야를 하나 이상 골라 주세요.</p>
 <label>관련 활동 (내 말로, 한 줄에 하나)<textarea name="acts" style="min-height:80px" placeholder="예: 생명과학 동아리에서 효소 실험 설계"></textarea></label>
-<label class="row" style="font-weight:400"><input type="checkbox" name="own" required style="width:22px;min-height:22px"> 이 보고서는 내가 직접 썼고, 학생부 원본이 아니에요.</label>
-<label class="row" style="font-weight:400"><input type="checkbox" name="guard" required style="width:22px;min-height:22px"> 보호자(부모님)에게 이 서비스를 알렸고, 내가 쓴 탐구·질문과 예약을 이 브라우저에 저장하는 데 동의를 받았어요.</label>
 <div class="row" id="upGo"><button class="btn acc">다음: 이전 탐구와 잇기</button><button type="button" class="btn ghost" id="upBack" hidden>이전</button></div>
 </div>
 </form>
@@ -964,7 +962,7 @@ const fillSubj=()=>{f.subject.innerHTML=subjOptions();if(SUBJECTS.includes(lastS
 let upSubj=null;fillSubj();upSubj=subjChips(f.subject,$('#upSubjBox'));
 f.subject.addEventListener('change',()=>{f.subject.dataset.picked='1';lastSubj=f.subject.value;try{localStorage.setItem('tgieum.lastSubj',lastSubj)}catch(e){}});
 $('#fillEx').onclick=()=>{f.title.value='온도와 pH에 따른 카탈레이스 반응 속도';f.subject.value='화학 반응의 세계';upSubj.sync();f.unit.value='반응 속도';f.q.value='카탈레이스는 어떤 조건에서 과산화수소를 가장 빨리 분해할까?';
-f.body.value='감자 추출액에 과산화수소를 넣고 1분 동안 생긴 기체 부피를 쟀다. 37℃, pH 7에서 가장 많았다. 반복이 2회뿐이라 오차가 크다. 기질 농도를 바꾸면 속도가 어떻게 달라지는지 궁금하다.';f.acts.value='화학 동아리 실험';f.own.checked=true;upStep(2);if(fieldPick.source!=='user')runClassify()};
+f.body.value='감자 추출액에 과산화수소를 넣고 1분 동안 생긴 기체 부피를 쟀다. 37℃, pH 7에서 가장 많았다. 반복이 2회뿐이라 오차가 크다. 기질 농도를 바꾸면 속도가 어떻게 달라지는지 궁금하다.';f.acts.value='화학 동아리 실험';upStep(2);if(fieldPick.source!=='user')runClassify()};
 let pending=null;
 /* 분야: 파일(기기 안에서 변환)·제목·질문·본문으로 자동 선택, 사용자가 빼거나 더함. 변환한 글은 분류에만 쓰고 저장하지 않음 */
 let fieldPick,convMd='',convSeq=0,bodyTimer;
@@ -993,9 +991,8 @@ f.onsubmit=e=>{e.preventDefault();const fd=new FormData(f);const file=f.file.fil
 if(file&&isRecord(file.name)){$('#fileErr').textContent='학생부 파일은 올릴 수 없어요. 내가 쓴 보고서 파일만 골라 주세요.';$('#fileErr').hidden=false;f.file.setAttribute('aria-invalid','true');f.file.focus();log('upload_blocked',{reason:'filename_student_record'});return}
 if(isRecordText(f.body.value)){const b=f.body;b.setAttribute('aria-invalid','true');$('#fileErr').textContent='본문에 학생부 서식 내용이 있어요. 학생부 내용은 빼고 내 말로 적어 주세요.';$('#fileErr').hidden=false;b.focus();log('upload_blocked',{reason:'body_student_record'});return}
 if(!fieldPick.value.length){$('#upFieldErr').hidden=false;$('#upField input').focus();return}
-if(!S.consent){S.consent={ts:new Date().toISOString()};log('consent_given',{where:'new'})}
 pending={id:'r'+Date.now().toString(36),title:fd.get('title').trim(),subject:fd.get('subject'),unit:fd.get('unit'),term:fd.get('term'),tpl:fd.get('tpl'),q:fd.get('q').trim(),body:fd.get('body').trim(),acts:fd.get('acts').split('\n').map(s=>s.trim()).filter(Boolean),file:file?file.name:null,fields:fieldPick.value,fieldSource:fieldPick.source,parent:null,created:new Date().toISOString(),status:'done'};
-log('report_submitted',{report_id:pending.id,subject:pending.subject,term:pending.term,tpl:pending.tpl,has_file:!!file,guardian_consent:fd.get('guard')==='on',body_len:pending.body.length,fields_n:pending.fields.length,field_source:pending.fieldSource});
+log('report_submitted',{report_id:pending.id,subject:pending.subject,term:pending.term,tpl:pending.tpl,has_file:!!file,body_len:pending.body.length,fields_n:pending.fields.length,field_source:pending.fieldSource});
 renderStep2()};
 const renderStep2=()=>{const c=linkCands(pending);let pick=c.length?0:-1,rel='',why='';
 $('#step1').hidden=true;const s2=$('#step2');s2.hidden=false;upStep(3);
