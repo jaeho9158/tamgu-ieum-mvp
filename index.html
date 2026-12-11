@@ -244,7 +244,7 @@ h1,h2,h3{font-weight:700;letter-spacing:-.02em}
 #mySvg g[data-id]{cursor:pointer}#mySvg g[data-id]:focus-visible text:first-of-type{text-decoration:underline}
 .fnav{display:none}
 #focusGo{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom));z-index:17;display:flex;flex-direction:column;align-items:center;gap:2px;max-width:min(80vw,420px);padding:10px 18px;border:1px solid var(--gold);border-radius:16px;background:var(--robe);color:var(--onrobe);font:inherit;cursor:pointer;touch-action:manipulation}#focusGo b{font-size:.875rem;text-align:center}#focusGo span{font-size:.75rem;color:var(--gold)}
-.starrow em{color:var(--ink)!important}.stcol .starrow{background:color-mix(in srgb,var(--bg) 80%,transparent)!important;border-radius:12px!important}
+.starrow em{color:var(--ink)!important}
 .hgrid{display:grid;gap:12px;margin-top:12px}@media(min-width:900px){.hgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .hcard{margin:0!important}.hcard h2{font-size:1rem;margin:0 0 8px}.hl{margin:0;padding-left:18px;display:grid;gap:6px;font-size:.9375rem}
 .gbtn{width:100%;justify-content:center;margin-top:12px}
@@ -255,6 +255,16 @@ h1,h2,h3{font-weight:700;letter-spacing:-.02em}
 #v-graph #myFig{flex:1;height:auto!important;min-height:0!important;margin:56px 0 0;border-radius:0;background:var(--card)}
 #v-graph .glegend{margin:0;padding:8px 14px;font-size:.75rem}
 #focusGo{bottom:calc(48px + env(safe-area-inset-bottom))}
+/* 화살표는 상자 없이 화살표와 키워드만. 창이 열려 어두운 배경 위에서도 읽히게 글씨 테두리 */
+.stcol .starrow{background:none!important;border-radius:0!important;padding:2px 0!important}
+.starrow em{font-size:.75rem!important;line-height:1.3;-webkit-line-clamp:3!important;text-shadow:0 0 3px var(--bg),0 0 3px var(--bg),0 0 6px var(--bg)}
+.starrow span{font-size:1.75rem!important;line-height:1}
+/* 동그라미 안 글씨 비율: 제목 > 질문 > 정보 > 버튼 */
+#sheet{padding:15% 13%!important;gap:0}
+#sheet .sheet-h{padding:0 0 4px!important}#sheet .sheet-h h2{font-size:.9375rem!important;line-height:1.3!important;-webkit-line-clamp:2!important}
+#detail>p.small.mute{font-size:.6875rem!important;margin:0!important;line-height:1.4}
+#detail .clamp2{font-size:.8125rem!important;line-height:1.45!important;margin:6px 0 0!important}
+#sheet .dtabs{margin-top:10px!important;border-top:1px solid var(--line);padding-top:4px}#sheet .dtabs .btn{font-size:.6875rem!important;min-height:40px!important}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -835,7 +845,7 @@ let showSample=false,myAuto=false,detTab='',detFor=null,focus=null;
 /* 노드를 한 번 누르면 그 노드로 확대하고 좌우 화살표(기초·심화 이름)를 띄움. 같은 노드를 한 번 더 누르거나 '자세히'를 누르면 전체 화면 */
 const gClick=id=>{if(focus===id||sel===id){sel=id}else{focus=id;sel=null}renderMy()};
 const setArrows=id=>{const r=byId(id),on=!!r&&!$('#v-graph').hidden;$('#stL').hidden=$('#stR').hidden=!on;$('#focusGo').hidden=!on||!!sel;if(!on)return;
-const arw=(q,list,ch,l)=>{const c=$(q);c.innerHTML=list.length?list.map(t=>`<button type="button" class="starrow" data-to="${esc(t.id)}" aria-label="${l}: ${esc(t.title)}"><span aria-hidden="true">${ch}</span><em>${esc(t.title)}</em></button>`).join(''):'';
+const arw=(q,list,ch,l)=>{const c=$(q);c.innerHTML=list.length?list.map(t=>`<button type="button" class="starrow" data-to="${esc(t.id)}" aria-label="${l}: ${esc(t.title)}"><span aria-hidden="true">${ch}</span><em>${esc(keyLabel(t).split(' ').slice(0,2).join(' '))}</em></button>`).join(''):'';
 c.querySelectorAll('[data-to]').forEach(b=>b.onclick=()=>{if(sel)sel=b.dataset.to;focus=b.dataset.to;renderMy();$(`${q} button`)?.focus()})};
 arw('#stL',basesOf(r),'‹','기초');arw('#stR',deepsOf(r),'›','심화');$('#focusGo').innerHTML=`<b>${esc(r.title)}</b><span>자세히 보기 ›</span>`};
 /* 그래프 확대: 고른 노드가 보이는 칸 가운데로 오도록 옮기며 키움. 현재 값에서 시작해 중간에 바꿔도 이어짐 */
