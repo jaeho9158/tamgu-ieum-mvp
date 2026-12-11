@@ -829,7 +829,7 @@ E2.forEach(([s,c])=>{const a=at[s],b=at[c],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx
 E.forEach(([s,c])=>{const a=at[s],b=at[c],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1,f=(d-L)/d*.08*k;a.x+=dx*f;a.y+=dy*f;b.x-=dx*f;b.y-=dy*f});
 P.forEach(p=>{p.x+=(W/2-p.x)*.004;if(BG&&tall)p.y+=(blo(p.b)+bw/2-padB/3-p.y)*.04;else if(BG)p.x+=(blo(p.b)+bw/2-p.x)*.04;else p.y+=((padT+H-padB)/2-p.y)*.01;p.x=Math.max(padX,Math.min(W-padX,p.x));p.y=Math.max(padT,Math.min(H-padB,p.y));
 if(BG){if(tall)p.y=Math.max(blo(p.b)+padT+8,Math.min(bhi(p.b)-padB+8,p.y));else p.x=Math.max(blo(p.b)+padX,Math.min(bhi(p.b)-padX,p.x))}})}
-if(BG){const nCol=BG.reduce((n,g)=>n+new Set(reports.filter(r=>grade(r)===g).map(r=>depth[r.id])).size,0),colW=opts.fit?Math.max(112,Math.min(140,Math.floor(W/nCol))):Math.max(140,lim*fs2+24), /* fit: 노드가 몇 개 안 되는 선배 그래프는 한 화면에 다 들어오게 */rowH=Math.max(70,(Math.max(...Object.values(lines).map(l=>l.length))+1)*lh+28),cols=[];let x=0,maxRows=1;
+if(BG){const nCol=BG.reduce((n,g)=>n+new Set(reports.filter(r=>grade(r)===g).map(r=>depth[r.id])).size,0),colW=opts.fit?Math.max(108,Math.min(140,Math.floor(W/nCol))):Math.max(140,lim*fs2+24), /* fit: 노드가 몇 개 안 되는 선배 그래프는 한 화면에 다 들어오게 */rowH=Math.max(70,(Math.max(...Object.values(lines).map(l=>l.length))+1)*lh+28),cols=[];let x=0,maxRows=1;
 BG.forEach((g,b)=>{const rs=reports.filter(r=>grade(r)===g),ds=[...new Set(rs.map(r=>depth[r.id]))].sort((a,c)=>a-c);bt[b]=x;bh[b]=ds.length*colW;
 ds.forEach((dd,k)=>{const col=rs.filter(r=>depth[r.id]===dd).sort((a,c)=>a.created<c.created?-1:1);maxRows=Math.max(maxRows,col.length);cols.push([x+colW*(k+.5),col])});x+=bh[b]});
 const off=Math.max(0,(W-x)/2);bt.forEach((v,k)=>bt[k]=v+off);H=40+maxRows*rowH;
