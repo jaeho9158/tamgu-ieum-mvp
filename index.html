@@ -329,7 +329,7 @@ main p,main li{text-wrap:pretty}main p{margin-bottom:clamp(var(--s3),1.1vw,var(-
 .flow{margin:0;padding-left:var(--s5)}.flow li{margin-bottom:var(--s4)}.flow li>*{display:block}
 .rows{display:grid;margin-top:var(--s6)}.rows a{display:flex;align-items:center;justify-content:space-between;min-height:52px;border-top:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600}.rows a::after{content:"›";color:var(--mute)}
 #v-profile .gfig{overflow-x:auto}
-.nw{white-space:nowrap}.motto{font-size:clamp(1.75rem,2.7vw,2.5rem)}
+:has(>.motto){container-type:inline-size}.motto{white-space:nowrap;font-size:min(2.5rem,4.7cqi)}.motto2{font-family:var(--serif);font-size:clamp(.8125rem,3.4cqi,1.25rem);color:var(--mute);margin:0 0 var(--s4)}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -344,9 +344,8 @@ main p,main li{text-wrap:pretty}main p{margin-bottom:clamp(var(--s3),1.1vw,var(-
 <section id="v-home" hidden>
 <div class="hero">
 <div>
-<h1 tabindex="-1" class="motto"><span class="nw">배우고 때때로 익혀 새기니,</span><br><span class="nw">또한 기쁘지 아니한가</span></h1>
-<p class="small mute" style="margin:0 0 var(--s4)">『논어』 학이편에서</p>
-<p style="font-weight:600">내 탐구 보고서를 올리고 다음 탐구를 정해요.</p>
+<h1 tabindex="-1" class="motto">배우고 때때로 익혀 새기니, 또한 기쁘지 아니한가</h1>
+<p class="motto2">흩어진 개념을 잇는 별자리, ENGRAM</p>
 <p>올린 보고서가 없어도 괜찮아요. 선배의 탐구 흐름(견본)을 먼저 둘러보고, 내 탐구를 하나씩 올릴수록 다음 질문으로 이어 줘요. 글은 처음부터 끝까지 내가 써요.</p>
 <div class="row" style="margin-top:18px"><a class="btn acc" href="#find">선배 탐구 보기</a><a class="btn ghost" href="#new">내 탐구 올리기</a></div>
 <div id="homeCont"></div>
