@@ -408,6 +408,8 @@ main p,main li{text-wrap:pretty}main p{margin-bottom:clamp(10px,1.1vw,16px)}
 </section>
 
 <!-- 칼럼 -->
+<!-- TODO(수정 3): 칼럼 글은 눌러야 펼쳐지는지 알 수 없어요. '더 보기' 표시를 넣어 주세요.
+     TODO(수정 4): 글쓴이 줄 뒤의 베이지색 띠가 화면 오류처럼 보여요. -->
 <section id="v-column" hidden>
 <h1 tabindex="-1">칼럼</h1>
 <p class="small mute">모든 글은 화면 예시로 만든 견본이에요. 실제 작가나 통계가 아니에요.</p>
@@ -417,6 +419,8 @@ main p,main li{text-wrap:pretty}main p{margin-bottom:clamp(10px,1.1vw,16px)}
 </section>
 
 <!-- 내 탐구 -->
+<!-- TODO(수정 5): 홈의 '최근 활동'과 '내 질문'이 같은 탐구를 두 번 보여줘요. 하나로 합쳐 주세요.
+     TODO(수정 6): 홈에는 1지망만 나와요. 1~3지망을 보여 주고, '인재상… 아직 없어요' 줄은 빼 주세요. -->
 <section id="v-my" hidden>
 <h1 tabindex="-1">내 탐구</h1>
 <p class="mute small" id="myHint"></p>
@@ -438,6 +442,7 @@ main p,main li{text-wrap:pretty}main p{margin-bottom:clamp(10px,1.1vw,16px)}
 </section>
 
 <!-- 올리기 -->
+<!-- TODO(수정 2): 올리기의 보호자 동의 문구에 없앤 기능인 '예약'이 남아 있어요. 문구에서 빼 주세요. -->
 <section id="v-new" hidden>
 <a href="#my" class="backl">‹ 홈</a>
 <ol class="steps" id="upSteps" aria-label="올리기 단계"><li aria-current="step">1 적기</li><li>2 잇기</li></ol>
@@ -589,6 +594,7 @@ main p,main li{text-wrap:pretty}main p{margin-bottom:clamp(10px,1.1vw,16px)}
 
 
 <!-- 이벤트 로그 -->
+<!-- TODO(수정 1): 개발자용 로그 화면이 #log 주소로 누구나 열려요. 배포본에서는 빼 주세요. -->
 <section id="v-log" hidden>
 <h1 tabindex="-1">이벤트 로그</h1>
 <p>개발자용 화면이에요(메뉴에는 없고 #log 주소로만 열려요). 학생이 고른 행동만 남기고, 고르지 않은 후보는 기록하지 않아요. 사용자는 가명 ID로만 기록돼요.</p>
