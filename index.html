@@ -338,6 +338,7 @@ main p,main li{text-wrap:pretty}main p{margin-bottom:clamp(var(--s3),1.1vw,var(-
 #sheet.full #sheetBody,#sheet.full #sheetBody p,#sheet.full .dsec .chk{font-size:1rem}
 #sheet.full .dsec{margin-top:var(--s8);padding-top:var(--s5);gap:var(--s3)}#sheet.full .dsec h3{font:700 1.25rem/1.35 var(--serif);letter-spacing:-.01em}
 .stat h3{font-size:1rem;margin:var(--s5) 0 var(--s2)}.statu{margin:0;padding-left:var(--s5)}.statu li{margin:0 0 var(--s1)}
+.lockl{display:flex;align-items:center;gap:var(--s1);color:var(--mute);margin:0 0 var(--s2)}#snLock{gap:var(--s1)}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1181,12 +1182,17 @@ const snOpen=id=>{const ns=snNodes(SENIOR.find(x=>x.id===snId)),r=ns.find(x=>x.i
 h.innerHTML=`<div class="gpop"><span class="dicon">${subjIcon(r.subject,40)}</span><p class="small mute">${esc(r._g)} ${esc(r.subject)}</p><p class="clamp3" style="margin-top:6px">${esc(r.why)}</p></div>`;
 sheetOpen(r.title,h,null,()=>{h.innerHTML='';snSel=null;zoomTo(null,svg);drawSenior()});
 sideArrows([r.parent,...r.bases].filter(Boolean).map(a=>ns.find(x=>x.id===a)),ns.filter(x=>x.parent===id||x.bases.includes(id)),snOpen)};
+/* 원문 열람 잠금(결제 연동 전): 앞 두 문장만 DOM에 넣고 나머지는 아예 그리지 않음. 가격은 미정이라 표시하지 않음 */
+const LOCK_IC='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+const storyLock=p=>{const ss=String(p.story).split(/(?<=[.!?])\s+/),head=ss.slice(0,2).join(' '),cut=ss.length>2;return `<p>${esc(head)}${cut?' …':''}</p>${cut?`<p class="small lockl">${LOCK_IC} 원문의 나머지는 잠겨 있습니다.</p>`:''}<button type="button" class="btn ghost" id="snLock">${LOCK_IC} 원문 보고서 열람 (유료 · 준비 중)</button>`};
+const payOpen=(p,trig)=>{const h=$('#gPopHost');h.innerHTML='<div class="gpop"><p style="margin:0 0 var(--s3)">원문 열람은 준비 중입니다. 열리면 알려 드립니다.</p><button type="button" class="btn acc" id="payNotify">출시 알림 받기</button></div>';
+sheetOpen('원문 보고서 열람',h,trig,()=>{h.innerHTML=''});$('#payNotify').onclick=e=>{log('paywall_interest',{senior_id:p.id});const b=e.currentTarget;b.disabled=true;b.textContent='알림 신청을 기록했습니다';toast('알림 신청을 기록했습니다','ok')}};
 const renderSenior=id=>{const p=SENIOR.find(x=>x.id===id);if(!p){location.hash='find';return}snId=p.id;snSel=null;
 const ns=snNodes(p),short=a=>keyLabel(ns.find(x=>x.id===a)).split(' ').slice(0,2).join(' ');
 $('#snHead').innerHTML=`<h1 tabindex="-1">${esc(p.univ)} ${esc(p.dept)}</h1><p class="small mute">${esc(p.no)} ${tg('견본')}</p><p style="margin:0">${p.kw.map(tg).join('')}</p>`;
 $('#snBody').innerHTML=`<h2>플로우</h2><ol class="flow">${ns.map(r=>`<li><span class="small mute">${r._g} ${esc(r.subject)}</span><b>${esc(r.title)}</b>${r.parent?`<span class="small mute">앞 탐구: ${esc([r.parent,...r.bases].map(short).join(', '))}</span>`:''}<span class="small">${esc(r.why)}</span></li>`).join('')}</ol>
-<h2>스토리</h2><p>${esc(p.story)}</p><h2>선배의 평</h2><p class="card">${esc(p.review)}</p><p class="small mute">플로우, 스토리, 평은 모두 화면 예시로 지어낸 글입니다. 실제 선배의 기록이 아닙니다.</p>`;
-drawSenior()};
+<h2>스토리</h2>${storyLock(p)}<h2>선배의 평</h2><p class="card">${esc(p.review)}</p><p class="small mute">플로우, 스토리, 평은 모두 화면 예시로 지어낸 글입니다. 실제 선배의 기록이 아닙니다.</p>`;
+drawSenior();const lk=$('#snLock');if(lk)lk.onclick=()=>payOpen(p,lk)};
 const meGet=()=>S.me||(S.me={fields:[],courses:[]});
 $('#wipeAll').onclick=e=>arm(e.currentTarget,'이 브라우저의 ENGRAM 기록을 모두 지웁니다. 되돌릴 수 없습니다.','모두 지우기',()=>{Object.keys(localStorage).filter(k=>/^tgieum\./.test(k)).forEach(k=>localStorage.removeItem(k));location.hash='';location.reload()});
 const renderProfile=()=>acctPaint();
