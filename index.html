@@ -265,6 +265,14 @@ h1,h2,h3{font-weight:700;letter-spacing:-.02em}
 #detail>p.small.mute{font-size:.6875rem!important;margin:0!important;line-height:1.4}
 #detail .clamp2{font-size:.8125rem!important;line-height:1.45!important;margin:6px 0 0!important}
 #sheet .dtabs{margin-top:10px!important;border-top:1px solid var(--line);padding-top:4px}#sheet .dtabs .btn{font-size:.6875rem!important;min-height:40px!important}
+#dGo{margin:12px auto 0;min-height:44px;padding:8px 18px;font-size:.8125rem}
+/* 자세히: 동그라미 창이 전체 화면으로 펼쳐짐 */
+#sheet.full{inset:0!important;margin:0!important;width:100%!important;height:100%!important;border-radius:0!important;border:0!important;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)!important;text-align:left!important;justify-content:flex-start!important}
+#sheet.full .sheet-h{flex-direction:row!important;align-items:center;padding:10px 16px!important;border-bottom:1px solid var(--line)}#sheet.full .sheet-h h2{font-size:1.0625rem!important}
+#sheet.full #sheetX{position:static!important;width:auto!important;height:auto!important;min-height:44px!important;clip-path:none!important;order:-1;flex:none;padding:0 6px!important;font-size:.9375rem!important;color:var(--acc)!important;background:none!important;border:0}#sheet.full #sheetX::before{content:"‹ "!important;font-size:1.125rem}
+#sheet.full #sheetBody{padding:14px 16px 32px!important;overflow-y:auto!important}#sheet.full #sheetBody p{font-size:.9375rem}
+#sheet.full .fnav{display:flex}#sheet.full #detail>p.small.mute{font-size:.8125rem!important}#sheet.full #detail .clamp2{-webkit-line-clamp:unset;display:block;font-size:1rem!important}
+.dsec{margin-top:18px;padding-top:14px;border-top:1px solid var(--line);display:grid;gap:8px}.dsec h3{font-size:1rem;margin:0}.dsec .chk{font-size:.9375rem}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -728,7 +736,7 @@ sh.style.transform=RM()?'scale(1)':'scale(.94)';sh.style.opacity=0;bk.style.opac
 const sheetClose=(now=false)=>{const sh=$('#sheet'),bk=$('#sheetBack');if(sh.hidden)return;const done=()=>{sh.hidden=bk.hidden=true;$('#stL').hidden=$('#stR').hidden=true;document.body.style.overflow='';if(sheetPh){sheetPh.replaceWith(sheetHost);sheetPh=null}const h=sheetHost;sheetHost=null;const cb=sheetOnClose;sheetOnClose=null;cb&&cb(h);sheetTrig?.isConnected&&sheetTrig.focus()};
 if(now)return done();anim(bk,{opacity:0},220);anim(sh,RM()?{transform:'scale(1)',opacity:0}:{transform:'scale(.94)',opacity:0},RM()?120:200).finished.then(done,()=>{})};
 {const sh=$('#sheet'),bk=$('#sheetBack');let y0=null,yl=0,tl=0,v=0,dragging=false;
-$('#sheetX').onclick=()=>sheetClose();bk.onclick=()=>sheetClose();
+$('#sheetX').onclick=()=>{if($('#sheet').classList.contains('full')){detFull=false;renderMy()}else sheetClose()};bk.onclick=()=>sheetClose();
 document.addEventListener('keydown',e=>{if(sh.hidden)return;if(e.key==='Escape'){e.preventDefault();sheetClose()}if(e.key==='Tab'){const f=[...document.querySelectorAll('#stL:not([hidden]) button,#stR:not([hidden]) button'),...sh.querySelectorAll('a[href],button:not([disabled]),input,select,textarea,summary,[tabindex="0"]')].filter(x=>x.offsetParent);if(!f.length)return;const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}});
 sh.addEventListener('pointerdown',e=>{return; /* 가운데 창이라 끌어 닫기는 쓰지 않음(바깥 누르기·Esc·닫기로 닫음) */const body=$('#sheetBody');if(!e.target.closest('.grab,.sheet-h')&&body.scrollTop>0)return;if(e.target.closest('input,textarea,select,button,a,summary'))return;sh.getAnimations().forEach(a=>{a.commitStyles?.();a.cancel()});
 const m=new DOMMatrix(curT(sh));y0=e.clientY-m.m42;yl=e.clientY;tl=e.timeStamp;v=0;dragging=true;sh.setPointerCapture(e.pointerId)});
@@ -841,10 +849,10 @@ const heroRO=new ResizeObserver(()=>drawTree($('#heroSvg'),HERO,{fresh:'h4'}));h
 /* 내 탐구 */
 let sel=null,fresh=null;
 const diag=r=>{const b=r.body||'';const items=[['탐구 질문이 있어요',!!r.q],['방법을 적었어요',/측정|쟀|실험|모델|조사|설문|분석/.test(b)],['결과를 숫자로 적었어요',/\d/.test(b)],['한계를 적었어요',/한계|부족|오차|적어/.test(b)],['다음 궁금증이 있어요',/궁금|다음|더 알고|추가/.test(b)],['이전 탐구와 이어져 있어요',!!r.parent]];return items};
-let showSample=false,myAuto=false,detTab='',detFor=null,focus=null;
+let showSample=false,myAuto=false,detTab='',detFor=null,focus=null,detFull=false;
 /* 노드를 한 번 누르면 그 노드로 확대하고 좌우 화살표(기초·심화 이름)를 띄움. 같은 노드를 한 번 더 누르거나 '자세히'를 누르면 전체 화면 */
 const gClick=id=>{if(focus===id||sel===id){sel=id}else{focus=id;sel=null}renderMy()};
-const setArrows=id=>{const r=byId(id),on=!!r&&!$('#v-graph').hidden;$('#stL').hidden=$('#stR').hidden=!on;$('#focusGo').hidden=!on||!!sel;if(!on)return;
+const setArrows=id=>{const r=byId(id),on=!!r&&!$('#v-graph').hidden&&!detFull;$('#stL').hidden=$('#stR').hidden=!on;$('#focusGo').hidden=!on||!!sel;if(!on)return;
 const arw=(q,list,ch,l)=>{const c=$(q);c.innerHTML=list.length?list.map(t=>`<button type="button" class="starrow" data-to="${esc(t.id)}" aria-label="${l}: ${esc(t.title)}"><span aria-hidden="true">${ch}</span><em>${esc(keyLabel(t).split(' ').slice(0,2).join(' '))}</em></button>`).join(''):'';
 c.querySelectorAll('[data-to]').forEach(b=>b.onclick=()=>{if(sel)sel=b.dataset.to;focus=b.dataset.to;renderMy();$(`${q} button`)?.focus()})};
 arw('#stL',basesOf(r),'‹','기초');arw('#stR',deepsOf(r),'›','심화');$('#focusGo').innerHTML=`<b>${esc(r.title)}</b><span>자세히 보기 ›</span>`};
@@ -892,7 +900,7 @@ let nc=r.status==='done'?nextCands(r):[];
 log('diagnosis_viewed',{report_id:r.id,passed:ok,total:d.length});
 const pf=r.pf||{},pr=byId(r.parent),kids=S.reports.filter(x=>x.parent===r.id).sort((a,b)=>a.created<b.created?-1:1),pv=pr,nx=kids[0];
 /* 창 하나에 다 보이게: 요약만 먼저, 세부는 버튼을 눌러 같은 자리에서 바꿔 봄(스크롤 없이) */
-if(detFor!==r.id){detFor=r.id;detTab=''}
+if(detFor!==r.id){detFor=r.id;detTab='';detFull=false}
 const TABS2=[['body','보고서',!!(r.body||r.acts?.length||r.file)],['chk',`체크 ${ok}/${d.length}`,true],['memo','메모',!r.sample],['next',`다음 탐구 ${nc.length}`,nc.length>0]].filter(x=>x[2]);
 const panel={body:()=>`${r.body?`<p class="small clamp6">${esc(r.body)}</p>`:''}${r.acts?.length?`<p class="small mute">${r.sample?'예시 활동':'내가 적은 활동'}: ${r.acts.map(esc).join(', ')}</p>`:''}${r.file?`<p class="small mute">파일: ${esc(r.file)}</p>`:''}${r.body?`<button class="btn ghost" id="attR" aria-pressed="${isAtt('r',r.id)}">${isAtt('r',r.id)?'자료로 붙였어요':'이 탐구를 자료로 붙이기'}</button>`:''}`,
 chk:()=>`${d.map(x=>chk(...x)).join('')}<p class="small mute" style="margin:6px 0 0">글에 들어간 낱말만 보고 표시해요. 평가가 아니에요.</p>`,
@@ -904,14 +912,14 @@ next:()=>`${nc.map((c,i)=>`<div class="nxr"><div><span class="small mute">${esc(
 $('#detail').innerHTML=`<div class="fnav">${basesOf(r).map(t=>`<button type="button" class="btn ghost" data-go="${esc(t.id)}">‹ 기초: ${esc(t.title)}</button>`).join('')}${deepsOf(r).map(t=>`<button type="button" class="btn ghost" data-go="${esc(t.id)}">심화: ${esc(t.title)} ›</button>`).join('')}</div>
 <p class="small mute" style="margin:0">${GRADE(r)} ${esc(r.subject)}${r.rel?`, ${REL[r.rel]}`:''}</p>
 ${r.q?`<p class="clamp2" style="margin:6px 0 0">${esc(r.q)}</p>`:''}
-<div class="dtabs" role="tablist">${TABS2.map(([k,l])=>`<button type="button" role="tab" class="btn ghost" data-tab="${k}" aria-selected="${detTab===k}">${l}</button>`).join('')}</div>
-${detTab&&panel[detTab]?`<div class="dpanel" role="tabpanel">${panel[detTab]()}</div>`:''}`;
-$('#detail').querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{detTab=detTab===b.dataset.tab?'':b.dataset.tab;renderMy();$(`#detail [data-tab="${b.dataset.tab}"]`)?.focus()});
+${detFull?`${TABS2.map(([k,l])=>`<section class="dsec"><h3>${k==='body'?'보고서':k==='chk'?`체크리스트 ${ok}/${d.length}`:k==='memo'?'포트폴리오 메모':'이어 갈 다음 탐구'}</h3>${panel[k]()}</section>`).join('')}`:`<button type="button" class="btn acc" id="dGo">자세히 보기</button>`}`;
+const dg=$('#dGo');if(dg)dg.onclick=()=>{detFull=true;renderMy();$('#sheetT').focus()}; /* 동그라미 창 → 전체 화면 자세히(보고서·체크·메모·다음 탐구를 한 번에) */
+$('#sheet').classList.toggle('full',detFull);$('#sheetX').textContent=detFull?'동그라미로':'닫기';setArrows(sel||focus);
 $('#detail').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{sel=b.dataset.go;renderMy();if(isPhone())$('#sheetT').focus();else $(`[data-node="${CSS.escape(sel)}"]`)?.focus()});
 const ps=$('#pfSave');if(ps)ps.onclick=()=>{const nb=$('#addBase')?.value;if(nb){if(!r.parent)r.parent=nb;else r.bases=[...(r.bases||[]),nb];log('base_added',{report_id:r.id,base_id:nb})}const rel=$('#detail [name=pfRel]:checked')?.value,why=$('#pfWhy')?.value.trim(),next=$('#pfNext').value.trim(),qs=$('#pfQs').value.trim();
 if(rel)r.rel=rel;if(why!==undefined)r.why=why;r.pf={next,qs};log('portfolio_saved',{report_id:r.id,rel:r.rel||null,has_why:!!r.why,has_next:!!next,q_n:qs?qs.split('\n').filter(Boolean).length:0}); /* 적은 글은 로그에 남기지 않음 */
 renderMy();toast('메모를 저장했어요','ok')};
-if(isPhone())sheetOpen(r.title,host,$('#focusGo'),()=>{focus=r.id;sel=null;renderMy()});
+if(isPhone())sheetOpen(r.title,host,$('#focusGo'),()=>{focus=r.id;sel=null;detFull=false;$('#sheet').classList.remove('full');renderMy()});
 attBtn($('#attR'),'r',r.id,'이 탐구를 자료로 붙이기'); /* renderMy를 다시 부르지 않음: 부르면 diagnosis_viewed가 또 남음 */
 $('#detail').querySelectorAll('[data-save]').forEach(b=>b.onclick=()=>{const id=b.dataset.save;if(!S.saved.includes(id)){S.saved.push(id);log('topic_saved',{report_id:r.id,topic_id:id,rank:+b.dataset.rank})}b.textContent='찜함';toast('찜했어요','ok')});
 $('#detail').querySelectorAll('[data-start]').forEach(b=>b.onclick=()=>{const t=LIB.find(x=>x.id===b.dataset.start);const nr={id:'r'+Date.now().toString(36),title:t.title,subject:t.subj,unit:'',term:r.term,tpl:'exp',q:'',body:'',acts:[],parent:r.id,created:new Date().toISOString(),status:'plan'};
