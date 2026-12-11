@@ -1,0 +1,32 @@
+/* Hallmark · doc pages (privacy, terms) · theme: genius club (by request) · scope: app */
+/* index.html :root와 같은 값. 문서 화면(처리방침·약관) 전용 */
+:root{color-scheme:light;--bg:#f8f5ee;--ink:#151412;--mute:#5c564c;--line:#ddd5c4;--line-strong:#8a8272;--card:#ffffff;--soft:#ece1c8;--acc:#86662a;--gold:#b08d4a;
+--sans:"IBM Plex Sans KR",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;--serif:"Noto Serif KR","Apple SD Gothic Neo",serif;
+--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:20px;--s6:24px;--s8:32px;--r-card:16px;--r-ctl:12px}
+*{box-sizing:border-box;min-width:0}
+html{overflow-x:clip;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.75 var(--sans);word-break:keep-all;overflow-wrap:anywhere}
+a{color:var(--acc)}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar{max-width:1240px;margin:auto;display:flex;align-items:center;padding:var(--s2) max(4vw,var(--s4))}
+.brand{display:inline-flex;align-items:center;gap:var(--s2);font:700 20px/1 Georgia,"Times New Roman",var(--serif);letter-spacing:.06em;color:var(--ink);text-decoration:none;min-height:44px}
+.mark{width:32px;height:32px;flex:none}
+main{max-width:68ch;margin:auto;padding:clamp(var(--s6),5vw,48px) max(5vw,var(--s4)) var(--s8)}
+h1{font:700 clamp(1.75rem,4.5vw,2.5rem)/1.2 var(--serif);letter-spacing:-.02em;margin:0 0 var(--s2)}
+h2{font:700 1.25rem/1.4 var(--serif);margin:var(--s8) 0 var(--s3);padding-top:var(--s4);border-top:1px solid var(--line)}
+h3{font:600 1.0625rem/1.5 var(--sans);margin:var(--s5) 0 var(--s2)}
+p,li{margin:0 0 var(--s2)}
+ul,ol{padding-left:var(--s6);margin:0 0 var(--s4)}
+.mute{color:var(--mute);font-size:.875rem}
+.note{background:var(--soft);padding:var(--s3) var(--s4);border-radius:var(--r-ctl)}
+.toc{background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);padding:var(--s4) var(--s5);margin:var(--s6) 0}
+.toc h2{margin:0 0 var(--s2);padding:0;border:0;font-size:1rem}
+.toc ol{margin:0;padding-left:var(--s5);columns:2 16ch;column-gap:var(--s6)}.toc li{margin:0 0 var(--s1);break-inside:avoid}
+.toc a{text-decoration:none}
+table{width:100%;border-collapse:separate;border-spacing:0;background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);overflow:hidden;margin:0 0 var(--s4);font-size:.9375rem}
+th,td{padding:var(--s3) var(--s4);text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
+th{background:var(--soft);font-weight:600}
+@media(max-width:600px){table,tbody,tr,td{display:block}tr:first-child{display:none}tr{padding:var(--s2) 0;border-bottom:1px solid var(--line)}tr:last-child{border-bottom:0}td{border:0;padding:var(--s1) var(--s4)}td::before{content:attr(data-label);display:block;font-size:.8125rem;font-weight:600;color:var(--mute)}}
+.foot{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s3);justify-content:center;max-width:68ch;margin:var(--s8) auto var(--s4);padding:var(--s4) max(5vw,var(--s4)) 0;border-top:1px solid var(--line);font-size:.8125rem;color:var(--mute)}.foot a{color:var(--mute)}
+@media(max-width:420px){.brand{font-size:.9375rem;letter-spacing:0}.mark{width:24px;height:24px}}
