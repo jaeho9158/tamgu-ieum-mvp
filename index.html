@@ -104,13 +104,30 @@ body{word-break:keep-all;overflow-wrap:anywhere}
 #tabbar .plus svg{width:40px;height:40px;padding:9px;border-radius:999px;background:var(--robe);border:1px solid var(--gold);color:var(--onrobe)}
 body{padding-bottom:84px}.toast{bottom:100px}
 main{padding-top:20px}h1{font-size:28px}h2{margin-top:36px;font-size:21px}.card{padding:18px}
-.hero .row .btn{flex:1 1 auto;justify-content:center}#heroFig{min-height:280px}
+.hero .row .btn{flex:1 1 auto;justify-content:center}#heroFig{min-height:280px;overflow-x:auto}#heroFig>svg{width:760px;right:auto} /* 좁은 폭에선 상자 글자가 넘치므로 옆으로 밀어 보기 */
 #myFig{display:none}
 #repList{gap:0}.item{grid-template-columns:minmax(0,1fr)}
 #repList .item{position:relative;margin:0 0 12px 26px}
 #repList .item::before{content:"";position:absolute;left:-23px;top:22px;width:10px;height:10px;border-radius:999px;border:2px solid var(--acc);background:var(--bg)}
 #repList .item::after{content:"";position:absolute;left:-17px;top:38px;bottom:-14px;width:2px;background:var(--line-strong)}
 #repList .item:last-child::after{display:none}#repList .item[aria-current]::before{background:var(--acc)}
+/* 피드형 정리: 상자 대신 구분선 한 줄, 글자 3단계(15·13·11), 아이콘만 있는 탭, 떠 있는 올리기 버튼 */
+body{font-size:15px;line-height:1.6}
+html body header{position:sticky}.bar{padding:6px 14px;min-height:52px}.brand{font-size:18px}
+main{padding:12px 14px 96px}h1{font-size:23px;margin-bottom:10px}h2{font-size:18px;margin:28px 0 8px}h3{font-size:15px;margin-bottom:4px}
+.eyebrow{font-size:11px;margin-bottom:6px}.small,.score,.tag{font-size:13px}.note{font-size:13px;padding:10px 12px}
+.card,.cand,.item{border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;margin:0 -14px;padding:14px}
+.card.item,.list>.card{margin-bottom:0}.list,.grid3{gap:0}
+.cand[aria-pressed=true],.item[aria-current]{background:var(--soft);outline:0;box-shadow:inset 3px 0 0 var(--acc)}
+#homeCont .card{border-top:1px solid var(--acc);border-bottom-color:var(--acc)}
+#repList .item{margin:0 -14px 0 12px;padding-left:14px}
+input,select,textarea{border-color:var(--line);font-size:16px}
+#tabbar{padding:0 4px env(safe-area-inset-bottom)}
+#tabbar a{font-size:0;gap:0;min-height:52px}#tabbar svg{width:24px;height:24px}
+#tabbar a[aria-current]{background:none}#tabbar a[aria-current] svg{stroke-width:2.2}
+#tabbar a[aria-current]::after{content:"";width:4px;height:4px;border-radius:999px;background:var(--acc);margin-top:4px}
+#tabbar .plus{position:fixed;right:16px;bottom:calc(68px + env(safe-area-inset-bottom));flex:none;min-height:0}
+#tabbar .plus svg{width:56px;height:56px;padding:15px}#tabbar .plus::after{display:none}
 }
 @media(max-width:960px){header{position:static}html{scroll-padding-top:8px}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.cand{grid-template-columns:auto minmax(0,1fr)}.cand .score{grid-column:2}}
@@ -515,14 +532,16 @@ quotes=quotes.slice(0,6);return {state:quotes.length?'ok':'miss',quotes}};
 const drawTree=(svg,reports,opts={})=>{const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
 const depth={};const dep=r=>depth[r.id]??(depth[r.id]=r.parent&&byIdIn(reports,r.parent)?dep(byIdIn(reports,r.parent))+1:0);
 reports.forEach(dep);const cols={};reports.forEach(r=>(cols[depth[r.id]]??=[]).push(r));
-const maxD=Math.max(0,...Object.keys(cols).map(Number));const pad=W<520?14:28;const nw=Math.min(W<520?130:210,(W-pad*2)/(maxD+1)-24);const nh=W<520?52:60;
+const maxD=Math.max(0,...Object.keys(cols).map(Number));const pad=W<520?14:28;const nw=Math.min(W<520?130:210,(W-pad*2)/(maxD+1)-24);const fs2=W<520?12:14.5,lh=fs2*1.35,lim=Math.max(4,Math.floor((nw-24)/fs2)); /* 한글 한 글자 ≈ 글자 크기 폭으로 잡아 줄바꿈 */
+const wrap=s=>s.split(' ').reduce((L,w)=>{for(;w.length>lim;w=w.slice(lim))L.push(w.slice(0,lim));const k=L.length-1;if(k>=0&&(L[k]+' '+w).length<=lim)L[k]+=' '+w;else if(w)L.push(w);return L},[]);
+const lines={};reports.forEach(r=>lines[r.id]=wrap(r.title));const nh=(W<520?52:60)+lh*(Math.max(1,...Object.values(lines).map(l=>l.length))-1);
 const pos={};Object.entries(cols).forEach(([d,arr])=>arr.forEach((r,i)=>{const x=pad+d*((W-pad*2-nw)/Math.max(1,maxD));const y=(H/(arr.length+1))*(i+1)-nh/2;pos[r.id]={x:maxD?x:(W-nw)/2,y}}));
 let e='',n='';
 reports.forEach(r=>{if(r.parent&&pos[r.parent]){const a=pos[r.parent],b=pos[r.id];const x1=a.x+nw,y1=a.y+nh/2,x2=b.x,y2=b.y+nh/2,mx=(x1+x2)/2;
 const isNew=r.id===opts.fresh;e+=`<path d="M${x1} ${y1}C${mx} ${y1} ${mx} ${y2} ${x2} ${y2}" fill="none" stroke="${isNew?'var(--acc)':'var(--ink)'}" stroke-width="${isNew?3:2}" ${isNew?'class="edge-new"':''}/>`;}});
-reports.forEach(r=>{const p=pos[r.id];const plan=r.status==='plan';const sel=r.id===opts.sel;const fs2=W<520?12:14.5,lim=Math.max(4,Math.floor((nw-24)/fs2));const t=r.title.length>lim?r.title.slice(0,lim-1)+'…':r.title; /* 한글 한 글자 ≈ 글자 크기 폭으로 잡아 상자 안에 맞춤 */
+reports.forEach(r=>{const p=pos[r.id];const plan=r.status==='plan';const sel=r.id===opts.sel;const t=lines[r.id].map((s,i)=>`<tspan x="${p.x+12}" dy="${i?lh:0}">${esc(s)}</tspan>`).join('');
 n+=`<g data-id="${esc(r.id)}" style="cursor:${opts.click?'pointer':'default'}"${opts.click?` tabindex="0" role="button" aria-label="${esc(r.title)} 열기"`:''}><rect x="${p.x}" y="${p.y}" width="${nw}" height="${nh}" rx="4" fill="var(--card)" stroke="${sel?'var(--acc)':'var(--ink)'}" stroke-width="${sel?2.5:1.5}" ${plan?'stroke-dasharray="5 4"':''}/>
-<text x="${p.x+12}" y="${p.y+22}" font-size="${W<520?11:13}" fill="var(--mute)">${(W<520&&r.sample?[r.subject,'예시']:[r.subject,r.term,r.sample&&'예시']).filter(Boolean).map(esc).join(' · ')}${plan?' · 시작 전':''}</text><text x="${p.x+12}" y="${p.y+42}" font-size="${W<520?12:14.5}" font-weight="600" fill="var(--ink)">${esc(t)}</text></g>`});
+<text x="${p.x+12}" y="${p.y+22}" font-size="${W<520?11:13}" fill="var(--mute)">${(nw<170?[r.subject,r.term]:[r.subject,r.term,r.sample&&'예시']).filter(Boolean).map(esc).join(' · ')}${plan?' · 시작 전':''}</text><text x="${p.x+12}" y="${p.y+42}" font-size="${fs2}" font-weight="600" fill="var(--ink)">${t}</text></g>`});
 svg.innerHTML=e+n;
 if(opts.click)svg.querySelectorAll('g[data-id]').forEach(g=>{g.onclick=()=>opts.click(g.dataset.id);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();opts.click(g.dataset.id)}}});};
 const byIdIn=(arr,id)=>arr.find(r=>r.id===id);
