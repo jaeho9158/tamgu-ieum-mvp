@@ -364,7 +364,6 @@ main p,main li{text-wrap:pretty}main p{margin-bottom:clamp(10px,1.1vw,16px)}
 <div id="unCard"></div>
 <p class="small mute">각 대학이 공개한 자료를 옮겼어요. 바뀔 수 있으니 출처 원문을 꼭 확인해 주세요. 면접 자료는 넣지 않았어요.</p>
 </div>
-<div class="card" style="margin-top:14px"><h2 style="margin-top:0">보호자 동의</h2><p class="small" id="cfStat" style="margin:0"></p></div>
 <div class="card" style="margin-top:14px"><h2 style="margin-top:0">내 기록 관리</h2><p class="small">보호자 동의를 철회하면 이 브라우저에 저장한 내가 올리거나 시작한 탐구, 내 질문, 물어볼권, 예약, 붙인 자료, 관심 표시가 지워져요. 예시 탐구와 저장한 주제·조건은 그대로 남아요.</p><h3 style="margin-top:18px">백업하고 불러오기</h3><p class="small">이 브라우저에만 저장돼요. 기기를 바꾸거나 기록이 지워질 때를 대비해 백업해 두세요. 파일이 막힌 폰은 글자로 복사해 메모장에 붙여 두면 돼요.</p>
 <div class="row"><button type="button" class="btn" id="bkFile">파일로 내려받기</button><button type="button" class="btn ghost" id="bkCopy">글자로 복사</button></div>
 <label style="margin-top:12px">불러오기: 백업 파일 고르기<input type="file" id="bkIn" accept=".json,application/json"></label>
@@ -373,17 +372,28 @@ main p,main li{text-wrap:pretty}main p{margin-bottom:clamp(10px,1.1vw,16px)}
 <p class="small" role="status" id="bkStatus"></p>
 <h3 style="margin-top:18px">동의 철회</h3>
 <button type="button" class="btn" id="withdraw">동의 철회하고 내 기록 지우기</button><p role="status" id="wdStatus" class="small" style="margin:8px 0 0"></p></div>
-<nav class="rows" aria-label="더 보기"><a href="#intro">소개</a><a href="#creators">크리에이터</a><a href="#plan">베타 안내</a></nav>
+<nav class="rows" aria-label="더 보기"><a href="#intro">소개</a><a href="#plan">베타 안내</a></nav>
 </section>
 
 <!-- 칼럼 -->
 <section id="v-column" hidden>
 <h1 tabindex="-1">칼럼</h1>
+<h2 style="margin-top:8px">데이터 칼럼</h2>
 <p class="small mute">운영자가 쓰는 견본 칼럼이에요. 실제 통계 수치는 기록이 충분히 쌓이면 제공해요.</p>
 <div class="grid3">
 <div class="card"><span class="tag">견본</span><h3>탐구는 보통 어떤 순서로 깊어질까</h3><p class="small">현상을 측정하는 탐구에서 시작해, 그 현상을 설명하는 기전으로 내려가고, 마지막에 수식이나 모델로 정리하는 흐름을 자주 볼 수 있어요. 이 순서가 정답은 아니에요. 내 질문이 어느 단계에 있는지 보는 데만 써 주세요.</p><p class="small mute">수치는 데이터가 쌓이면 제공해요.</p></div>
 <div class="card"><span class="tag">견본</span><h3>다른 과목과 이어 볼 때</h3><p class="small">한 과목에서 나온 질문을 다른 과목의 도구로 풀어 보면 탐구가 넓어져요. 예를 들어 생명과학 실험에서 나온 변화를 수학의 함수로 옮겨 보는 식이에요. 억지로 섞기보다 질문이 자연스럽게 요구할 때 이어 주세요.</p><p class="small mute">수치는 데이터가 쌓이면 제공해요.</p></div>
 </div>
+<h2>크리에이터 탐구 노트</h2>
+<p>연구자와 전공자가 자기 탐구가 어떻게 이어졌는지 보여 주는 읽을거리예요. 질문을 키우는 방법을 보는 글이에요. 아래 랩노트에는 탐구하다 막히는 곳을 짧게 정리했어요.</p>
+<p class="small mute">아래 글은 화면 예시로 만든 견본이에요. 실제 작가 글이 아니에요.</p>
+<div class="grid3" id="crList"></div>
+<!-- feature: 물어볼Lab: 랩노트 › 랩노트 (탐구 실전 노트) -->
+<h2>랩노트</h2>
+<p>실험 일정, 한계 쓰는 법, 출처 적는 법처럼 탐구하다 막히는 곳을 짧게 정리한 노트예요.</p>
+<p class="small mute">아래 노트는 화면 예시로 만든 견본이에요. 전공자 검토 전이에요.</p>
+<div class="grid3" id="labList"></div>
+<div id="crDetail"></div>
 </section>
 
 <!-- 내 탐구 -->
@@ -554,19 +564,6 @@ main p,main li{text-wrap:pretty}main p{margin-bottom:clamp(10px,1.1vw,16px)}
 </div>
 </section>
 
-<!-- 크리에이터 -->
-<section id="v-creators" hidden>
-<h1 tabindex="-1">크리에이터 탐구 노트</h1>
-<p>연구자와 전공자가 자기 탐구가 어떻게 이어졌는지 보여 주는 읽을거리예요. 질문을 키우는 방법을 보는 글이에요. 아래 랩노트에는 탐구하다 막히는 곳을 짧게 정리했어요.</p>
-<p class="small mute">아래 글은 화면 예시로 만든 견본이에요. 실제 작가 글이 아니에요.</p>
-<div class="grid3" id="crList"></div>
-<!-- feature: 물어볼Lab: 랩노트 › 랩노트 (탐구 실전 노트) -->
-<h2>랩노트</h2>
-<p>실험 일정, 한계 쓰는 법, 출처 적는 법처럼 탐구하다 막히는 곳을 짧게 정리한 노트예요.</p>
-<p class="small mute">아래 노트는 화면 예시로 만든 견본이에요. 전공자 검토 전이에요.</p>
-<div class="grid3" id="labList"></div>
-<div id="crDetail"></div>
-</section>
 
 
 <!-- 구독 -->
@@ -1087,7 +1084,7 @@ $('#snHead').innerHTML=`<h1 tabindex="-1">${esc(p.univ)} ${esc(p.dept)}</h1><p c
 $('#snBody').innerHTML=`<h2>플로우</h2><ol class="flow">${ns.map(r=>`<li><span class="small mute">${r._g} ${esc(r.subject)}</span><b>${esc(r.title)}</b>${r.parent?`<span class="small mute">앞 탐구: ${esc([r.parent,...r.bases].map(short).join(', '))}</span>`:''}<span class="small">${esc(r.why)}</span></li>`).join('')}</ol>
 <h2>스토리</h2><p>${esc(p.story)}</p><h2>선배의 평</h2><p class="card">${esc(p.review)}</p><p class="small mute">플로우, 스토리, 평은 모두 화면 예시로 지어낸 글이에요. 실제 선배의 기록이 아니에요.</p>`;
 drawSenior()};
-const renderProfile=()=>{$('#cfStat').textContent=S.consent?`${fmtD(S.consent.ts)}에 보호자 동의에 체크했어요. 아래 내 기록 관리에서 철회할 수 있어요.`:'아직 동의하지 않았어요. 처음 탐구를 올릴 때 체크해요.'};
+const renderProfile=()=>{};
 
 /* 크리에이터 (견본) */
 const CR=[{id:'c1',who:'뇌신경과학 전공 작가 (견본)',title:'카페인 한 잔에서 아데노신 수용체까지',tags:['생명과학','신경전달'],lex:['카페인','신경전달'],kind:'mech',steps:['심박수 측정에서 시작한 질문','왜 졸음이 사라질까: 수용체 차단 가설','문헌에서 수용체 결합 자료 찾기','남은 질문: 내성은 왜 생길까']},
@@ -1231,15 +1228,15 @@ $('#copyLog').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.str
 $('#resetAll').onclick=e=>arm(e.currentTarget,'지금 기록이 모두 지워져요.','초기화',()=>{S=SEED();S.sid='ses_'+Math.random().toString(36).slice(2,8);save();sel=fresh=null;renderLog();toast('초기화했어요','ok');$('#resetAll').focus()});
 
 /* 라우팅 */
-const VIEWS=['home','find','my','new','creators','plan','log','graph','profile','senior','column']; /* 묻기(#ask)는 사용자 결정으로 뺌: 메뉴·탭·라우트에서 제외, 코드는 남겨 둠 */
+const VIEWS=['home','find','my','new','plan','log','graph','profile','senior','column']; /* 묻기(#ask)는 사용자 결정으로 뺌: 메뉴·탭·라우트에서 제외, 코드는 남겨 둠 */
 const TABS=['mine','open','ticket','mentor','notice']; /* 묻기 하위 메뉴: #ask/mine 처럼 씀 */
 let firstRoute=true,lastV=null;
-const ALIAS={'':'my',home:'my',intro:'home',seniors:'find',settings:'profile',univ:'profile'}; /* 홈은 내 탐구. 예전 소개 화면은 #intro */
+const ALIAS={'':'my',home:'my',intro:'home',seniors:'find',creators:'column',settings:'profile',univ:'profile'}; /* 홈은 내 탐구. 예전 소개 화면은 #intro */
 const route=()=>{if(!$('#sheet').hidden)sheetClose(true);zs=null;const [v00,sub]=location.hash.slice(1).split('/');const v0=ALIAS[v00]??v00,v=VIEWS.includes(v0)?v0:'my';const tab=v==='ask'?(TABS.includes(sub)?sub:'mine'):null;
 VIEWS.forEach(x=>$('#v-'+x).hidden=x!==v);document.querySelectorAll('#nav a,#tabbar a').forEach(a=>a.getAttribute('href')==='#'+(v==='new'||v==='graph'?'my':v==='profile'||v==='plan'?'settings':v==='senior'?'find':v)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
 if(tab){TABS.forEach(t=>$('#ask-'+t).hidden=t!==tab);document.querySelectorAll('#askNav a').forEach(a=>a.getAttribute('href')==='#ask/'+tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
 if(v!=='graph'){focus=null;sel=v==='my'?null:sel;$('#stL').hidden=$('#stR').hidden=$('#focusGo').hidden=true}
-log('page_view',tab?{view:v,tab}:{view:v});if(v==='find')renderSeniors();if(v==='profile'){renderProfile();renderUniv()}if(v==='senior')renderSenior(sub);if(v==='my'||v==='graph')renderMy();if(v==='log')renderLog();if(v==='ask')renderAsk(tab);if(v==='creators')renderCr();if(v==='home'){drawTree($('#heroSvg'),HERO,{fresh:'h4'});renderHome()}
+log('page_view',tab?{view:v,tab}:{view:v});if(v==='find')renderSeniors();if(v==='profile'){renderProfile();renderUniv()}if(v==='senior')renderSenior(sub);if(v==='my'||v==='graph')renderMy();if(v==='log')renderLog();if(v==='ask')renderAsk(tab);if(v==='column')renderCr();if(v==='home'){drawTree($('#heroSvg'),HERO,{fresh:'h4'});renderHome()}
 const sameView=v===lastV&&tab; /* 묻기 안에서 탭만 바뀌면 위로 올리지 않고 탭 제목으로 초점 */
 const hd=$(sameView?'#ask-'+tab+' h2':'#v-'+v+' h1');
 if(!sameView)window.scrollTo(0,0);else if(hd){const y=hd.getBoundingClientRect().top;if(y<80||y>innerHeight-60)hd.scrollIntoView({block:'start'})} /* 아래쪽 링크로 탭을 바꿨을 때만 탭 제목을 화면에 들임 */
