@@ -195,6 +195,7 @@ input,select,textarea{border-color:var(--line);font-size:16px}
 <!-- 내 탐구 -->
 <section id="v-my" hidden>
 <h1 tabindex="-1">내 탐구 이어가기</h1><p class="mute small">기록은 이 브라우저에만 저장돼요.</p>
+<div class="chips" style="margin-top:4px"><a class="btn ghost" href="#univ">목표 대학 설정</a><a class="btn ghost" href="#seniors">선배 탐구 경로 (견본)</a></div>
 <div id="myEmpty"></div>
 <div class="fig" id="myFig" style="margin-top:16px;min-height:360px"><svg id="mySvg" role="group" aria-label="내 탐구가 이어진 흐름"></svg></div>
 <div id="myStat"></div>
@@ -361,6 +362,31 @@ input,select,textarea{border-color:var(--line);font-size:16px}
 <p class="small mute">아래 노트는 화면 예시로 만든 견본이에요. 전공자 검토 전이에요.</p>
 <div class="grid3" id="labList"></div>
 <div id="crDetail"></div>
+<h2>데이터 칼럼</h2>
+<p class="small mute">운영자가 쓰는 견본 칼럼이에요. 실제 통계 수치는 기록이 충분히 쌓이면 제공해요.</p>
+<div class="grid3">
+<div class="card"><span class="tag">견본</span><h3>탐구는 보통 어떤 순서로 깊어질까</h3><p class="small">현상을 측정하는 탐구에서 시작해, 그 현상을 설명하는 기전으로 내려가고, 마지막에 수식이나 모델로 정리하는 흐름을 자주 볼 수 있어요. 이 순서가 정답은 아니에요. 내 질문이 어느 단계에 있는지 보는 데만 써 주세요.</p><p class="small mute">수치는 데이터가 쌓이면 제공해요.</p></div>
+<div class="card"><span class="tag">견본</span><h3>다른 과목과 이어 볼 때</h3><p class="small">한 과목에서 나온 질문을 다른 과목의 도구로 풀어 보면 탐구가 넓어져요. 예를 들어 생명과학 실험에서 나온 변화를 수학의 함수로 옮겨 보는 식이에요. 억지로 섞기보다 질문이 자연스럽게 요구할 때 이어 주세요.</p><p class="small mute">수치는 데이터가 쌓이면 제공해요.</p></div>
+</div>
+</section>
+
+<!-- 선배 탐구 경로 (견본) -->
+<section id="v-seniors" hidden>
+<h1 tabindex="-1">선배 탐구 경로</h1>
+<p>주제에서 시작해 어떤 학과, 어떤 대학으로 이어졌는지 경로로 보여 줘요.</p>
+<p class="note">모두 화면 예시로 만든 <b>견본</b>이에요. 실제 선배의 기록이 아니고, 이름과 학교는 넣지 않았어요.</p>
+<div class="chips" id="snChips" role="group" aria-label="주제"></div>
+<div id="snList"></div>
+</section>
+
+<!-- 목표 대학 -->
+<section id="v-univ" hidden>
+<h1 tabindex="-1">목표 대학 설정</h1>
+<p>대학과 학과를 고르면 공개된 권장 과목과 출처를 보여 주고, 내 탐구에 아직 나오지 않은 권장 과목만 짚어 줘요.</p>
+<label>대학·학과 찾기<input type="search" id="unQ" maxlength="20" placeholder="예: 화학, 약학, 연세"></label>
+<div class="chips" id="unList" role="group" aria-label="대학·학과" style="margin-top:8px"></div>
+<div id="unCard"></div>
+<p class="small mute">각 대학이 공개한 자료를 옮겼어요. 바뀔 수 있으니 출처 원문을 꼭 확인해 주세요. 면접 자료는 넣지 않았어요.</p>
 </section>
 
 <!-- 구독 -->
@@ -505,7 +531,7 @@ const NOTICES=[
 {id:'n3',title:'지난 학기 탐구 발표회 참가 모집',subj:'통합과학2',by:'과학 동아리 지도 선생님 (견본)',byTeacher:true,open:false,lex:['통계']}];
 
 /* 새 기능의 상태 기본값. 불러온 뒤와 SEED() 안에서 한 번씩 합침 */
-const DEF=()=>({consent:null,asks:[],tickets:[],bookings:[],runs:[],attach:[],interest:[],mentorDraft:null});
+const DEF=()=>({consent:null,target:null,asks:[],tickets:[],bookings:[],runs:[],attach:[],interest:[],mentorDraft:null});
 const SEED=()=>{const d=new Date();const ago=n=>new Date(d-n*864e5).toISOString();
 return {...DEF(),pid:'stu_'+Math.random().toString(36).slice(2,10),sid:null,
 reports:[
@@ -726,6 +752,41 @@ $('#back').onclick=()=>{s2.hidden=true;$('#step1').hidden=false;$('#v-new h1').f
 $('#confirm').onclick=()=>{if(pick>=0){pending.parent=c[pick].r.id;if(rel)pending.rel=rel;if(why.trim())pending.why=why.trim();log('link_selected',{report_id:pending.id,chosen_report_id:c[pick].r.id,rank:pick+1,rel:rel||null,has_why:!!why.trim()})}
 else log('link_skipped',{report_id:pending.id});
 S.reports.push(pending);fresh=pick>=0?pending.id:null;sel=pending.id;pending=null;save();f.reset();fillSubj();resetField();s2.hidden=true;$('#step1').hidden=false;location.hash='my';toast(fresh?'이어진 탐구 +1':'새 탐구로 저장했어요')}};paint()};
+
+/* 목표 대학: 대학 공개 자료(권장 과목·출처·연도). 원문 출처가 확인된 항목만 옮김 */
+const UNIV=[{"univ":"연세대학교","dept":"생명과학부","summary":"","courses":{"core":[],"recommended":["기하","미적분Ⅱ","생명과학(일반선택)","과학 진로선택 3과목 이상"]},"source":"https://www2.yonsei.ac.kr/entrance/plan/2028_guide.pdf","year":"2028학년도(2026.4. 발표)"},{"univ":"연세대학교","dept":"화학과","summary":"","courses":{"core":[],"recommended":["기하","미적분Ⅱ","화학(일반선택)","과학 진로선택 3과목 이상"]},"source":"https://www2.yonsei.ac.kr/entrance/plan/2028_guide.pdf","year":"2028학년도(2026.4. 발표)"},{"univ":"연세대학교","dept":"물리학과","summary":"","courses":{"core":[],"recommended":["기하","미적분Ⅱ","물리학(일반선택)","과학 진로선택 3과목 이상"]},"source":"https://www2.yonsei.ac.kr/entrance/plan/2028_guide.pdf","year":"2028학년도(2026.4. 발표)"},{"univ":"연세대학교","dept":"컴퓨터과학과","summary":"","courses":{"core":[],"recommended":["기하","미적분Ⅱ","과학 일반선택 자율선택(물리학·화학·생명과학·지구과학 중)","과학 진로선택 3과목 이상"]},"source":"https://www2.yonsei.ac.kr/entrance/plan/2028_guide.pdf","year":"2028학년도(2026.4. 발표)"},{"univ":"연세대학교","dept":"의예과","summary":"","courses":{"core":[],"recommended":["기하","미적분Ⅱ","생명과학(일반선택)","과학 진로선택 3과목 이상"]},"source":"https://www2.yonsei.ac.kr/entrance/plan/2028_guide.pdf","year":"2028학년도(2026.4. 발표)"},{"univ":"연세대학교","dept":"약학과","summary":"","courses":{"core":[],"recommended":["기하","미적분Ⅱ","생명과학 또는 화학(일반선택)","과학 진로선택 3과목 이상"]},"source":"https://www2.yonsei.ac.kr/entrance/plan/2028_guide.pdf","year":"2028학년도(2026.4. 발표)"},{"univ":"중앙대학교","dept":"생명과학과","summary":"","courses":{"core":[],"recommended":["미적분Ⅱ","생명과학","화학","진로선택: 물질과 에너지·화학 반응의 세계·세포와 물질대사·생물의 유전 中 2과목 이상"]},"source":"https://admission.cau.ac.kr/files/2026/CAU_2028_subjects.pdf","year":"2028학년도"},{"univ":"중앙대학교","dept":"화학과","summary":"","courses":{"core":[],"recommended":["미적분Ⅱ","화학, 물리학 또는 화학, 생명과학","진로선택: 물질과 에너지·화학 반응의 세계·세포와 물질대사·생물의 유전 中 2과목 이상"]},"source":"https://admission.cau.ac.kr/files/2026/CAU_2028_subjects.pdf","year":"2028학년도"},{"univ":"중앙대학교","dept":"소프트웨어학부","summary":"","courses":{"core":[],"recommended":["미적분Ⅱ","기하","물리학","역학과 에너지","전자기와 양자"]},"source":"https://admission.cau.ac.kr/files/2026/CAU_2028_subjects.pdf","year":"2028학년도"},{"univ":"중앙대학교","dept":"약학부·의학부","summary":"","courses":{"core":[],"recommended":["미적분Ⅱ","기하","생명과학","화학","진로선택: 물질과 에너지·화학 반응의 세계·세포와 물질대사·생물의 유전 中 3과목 이상"]},"source":"https://admission.cau.ac.kr/files/2026/CAU_2028_subjects.pdf","year":"2028학년도"}];
+const SUB_LEN=[...SUBJECTS].sort((a,b)=>b.length-a.length);
+const mentions=t=>{const f=[];for(const n of SUB_LEN)if(t.includes(n)){f.push(n);t=t.split(n).join('')}return f};
+const CAREER=SUBJ_GROUPS.find(g=>g[0]==='과학 진로 선택')[1];
+/* 권장 과목 한 줄을 내 탐구 과목과 맞댐: 'N과목 이상'이면 개수, 아니면 언급된 과목 중 하나라도 있으면 다룬 것으로 봄 */
+const recGap=(item,mine)=>{const n=+(item.match(/(\d)과목 이상/)||[])[1]||0,list=mentions(item),pool=list.length?list:/진로/.test(item)?CAREER:[];
+const have=pool.filter(x=>mine.has(x));if(!pool.length)return {item,ok:false,note:'직접 확인이 필요해요'};
+return n?{item,ok:have.length>=n,note:`${n}과목 중 ${have.length}과목이 내 탐구에 나와요`}:{item,ok:have.length>0,note:have.length?'':'내 탐구에 아직 없어요'}};
+console.assert(recGap('미적분Ⅱ',new Set(['미적분Ⅱ'])).ok&&!recGap('화학(일반선택)',new Set(['화학 반응의 세계'])).ok&&recGap('과학 진로선택 3과목 이상',new Set(['역학과 에너지','생물의 유전','세포와 물질대사'])).ok,'recGap');
+const renderUniv=()=>{const q=$('#unQ').value.trim(),t=S.target,hits=UNIV.filter(u=>!q||(u.univ+' '+u.dept).includes(q));
+$('#unList').innerHTML=hits.map(u=>`<button type="button" class="btn ghost" aria-pressed="${!!t&&t.univ===u.univ&&t.dept===u.dept}" data-u="${esc(u.univ)}" data-d="${esc(u.dept)}">${esc(u.univ)} ${esc(u.dept)}</button>`).join('')||'<p class="small mute">찾은 학과가 없어요. 지금은 일부 대학만 들어 있어요.</p>';
+$('#unList').querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{S.target={univ:b.dataset.u,dept:b.dataset.d};log('target_set',{});renderUniv()});
+const u=t&&UNIV.find(x=>x.univ===t.univ&&x.dept===t.dept);if(!u){$('#unCard').innerHTML=t?'':'<div class="card" style="margin-top:12px"><p class="mute" style="margin:0">아직 목표를 고르지 않았어요. 위에서 대학·학과를 골라 주세요.</p></div>';return}
+const mine=new Set(S.reports.filter(r=>!r.sample).map(r=>r.subject)),gaps=u.courses.recommended.map(x=>recGap(x,mine)).filter(g=>!g.ok);
+$('#unCard').innerHTML=`<div class="card" style="margin-top:12px"><h2 style="margin-top:0">${esc(u.univ)} ${esc(u.dept)}</h2>
+<h3>인재상 요지</h3><p class="small">${u.summary?esc(u.summary):'공식 자료에서 확인하지 못해 비워 뒀어요.'}</p>
+<h3>권장 과목</h3><ul class="small">${u.courses.recommended.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+<p class="small">출처: <a href="${esc(u.source)}" target="_blank" rel="noopener">${esc(u.univ)} 공개 자료</a><br>기준: ${esc(u.year)}</p>
+<h3>아직 안 다룬 권장 과목</h3>${!mine.size?'<p class="small mute">내 탐구가 아직 없어서 맞대 볼 수 없어요.</p>':gaps.length?`<ul class="small">${gaps.map(g=>`<li>${esc(g.item)}${g.note?` <span class="mute">(${esc(g.note)})</span>`:''}</li>`).join('')}</ul>`:'<p class="small">권장 과목이 모두 내 탐구에 한 번 이상 나왔어요.</p>'}
+<p class="small mute">내 탐구에 나온 과목만 맞댄 거예요. 실제로 들은 과목과 다를 수 있어요. 점수나 합격 가능성이 아니에요.</p>
+<button type="button" class="btn ghost" id="unClear">목표 지우기</button></div>`;
+$('#unClear').onclick=()=>{S.target=null;log('target_cleared',{});renderUniv()}};
+let unT;$('#unQ').addEventListener('input',()=>{clearTimeout(unT);unT=setTimeout(renderUniv,200)});
+/* 선배 탐구 경로: 실제 데이터가 없어 주제 목록으로 만든 견본 경로. 학교 이름은 넣지 않음 */
+const SENIOR=[{topics:['t10','t01','t07'],dept:'약학 계열',univ:'○○대학교'},{topics:['t05','t04','t09'],dept:'화학 계열',univ:'△△대학교'},{topics:['t08','t02'],dept:'생명과학 계열',univ:'□□대학교'},{topics:['t03','t08'],dept:'통계·데이터 계열',univ:'◇◇대학교'}];
+let snPick='';
+const renderSeniors=()=>{const tagsOf2=p=>[...new Set(p.topics.flatMap(id=>LIB.find(x=>x.id===id)?.tags||[]))],all=[...new Set(SENIOR.flatMap(tagsOf2))];
+$('#snChips').innerHTML=['',...all].map(k=>`<button type="button" class="btn ghost" data-sn="${esc(k)}" aria-pressed="${snPick===k}">${k?esc(k):'전체'}</button>`).join('');
+$('#snChips').querySelectorAll('[data-sn]').forEach(b=>b.onclick=()=>{snPick=b.dataset.sn;renderSeniors()});
+$('#snList').innerHTML=SENIOR.filter(p=>!snPick||tagsOf2(p).includes(snPick)).map(p=>`<section class="zone"><h2 class="zone-h">${esc(p.dept)} <span class="tag">견본</span></h2><ol class="tl">
+${p.topics.map((id,i)=>{const t=LIB.find(x=>x.id===id);return `<li class="tl-i"><span class="tl-b" aria-hidden="true"></span><div class="node" style="cursor:default"><span class="small mute">고${i+1} 탐구</span><span class="node-t">${esc(t.title)}</span><span class="node-g">${tg(t.subj)}</span></div></li>`}).join('')}
+<li class="tl-i"><span class="tl-b on" aria-hidden="true"></span><div class="node" style="cursor:default"><span class="small mute">학과</span><span class="node-t">${esc(p.dept)}</span></div></li>
+<li class="tl-i"><span class="tl-b on" aria-hidden="true"></span><div class="node" style="cursor:default"><span class="small mute">대학</span><span class="node-t">${esc(p.univ)} (견본)</span></div></li></ol></section>`).join('')};
 
 /* 크리에이터 (견본) */
 const CR=[{id:'c1',who:'뇌신경과학 전공 작가 (견본)',title:'카페인 한 잔에서 아데노신 수용체까지',tags:['생명과학','신경전달'],lex:['카페인','신경전달'],kind:'mech',steps:['심박수 측정에서 시작한 질문','왜 졸음이 사라질까: 수용체 차단 가설','문헌에서 수용체 결합 자료 찾기','남은 질문: 내성은 왜 생길까']},
@@ -960,13 +1021,13 @@ $('#copyLog').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.str
 $('#resetAll').onclick=e=>arm(e.currentTarget,'지금 기록이 모두 지워져요.','초기화',()=>{S=SEED();S.sid='ses_'+Math.random().toString(36).slice(2,8);save();sel=fresh=fc=null;fq='';renderLog();toast('초기화했어요');$('#resetAll').focus()});
 
 /* 라우팅 */
-const VIEWS=['home','find','my','new','creators','plan','log']; /* 묻기(#ask)는 사용자 결정으로 뺌: 메뉴·탭·라우트에서 제외, 코드는 남겨 둠 */
+const VIEWS=['home','find','my','new','creators','plan','log','seniors','univ']; /* 묻기(#ask)는 사용자 결정으로 뺌: 메뉴·탭·라우트에서 제외, 코드는 남겨 둠 */
 const TABS=['mine','open','ticket','mentor','notice']; /* 묻기 하위 메뉴: #ask/mine 처럼 씀 */
 let firstRoute=true,lastV=null;
 const route=()=>{const [v0,sub]=location.hash.slice(1).split('/');const v=VIEWS.includes(v0)?v0:'home';const tab=v==='ask'?(TABS.includes(sub)?sub:'mine'):null;
 VIEWS.forEach(x=>$('#v-'+x).hidden=x!==v);document.querySelectorAll('#nav a,#tabbar a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
 if(tab){TABS.forEach(t=>$('#ask-'+t).hidden=t!==tab);document.querySelectorAll('#askNav a').forEach(a=>a.getAttribute('href')==='#ask/'+tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
-log('page_view',tab?{view:v,tab}:{view:v});if(v==='find'){syncQ();renderFind()}if(v==='my')renderMy();if(v==='log')renderLog();if(v==='ask')renderAsk(tab);if(v==='creators')renderCr();if(v==='home'){drawTree($('#heroSvg'),HERO,{fresh:'h4'});renderHome()}
+log('page_view',tab?{view:v,tab}:{view:v});if(v==='find'){syncQ();renderFind()}if(v==='my')renderMy();if(v==='log')renderLog();if(v==='ask')renderAsk(tab);if(v==='creators')renderCr();if(v==='univ')renderUniv();if(v==='seniors')renderSeniors();if(v==='home'){drawTree($('#heroSvg'),HERO,{fresh:'h4'});renderHome()}
 const sameView=v===lastV&&tab; /* 묻기 안에서 탭만 바뀌면 위로 올리지 않고 탭 제목으로 초점 */
 const hd=$(sameView?'#ask-'+tab+' h2':'#v-'+v+' h1');
 if(!sameView)window.scrollTo(0,0);else if(hd){const y=hd.getBoundingClientRect().top;if(y<80||y>innerHeight-60)hd.scrollIntoView({block:'start'})} /* 아래쪽 링크로 탭을 바꿨을 때만 탭 제목을 화면에 들임 */
