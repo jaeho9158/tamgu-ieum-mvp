@@ -758,7 +758,9 @@ v=(e.clientY-yl)/Math.max(1,e.timeStamp-tl);yl=e.clientY;tl=e.timeStamp;sh.style
 const up=e=>{if(!dragging)return;dragging=false;const dy=new DOMMatrix(curT(sh)).m42;if(dy>sh.offsetHeight*.3||v>.5)sheetClose();else{anim(sh,{transform:'translateY(0)',opacity:1},260);anim(bk,{opacity:1},200)}};
 sh.addEventListener('pointerup',up);sh.addEventListener('pointercancel',up)}
 const isPhone=()=>true; /* 상세는 화면 크기와 상관없이 가운데 창으로 띄움 */
-const byId=id=>S.reports.find(r=>r.id===id);
+/* 내 기록이 하나라도 있으면 예시는 감춤(지우지 않음) */
+const shown=()=>{const m=S.reports.filter(r=>!r.sample);return m.length?m:S.reports};
+const byId=id=>shown().find(r=>r.id===id);
 const fmtD=iso=>{const d=new Date(iso);return `${d.getMonth()+1}월 ${d.getDate()}일`};
 const tg=t=>`<span class="tag">${esc(t)}</span>`,SMP=tg('견본');
 /* 단계 표시: 기호만으로 구분하지 않게 기호에 이름을 붙임 */
@@ -786,7 +788,7 @@ const attBtn=(b,k,id,off)=>{if(b)b.onclick=()=>{const on=togAtt(k,id);b.setAttri
 const jacc=(a,b)=>{const A=new Set(a),B=new Set(b);const i=[...A].filter(x=>B.has(x)).length;const u=new Set([...a,...b]).size;return u?i/u:0};
 const rTags=r=>tagsOf(r.title+' '+r.q+' '+r.body);
 const linkCands=nr=>{const nt=rTags(nr);const now=Date.now();
-return S.reports.filter(r=>r.id!==nr.id&&r.status==='done').map(r=>{const t=rTags(r);const shared=t.filter(x=>nt.includes(x));
+return S.reports.filter(r=>!r.sample&&r.id!==nr.id&&r.status==='done').map(r=>{const t=rTags(r);const shared=t.filter(x=>nt.includes(x));
 const sc=.6*jacc(nt,t)+.2*(r.subject===nr.subject?1:0)+.2*Math.max(0,1-(now-new Date(r.created))/(180*864e5));
 return {r,score:+sc.toFixed(3),shared}}).sort((a,b)=>b.score-a.score).slice(0,3)};
 const nextCands=r=>{const t=rTags(r);const done=new Set(S.reports.map(x=>x.title));
@@ -883,7 +885,7 @@ zs.id=id;tween(svg,zs.cur,tgt,()=>{tween.h=0})};
    노드는 제목·과목·관계·연결 이유만(React Flow 기본 노드 모양). 누르면 그 자리에서 펼침 */
 const REL={deep:'심화',wide:'확장',fuse:'융합'};
 const basesOf=r=>[r.parent,...(r.bases||[])].map(id=>byId(id)).filter(Boolean);
-const deepsOf=r=>S.reports.filter(x=>x.parent===r.id||(x.bases||[]).includes(r.id)).sort((a,b)=>a.created<b.created?-1:1);
+const deepsOf=r=>shown().filter(x=>x.parent===r.id||(x.bases||[]).includes(r.id)).sort((a,b)=>a.created<b.created?-1:1);
 const GRADE=r=>/^[123]-/.test(r.term||'')?'고'+r.term[0]:'학년 미정';
 const depthOf=(r,seen=new Set())=>{const p=byId(r.parent);return p&&!seen.has(p.id)?1+depthOf(p,seen.add(r.id)):1};
 const chainOf=r=>{const a=[r];for(let p=byId(r.parent);p&&!a.includes(p);p=byId(p.parent))a.unshift(p);return a};
@@ -900,7 +902,7 @@ const nodeHtml=r=>{const p=byId(r.parent),kids=S.reports.filter(x=>x.parent===r.
 return `<li class="tl-i"><span class="tl-b${open?' on':''}" aria-hidden="true"></span><button type="button" class="node${open?' on':''}" data-node="${esc(r.id)}" aria-expanded="${open}"><span class="node-t">${esc(r.title)}</span><span class="node-g">${tg(r.subject)}${r.sample?tg('예시'):''}${r.status==='plan'?tg('시작 전'):''}</span></button>${open&&!isPhone()?'<div id="detail" class="node-body"></div>':''}</li>`};
 const hRow=(r,main)=>`<li><button type="button" class="hrow" data-open="${esc(r.id)}"><b>${esc(main)}</b><span class="small mute">${esc(r.title===main?r.subject:r.title)}</span><span class="small mute hdate">${esc(fmtD(r.created))}</span></button></li>`;
 const myTarget=()=>S.target&&UNIV.find(x=>x.univ===S.target.univ&&x.dept===S.target.dept);
-const homeSum=()=>{const mine=S.reports.filter(r=>!r.sample),recent=(mine.length?mine:S.reports).slice().sort((a,b)=>a.created<b.created?1:-1),u=myTarget(),subs=new Set(mine.map(r=>r.subject)),gaps=u?u.courses.recommended.map(x=>recGap(x,subs)).filter(g=>!g.ok):[];
+const homeSum=()=>{const mine=S.reports.filter(r=>!r.sample),recent=shown().slice().sort((a,b)=>a.created<b.created?1:-1),u=myTarget(),subs=new Set(mine.map(r=>r.subject)),gaps=u?u.courses.recommended.map(x=>recGap(x,subs)).filter(g=>!g.ok):[];
 const acts=recent.slice(0,3).map(r=>[r.acts?.[0]||r.title,r]), /* 활동을 안 적은 보고서도 최근 활동에 남게 */qs=recent.filter(r=>r.q).slice(0,3),iq=mine.reduce((n,r)=>n+((r.pf?.qs||'').split('\n').filter(Boolean).length),0);
 return `${u?`<div class="card hcard"><h2>목표 대학</h2><p style="margin:0"><b>${esc(u.univ)} ${esc(u.dept)}</b></p><p class="small" style="margin:4px 0 0"><span class="mute">인재상</span> ${u.summary?esc(u.summary):'대학이 공개한 자료에 아직 없어요.'}</p>${mine.length?`<p class="small" style="margin:4px 0 0"><span class="mute">아직 안 다룬 권장 과목</span> ${gaps.length?gaps.map(g=>esc(g.item)).join(', '):'없어요'}</p>`:''}</div>`:''}
 ${acts.length?`<div class="card hcard"><h2>최근 활동</h2><ul class="hl">${acts.map(([a,r])=>hRow(r,a)).join('')}</ul></div>`:''}
@@ -908,8 +910,8 @@ ${qs.length?`<div class="card hcard"><h2>내 질문</h2><ul class="hl">${qs.map(
 $('#myHome').onclick=e=>{const b=e.target.closest('[data-open]');if(!b)return;focus=sel=b.dataset.open;fresh=null;location.hash='graph'};
 const renderMy=()=>{const mine=S.reports.filter(r=>!r.sample);$('#myHome').innerHTML=homeSum();
 $('#myHint').textContent=mine.length?'기록은 이 브라우저에만 저장돼요.':'지금은 예시를 보여 주고 있어요. 오른쪽 위에서 보고서를 올리면 내 기록으로 바뀌어요.';
-$('#myStat').innerHTML=myStatus(S.reports);
-drawTree($('#mySvg'),S.reports,{sel:sel||focus,fresh,bands:true,click:gClick});
+$('#myStat').innerHTML=myStatus(shown());
+drawTree($('#mySvg'),shown(),{sel:sel||focus,fresh,bands:true,click:gClick});
 const r=byId(sel),host=$('#myDetailHost');host.innerHTML=r&&isPhone()?'<div id="detail"></div>':''; /* 휴대폰: 노드 펼침은 바텀 시트로 */
 setArrows(sel||focus);zoomTo(sel||focus);
 if(!r){if(sheetHost===host)sheetClose();return}
@@ -924,7 +926,7 @@ const panel={body:()=>`${r.body?`<p class="small clamp6">${esc(r.body)}</p>`:''}
 chk:()=>`${d.map(x=>chk(...x)).join('')}<p class="small mute" style="margin:6px 0 0">글에 들어간 낱말만 보고 표시해요. 평가가 아니에요.</p>`,
 memo:()=>`${byId(r.parent)?`<div class="seg" role="radiogroup" aria-label="이전 탐구와의 관계">${Object.entries(REL).map(([k,l])=>`<label class="row"><input type="radio" name="pfRel" value="${k}" ${r.rel===k?'checked':''}> ${l}</label>`).join('')}</div><label>연결 이유<input id="pfWhy" maxlength="60" value="${esc(r.why||'')}"></label>`:''}
 <label>다음 방향<input id="pfNext" maxlength="60" value="${esc(pf.next||'')}"></label><label>면접 예상 질문 (한 줄에 하나)<textarea id="pfQs" style="min-height:64px" placeholder="예: 반감기 값을 어디서 가져왔나요?">${esc(pf.qs||'')}</textarea></label>
-${(()=>{const can=S.reports.filter(x=>x.id!==r.id&&!basesOf(r).includes(x)&&!deepsOf(r).includes(x));return can.length?`<label>기초 탐구 더 잇기 (여러 탐구에서 나왔다면)<span class="row" style="flex-wrap:nowrap"><select id="addBase"><option value="">고르지 않음</option>${can.map(x=>`<option value="${esc(x.id)}">${esc(x.title)}</option>`).join('')}</select></span></label>`:''})()}
+${(()=>{const can=shown().filter(x=>x.id!==r.id&&!basesOf(r).includes(x)&&!deepsOf(r).includes(x));return can.length?`<label>기초 탐구 더 잇기 (여러 탐구에서 나왔다면)<span class="row" style="flex-wrap:nowrap"><select id="addBase"><option value="">고르지 않음</option>${can.map(x=>`<option value="${esc(x.id)}">${esc(x.title)}</option>`).join('')}</select></span></label>`:''})()}
 <button type="button" class="btn acc" id="pfSave" style="width:100%;justify-content:center">메모 저장</button><p class="small mute" style="margin:4px 0 0">내가 직접 적는 칸이에요. 이 브라우저에만 저장돼요.</p>`,
 next:()=>`${nc.map((c,i)=>`<div class="nxr"><div><span class="small mute">${esc(c.x.subj)}</span><br><b class="small">${esc(c.x.title)}</b></div><div class="row" style="flex-wrap:nowrap"><button class="btn" data-start="${c.x.id}" data-rank="${i+1}">시작</button><button class="btn ghost" data-save="${c.x.id}" data-rank="${i+1}">${S.saved.includes(c.x.id)?'찜함':'찜'}</button></div></div>`).join('')}<a class="small" href="#plan" id="applyWait">1:1 탐구 흐름 설계 대기 신청 ›</a>`};
 $('#detail').innerHTML=`<div class="fnav">${basesOf(r).map(t=>`<button type="button" class="btn ghost" data-go="${esc(t.id)}">‹ 기초: ${esc(t.title)}</button>`).join('')}${deepsOf(r).map(t=>`<button type="button" class="btn ghost" data-go="${esc(t.id)}">심화: ${esc(t.title)} ›</button>`).join('')}</div>
@@ -985,7 +987,7 @@ log('report_submitted',{report_id:pending.id,subject:pending.subject,term:pendin
 renderStep2()};
 const renderStep2=()=>{const c=linkCands(pending);let pick=c.length?0:-1,rel='',why='';
 $('#step1').hidden=true;const s2=$('#step2');s2.hidden=false;upStep(3);
-const paint=(focusIdx)=>{s2.innerHTML=`<h1 tabindex="-1">어느 탐구에서 이어졌나요?</h1><p id="candDesc">“${esc(pending.title)}”과 가장 가까운 이전 탐구예요. 하나를 고르거나 새로 시작해요.</p>
+const paint=(focusIdx)=>{s2.innerHTML=`<h1 tabindex="-1">어느 탐구에서 이어졌나요?</h1><p id="candDesc">${c.length?`“${esc(pending.title)}”과 가장 가까운 이전 탐구예요. 하나를 고르거나 새로 시작해요.`:'아직 이어 붙일 내 탐구가 없어요. 첫 탐구로 저장해요.'}</p>
 <div role="radiogroup" aria-labelledby="candDesc">
 ${c.map((x,i)=>`<button type="button" class="cand" role="radio" data-i="${i}" aria-checked="${pick===i}" aria-pressed="${pick===i}" tabindex="${pick===i?0:-1}"><span class="rank">${i+1}</span><span><span class="small mute">${esc(x.r.subject)} ${x.r.sample?tg('예시'):''}</span><br><b>${esc(x.r.title)}</b><br><span class="small">${x.shared.length?'겹치는 개념: '+x.shared.map(esc).join(', '):'같은 과목 또는 최근 탐구'}</span></span></button>`).join('')}
 <button type="button" class="cand" role="radio" data-i="-1" aria-checked="${pick===-1}" aria-pressed="${pick===-1}" tabindex="${pick===-1?0:-1}"><span class="rank">0</span><span><b>이어진 탐구 없음</b><br><span class="small">새 탐구로 시작해요</span></span></button>
@@ -1067,7 +1069,7 @@ $('#snBody').innerHTML=`<h2>플로우</h2><ol class="flow">${ns.map(r=>`<li><spa
 drawSenior()};
 const renderProfile=()=>{const u=myTarget(),mine=S.reports.some(r=>!r.sample);
 $('#pfHead').innerHTML=`<div class="card"><p class="small mute" style="margin:0">목표 대학</p><p style="margin:2px 0 12px"><b>${u?esc(u.univ+' '+u.dept):'아직 정하지 않았어요'}</b></p><a class="btn" href="#univ" style="width:100%;justify-content:center">프로필 설정</a></div>${mine?'':'<p class="small mute">예시 탐구 기준이에요.</p>'}`;
-drawTree($('#pfSvg'),S.reports,{bands:true,click:id=>{focus=sel=id;fresh=null;location.hash='graph'}})};
+drawTree($('#pfSvg'),shown(),{bands:true,click:id=>{focus=sel=id;fresh=null;location.hash='graph'}})};
 
 /* 크리에이터 (견본) */
 const CR=[{id:'c1',who:'뇌신경과학 전공 작가 (견본)',title:'카페인 한 잔에서 아데노신 수용체까지',tags:['생명과학','신경전달'],lex:['카페인','신경전달'],kind:'mech',steps:['심박수 측정에서 시작한 질문','왜 졸음이 사라질까: 수용체 차단 가설','문헌에서 수용체 결합 자료 찾기','남은 질문: 내성은 왜 생길까']},
@@ -1104,10 +1106,10 @@ const n=NOTES.find(x=>x.id===a.id);return n?{title:n.title,text:n.title+'\n'+n.s
 const attStat=()=>{const it=S.attach.map(attItem).filter(Boolean);$('#attStatus').textContent=`붙인 자료 ${it.length}개`+(it.length?': '+it.map(x=>x.title+(x.src==='예시 탐구'?' (예시)':'')).join(', '):'')};
 const renderMine=()=>{S.attach=S.attach.filter(attItem); /* 지워진 탐구·저장 해제된 주제는 뺌 */
 const grp=(label,k,rows)=>rows.length?`<fieldset><legend>${label}</legend>${rows.map(([id,t,tag])=>`<label class="row"><input type="checkbox" data-k="${k}" value="${esc(id)}"${isAtt(k,id)?' checked':''}> <span>${esc(t)} ${tag}</span></label>`).join('')}</fieldset>`:'';
-$('#attBox').innerHTML=grp('내 탐구','r',S.reports.filter(r=>r.body).map(r=>[r.id,r.title,r.sample?tg('예시'):'']))+grp('저장한 주제','t',S.saved.map(id=>LIB.find(x=>x.id===id)).filter(Boolean).map(x=>[x.id,x.title,'']))+grp('노트','n',NOTES.map(n=>[n.id,n.title,SMP]));
-$('#attAll').hidden=!S.reports.some(r=>r.sample&&r.body);attStat()};
+$('#attBox').innerHTML=grp('내 탐구','r',shown().filter(r=>r.body).map(r=>[r.id,r.title,r.sample?tg('예시'):'']))+grp('저장한 주제','t',S.saved.map(id=>LIB.find(x=>x.id===id)).filter(Boolean).map(x=>[x.id,x.title,'']))+grp('노트','n',NOTES.map(n=>[n.id,n.title,SMP]));
+$('#attAll').hidden=!shown().some(r=>r.sample&&r.body);attStat()};
 $('#attBox').onchange=e=>{togAtt(e.target.dataset.k,e.target.value);attStat()};
-$('#attAll').onclick=()=>{S.reports.filter(r=>r.sample&&r.body&&!isAtt('r',r.id)).forEach(r=>togAtt('r',r.id));renderMine()};
+$('#attAll').onclick=()=>{shown().filter(r=>r.sample&&r.body&&!isAtt('r',r.id)).forEach(r=>togAtt('r',r.id));renderMine()};
 /* 묻는 말과 답은 저장도 기록도 하지 않음. 이벤트에는 종류와 개수만 */
 const runAsk=(mode,q)=>{const items=S.attach.map(attItem).filter(Boolean),a=answer(mode,items,q),no=$('#askNone');
 no.textContent=a.state==='none'?'붙인 자료가 없어요. 위에서 자료를 먼저 골라 주세요.':'';no.hidden=a.state!=='none';
@@ -1227,14 +1229,14 @@ if(!sameView)window.scrollTo(0,0);else if(hd){const y=hd.getBoundingClientRect()
 if(!firstRoute)hd?.focus({preventScroll:true});firstRoute=false;lastV=v};
 $('#focusGo').onclick=()=>{if(focus){sel=focus;renderMy()}};
 $('#myFig').addEventListener('click',e=>{if(!e.target.closest('g[data-id]')&&focus&&!sel){focus=null;renderMy()}}); /* 그래프 빈 곳을 누르면 확대에서 나옴 */
-const myRO=new ResizeObserver(()=>{if($('#v-graph').hidden)return;drawTree($('#mySvg'),S.reports,{sel:sel||focus,fresh,bands:true,click:gClick});zoomTo(sel||focus)});myRO.observe($('#myFig'));
+const myRO=new ResizeObserver(()=>{if($('#v-graph').hidden)return;drawTree($('#mySvg'),shown(),{sel:sel||focus,fresh,bands:true,click:gClick});zoomTo(sel||focus)});myRO.observe($('#myFig'));
 /* 올리기 단계: 1 기본 → 2 내용 → 3 잇기(step2) */
 const upStep=n=>{const k=n>=3?2:1;$('#upSteps').querySelectorAll('li').forEach((li,i)=>{li.classList.toggle('done',i<k-1);i===k-1?li.setAttribute('aria-current','step'):li.removeAttribute('aria-current')})}; /* 올리기는 한 화면: 파일·내용을 함께 보여 주고 단계는 적기→잇기 둘만 */
 $('#upNext').onclick=()=>{$('#autoNote').hidden=true;upStep(2);log('upload_step',{step:2});f.title.focus();if(fieldPick.source!=='user')runClassify()};
 $('#upBack').onclick=()=>{upStep(1);f.file.focus()};
 f.addEventListener('reset',()=>upStep(1));
 /* 홈: 이어서 하기 카드 */
-const renderHome=()=>{const r=S.reports.find(x=>x.status==='plan')||S.reports[S.reports.length-1];$('#homeCont').innerHTML=r?`<div class="card"><p class="small mute" style="margin:0">이어서 하기</p><h3 style="margin:4px 0">${esc(r.title)}</h3><p class="small mute">${esc(r.subject)} ${r.sample?tg('예시'):''}${r.status==='plan'?' '+tg('시작 전'):''}</p><a class="btn acc" href="#my" id="homeGo">내 탐구에서 열기</a></div>`:'';if(r)$('#homeGo').onclick=()=>{sel=r.id}};
+const renderHome=()=>{const r=shown().find(x=>x.status==='plan')||shown()[shown().length-1];$('#homeCont').innerHTML=r?`<div class="card"><p class="small mute" style="margin:0">이어서 하기</p><h3 style="margin:4px 0">${esc(r.title)}</h3><p class="small mute">${esc(r.subject)} ${r.sample?tg('예시'):''}${r.status==='plan'?' '+tg('시작 전'):''}</p><a class="btn acc" href="#my" id="homeGo">내 탐구에서 열기</a></div>`:'';if(r)$('#homeGo').onclick=()=>{sel=r.id}};
 addEventListener('hashchange',route);route();
 $('#fav').href='data:image/svg+xml,'+encodeURIComponent($('.mark').outerHTML); /* 아이콘은 머리 로고를 그대로 씀 */
 }
