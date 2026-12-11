@@ -481,7 +481,7 @@ main p,main li{text-wrap:pretty}main p{margin-bottom:clamp(var(--s3),1.1vw,var(-
 <p id="upFieldErr" class="err" role="alert" hidden>분야를 하나 이상 골라 주십시오.</p>
 <div><span id="upSubjL" style="font-weight:500">과목</span><div id="upSubjBox" aria-labelledby="upSubjL"></div><select name="subject" hidden></select></div>
 <div class="two">
-<label>단원 (교과서에 적힌 대로)<input name="unit" maxlength="40" placeholder="예: 반응 속도"></label>
+<label>단원<select id="unitSel"></select><input name="unit" maxlength="40" placeholder="교과서에 적힌 단원 이름" hidden></label>
 <label>학년·학기<select name="term"><option>1-1</option><option>1-2</option><option selected>2-1</option><option>2-2</option><option>3-1</option></select></label>
 </div>
 <div class="row" id="upGo"><button class="btn acc">다음: 이전 탐구와 잇기</button><button type="button" class="btn ghost" id="upBack" hidden>이전</button></div>
@@ -664,6 +664,8 @@ const CAT={공통:['통합과학1','통합과학2','과학탐구실험1','과학
 정보:['정보','인공지능 기초','데이터 과학']};
 console.assert(Object.values(CAT).flat().length===SUBJ_GROUPS.flatMap(g=>g[1]).length&&SUBJ_GROUPS.flatMap(g=>g[1]).every(x=>Object.values(CAT).flat().includes(x)),'CAT');
 const catOf=x=>Object.keys(CAT).find(c=>CAT[c].includes(x))||'';
+/* 2022 개정 교육과정 공식 문서에서 뽑은 과목별 단원(engram-ml/data/standards.json, 단원 이름만). 없는 과목·단원은 직접 입력 */
+const UNITS={"물리학":["힘과 에너지","전기와 자기","빛과 물질"],"화학":["화학의 언어","물질의 구조와 성질","화학 평형","역동적인 화학 반응"],"생명과학":["생명 시스템의 구성","항상성과 몸의 조절","생명의 연속성과 다양성"],"지구과학":["대기와 해양의 상호작용","지구의 역사와 한반도의 암석","태양계 천체와 별과 우주의 진화"],"역학과 에너지":["시공간과 운동","열과 에너지","탄성파와 소리"],"전자기와 양자":["전자기적 상호작용","빛과 정보 통신","양자와 미시세계"],"물질과 에너지":["물질의 세 가지 상태","용액의 성질","화학 변화의 자발성","반응 속도"],"화학 반응의 세계":["산 염기 평형","산화⋅환원 반응","탄소 화합물과 반응"],"세포와 물질대사":["세포","물질대사와 에너지","세포호흡과 광합성"],"생물의 유전":["유전자와 유전물질","유전자의 발현","생명공학기술"],"지구시스템과학":["지구 탄생과 생동하는 지구","해수의 운동","강수 과정과 대기의 운동"],"행성우주과학":["우주탐사와 행성계","태양과 별의 관측","은하와 우주"],"과학의 역사와 문화":["과학과 문명의 탄생과 통합","변화하는 과학과 세계","과학과 인류의 미래"],"기후변화와 환경생태":["기후와 환경생태의 특성","기후위기와 환경생태 변화","기후위기에 대응하는 우리의 노력"],"융합과학 탐구":["융합과학 탐구의 이해","융합과학 탐구의 과정","융합과학 탐구의 전망"],"대수":["지수함수와 로그함수","삼각함수","수열"],"미적분Ⅰ":["함수의 극한과 연속","미분","적분"],"확률과 통계":["확률","통계"],"미적분Ⅱ":["수열의 극한","미분법"],"기하":["이차곡선","공간도형과 공간좌표","벡터"],"경제 수학":["수와 경제","함수와 경제","행렬과 경제","미분과 경제"],"인공지능 수학":["텍스트 데이터 처리","이미지 데이터 처리","예측과 최적화"],"직무 수학":["수와 연산","변화와 관계","도형과 측정","자료와 가능성"],"수학과 문화":["예술과 수학","생활과 수학","사회와 수학","환경과 수학"],"실용 통계":["통계와 통계적 문제","자료의 수집과 정리","자료의 분석","통계적 탐구"],"수학과제 탐구":["과제 탐구의 이해","과제 탐구의 방법과 절차","과제 탐구의 실행 및 평가"],"정보":["컴퓨팅 시스템","데이터","알고리즘과 프로그래밍","인공지능","디지털 문화"],"인공지능 기초":["인공지능의 이해","인공지능과 학습","인공지능의 사회적 영향","인공지능 프로젝트"],"데이터 과학":["데이터 과학의 이해","데이터 준비와 분석","데이터 모델링과 평가","데이터 과학 프로젝트"]};
 const subjChips=(sel,box,{all=false}={})=>{let cat=catOf(sel.value);
 const chip=(v,l,on,k)=>`<button type="button" class="btn ghost" data-${k}="${esc(v)}" aria-pressed="${on}">${esc(l)}</button>`;
 const paint=()=>{box.innerHTML=`<div class="chips" role="group" aria-label="과목 분류">${all?chip('','전체',!sel.value&&!cat,'cat'):''}${Object.keys(CAT).map(c=>chip(c,c,c===cat,'cat')).join('')}</div>`
@@ -1142,8 +1144,11 @@ const f=$('#f');
 let lastSubj='';try{lastSubj=localStorage.getItem('tgieum.lastSubj')||''}catch(e){}
 const fillSubj=()=>{f.subject.innerHTML=subjOptions();if(SUBJECTS.includes(lastSubj))f.subject.value=lastSubj;delete f.subject.dataset.picked;upSubj?.sync()};
 let upSubj=null;fillSubj();upSubj=subjChips(f.subject,$('#upSubjBox'));
+const unitSync=()=>{const us=UNITS[f.subject.value]||[],sel=$('#unitSel');sel.innerHTML='<option value="">단원 고르기</option>'+us.map(u=>`<option>${esc(u)}</option>`).join('')+'<option value="__own">직접 입력</option>';sel.hidden=!us.length;f.unit.value='';f.unit.hidden=!!us.length}; /* 과목을 바꾸면 단원 초기화 */
+$('#unitSel').onchange=e=>{const v=e.target.value;f.unit.hidden=v!=='__own';f.unit.value=v==='__own'?'':v;if(v==='__own')f.unit.focus()};
+f.subject.addEventListener('change',unitSync);unitSync();
 f.subject.addEventListener('change',()=>{f.subject.dataset.picked='1';lastSubj=f.subject.value;try{localStorage.setItem('tgieum.lastSubj',lastSubj)}catch(e){}});
-$('#fillEx').onclick=()=>{f.title.value='카탈레이스는 어떤 조건에서 과산화수소를 가장 빨리 분해할까?';f.subject.value='화학 반응의 세계';upSubj.sync();f.unit.value='반응 속도';convMd='감자 추출액에 과산화수소를 넣고 1분 동안 생긴 기체 부피를 쟀다. 37℃, pH 7에서 가장 많았다. 효소 반응 속도는 온도와 pH에 따라 달라졌다.';upStep(2)};
+$('#fillEx').onclick=()=>{f.title.value='카탈레이스는 어떤 조건에서 과산화수소를 가장 빨리 분해할까?';f.subject.value='물질과 에너지';upSubj.sync();unitSync();$('#unitSel').value='반응 속도';f.unit.value='반응 속도';convMd='감자 추출액에 과산화수소를 넣고 1분 동안 생긴 기체 부피를 쟀다. 37℃, pH 7에서 가장 많았다. 효소 반응 속도는 온도와 pH에 따라 달라졌다.';upStep(2)};
 let pending=null;
 /* 분야: 파일(기기 안에서 변환)·제목·질문·본문으로 자동 선택, 사용자가 빼거나 더함. 변환한 글은 분류에만 쓰고 저장하지 않음 */
 let fieldPick,convMd='',convSeq=0,autoVals={}; /* autoVals: 지난번 파일에서 자동으로 채운 값 */
@@ -1163,7 +1168,7 @@ const autoFill=md=>{const ls=md.split('\n').filter(x=>!/^\s*#/.test(x)).map(x=>x
 const h=(md.match(/^#{1,2}\s+(.+)$/m)||[])[1],title=(h||ls[0]||'').replace(/[*_`]/g,'').trim().slice(0,80);
 const sent=ls.flatMap(x=>x.split(/(?<=[.?!。])\s+/)),q=sent.find(x=>/\?$/.test(x)&&x.length<=140)||sent.find(x=>/(궁금|알아보|확인하|목적)/.test(x)&&x.length<=140)||'';
 const set=(el,k,v)=>{const cur=el.value.trim();if(!cur||cur===(autoVals[k]||''))el.value=v;autoVals[k]=v};set(f.title,'title',(h||q||ls[0]||'').replace(/[*_`]/g,'').trim().slice(0,140)); /* 탐구 주제 = 파일 제목, 없으면 질문 문장. 비었거나 지난번 자동값 그대로일 때만 새 파일 값으로 */
-if(!f.subject.dataset.picked){f.subject.value='';upSubj.sync()} /* 과목은 학생이 고름(학생이 고른 분야로만 좁힘). 직접 고른 과목은 그대로 */};
+if(!f.subject.dataset.picked){f.subject.value='';upSubj.sync();unitSync()} /* 과목은 학생이 고름(학생이 고른 분야로만 좁힘). 직접 고른 과목은 그대로 */};
 const isRecord=n=>/생활기록부|학생부|생기부/.test(n);
 const normT=t=>String(t||'').normalize('NFC').replace(/[\u200B-\u200D\u2060\uFEFF]/g,'');
 const isRecordText=t=>(t=normT(t),true)&&/학교\s*생활\s*기록부|세부\s*능력\s*및\s*특기\s*사항|창의적\s*체험\s*활동\s*상황|행동\s*특성\s*및\s*종합\s*의견|교과\s*학습\s*발달\s*상황|봉사\s*활동\s*실적/.test(t); /* shortcut: 학생부 서식 낱말만 보는 검사라 놓치는 경우가 있음, 실제 서비스 전 사람 검수로 보완 */
@@ -1201,7 +1206,7 @@ if(focusIdx!==undefined)s2.querySelector(`.cand[data-i="${focusIdx}"]`)?.focus()
 $('#back').onclick=()=>{s2.hidden=true;$('#step1').hidden=false;$('#v-new h1').focus()};
 $('#confirm').onclick=()=>{if(pick>=0){pending.parent=c[pick].r.id;if(rel)pending.rel=rel;if(why.trim())pending.why=why.trim();log('link_selected',{report_id:pending.id,chosen_report_id:c[pick].r.id,rank:pick+1,rel:rel||null,has_why:!!why.trim()})}
 else log('link_skipped',{report_id:pending.id});
-S.reports.push(pending);fresh=pick>=0?pending.id:null;pendingFocus=pending.id;sel=null;pending=null;save();f.reset();fillSubj();resetField();s2.hidden=true;$('#step1').hidden=false;location.hash='my';toast(fresh?'이어진 탐구 +1':'새 탐구로 저장했습니다','ok')}};paint()};
+S.reports.push(pending);fresh=pick>=0?pending.id:null;pendingFocus=pending.id;sel=null;pending=null;save();f.reset();fillSubj();unitSync();resetField();s2.hidden=true;$('#step1').hidden=false;location.hash='my';toast(fresh?'이어진 탐구 +1':'새 탐구로 저장했습니다','ok')}};paint()};
 
 /* 목표 대학: 대학 공개 자료(권장 과목·출처·연도). 원문 출처가 확인된 항목만 옮김 */
 /* 대학 데이터 v2(원문 대조, 2026-12-12): 권장 과목을 공식 PDF와 맞춘 학과만. 원문이 없는 대학·학과는 넣지 않아 "원문 미확인"으로 보임. match는 학과 목록(univ-majors) 이름과 잇는 별칭, talent는 원문 인재상(지금 0개) */
