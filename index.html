@@ -325,7 +325,6 @@ h1,h2,h3{font-weight:700;letter-spacing:-.02em}
 <h1 tabindex="-1">탐구 흐름</h1>
 <div class="fig" id="myFig" aria-describedby="gLeg"><svg id="mySvg" role="group" aria-label="내 탐구가 이어진 흐름"></svg></div>
 <p class="glegend" id="gLeg"><span><i></i>이어받은 탐구</span><span><i class="d"></i>같은 개념을 다룬 탐구</span><span>이름을 누르면 확대, 한 번 더 누르면 자세히 보여요</span></p>
-<details class="treed"><summary>학년별 목록으로 보기</summary><div id="myTree"></div></details>
 </section>
 
 <!-- 올리기 -->
@@ -870,13 +869,10 @@ return `<div class="card hcard"><h2>목표 대학</h2>${u?`<p style="margin:0"><
 <div class="card hcard"><h2>내 질문</h2>${qs.length?`<ul class="hl">${qs.map(r=>`<li>${esc(r.q)}</li>`).join('')}</ul>`:'<p class="small mute" style="margin:0">탐구마다 적은 질문이 여기 모여요.</p>'}${iq?`<p class="small mute" style="margin:6px 0 0">면접 예상 질문 ${iq}개를 메모에 적어 뒀어요.</p>`:''}${!mine.length&&showSample?'<p class="small mute" style="margin:6px 0 0">예시 탐구 기준이에요.</p>':''}</div>`};
 const renderMy=()=>{$('#myHome').innerHTML=homeSum();const mine=S.reports.filter(r=>!r.sample),hide=!mine.length&&!showSample; /* 내 기록이 없으면 빈 상태: 시작 버튼 하나, 예시는 접어 둠 */
 $('#myEmpty').innerHTML=mine.length?'':`<div class="card"><h2 style="margin-top:0">아직 내 탐구가 없어요</h2><p>내가 쓴 보고서를 올리거나, 주제 하나를 골라 시작해 보세요.</p><div class="row"><a class="btn acc" href="#new">보고서 올리기</a><a class="btn ghost" href="#find">주제 하나 골라 시작</a><button type="button" class="btn ghost" id="sampleTog" aria-expanded="${showSample}">${showSample?'예시 접기':'예시 탐구 보기'}</button></div></div>`;
-if(!sel)$('#mySvg').style.transform='';$('#toGraph').hidden=$('#myFig').hidden=$('#gLeg').hidden=$('.treed').hidden=$('#myStat').hidden=hide;if($('#sampleTog'))$('#sampleTog').onclick=()=>{showSample=!showSample;renderMy()};if(hide)return;
+if(!sel)$('#mySvg').style.transform='';$('#toGraph').hidden=$('#myFig').hidden=$('#gLeg').hidden=$('#myStat').hidden=hide;if($('#sampleTog'))$('#sampleTog').onclick=()=>{showSample=!showSample;renderMy()};if(hide)return;
 if(myAuto&&!byId(sel)&&S.reports.length)sel=S.reports.reduce((m,r)=>r.created>m.created?r:m).id;myAuto=false; /* 처음 한 번만 최근 탐구를 펼쳐 둠. 접으면 접힌 채로 */
 $('#myStat').innerHTML=myStatus(S.reports);
 drawTree($('#mySvg'),S.reports,{sel:sel||focus,fresh,bands:true,click:gClick});
-const zones=['고1','고2','고3','학년 미정'].map(g=>[g,S.reports.filter(r=>GRADE(r)===g).sort((a,b)=>a.created<b.created?-1:1)]).filter(z=>z[1].length);
-$('#myTree').innerHTML=zones.map(([g,rs])=>`<section class="zone"><h2 class="zone-h">${g} <span class="small mute">${rs.length}개</span></h2><ol class="tl">${rs.map(nodeHtml).join('')}</ol></section>`).join('');
-$('#myTree').querySelectorAll('[data-node]').forEach(b=>b.onclick=()=>{sel=sel===b.dataset.node?null:b.dataset.node;renderMy();if(!isPhone())$(`[data-node="${CSS.escape(b.dataset.node)}"]`)?.focus()});
 const r=byId(sel),host=$('#myDetailHost');host.innerHTML=r&&isPhone()?'<div id="detail"></div>':''; /* 휴대폰: 노드 펼침은 바텀 시트로 */
 setArrows(sel?null:focus);zoomTo(sel||focus);
 if(!r){if(sheetHost===host)sheetClose();return}
