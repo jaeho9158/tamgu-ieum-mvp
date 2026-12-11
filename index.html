@@ -374,6 +374,8 @@ main p,main li{text-wrap:pretty}main p{margin-bottom:clamp(10px,1.1vw,16px)}
 
 
 <!-- 설정: 계정·목표 대학·보호자 동의·기록 관리 -->
+<!-- TODO(수정 7): 대학은 전국인데 권장 과목은 연세대·중앙대 일부뿐이에요. 대학·학과에 '권장 과목 있음' 표시를 붙여 주세요.
+     TODO(수정 8): 대학 버튼 목록이 너무 길어요. 검색을 앞세우고 목록은 접어 주세요. -->
 <section id="v-profile" hidden>
 <h1 tabindex="-1">설정</h1>
 <div class="card"><h2 style="margin-top:0">계정</h2><p class="small" style="margin:0">아직 로그인 기능이 없어요. 기록은 이 브라우저에만 저장돼요. 소셜 로그인·로그아웃은 서버를 붙일 때 이 자리에 생겨요.</p></div>
@@ -580,6 +582,7 @@ main p,main li{text-wrap:pretty}main p{margin-bottom:clamp(10px,1.1vw,16px)}
 
 <!-- 이벤트 로그 -->
 <!-- TODO(수정 1): 개발자용 로그 화면이 #log 주소로 누구나 열려요. 배포본에서는 빼 주세요. -->
+<!-- TODO(정해야 함): 로그는 '고르지 않은 후보를 기록하지 않음'인데, 갈래 펼치기는 안 고른 것도 기록하자는 요청이라 충돌해요. 정한 뒤 문구와 동작을 맞춰 주세요. -->
 <section id="v-log" hidden>
 <h1 tabindex="-1">이벤트 로그</h1>
 <p>개발자용 화면이에요(메뉴에는 없고 #log 주소로만 열려요). 학생이 고른 행동만 남기고, 고르지 않은 후보는 기록하지 않아요. 사용자는 가명 ID로만 기록돼요.</p>
