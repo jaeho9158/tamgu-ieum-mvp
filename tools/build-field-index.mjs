@@ -129,7 +129,9 @@ writeFileSync(join(out, 'field-index.json'), JSON.stringify({
   subjects: SUBJECTS, subject, // subject: terms와 같은 순서, subjects 번호
 }));
 writeFileSync(join(out, 'vendor', 'term-match.js'),
-  `/* 논문용어사전 assets/term-match.js (커밋 ${head}) 원본 그대로. 고치지 말고 tools/build-field-index.mjs로 다시 가져올 것 */\n` +
-  git('show', 'HEAD:assets/term-match.js'));
+  // 일반 <script>로 불러오도록 함수로 감싼다(eval·new Function 없이 CSP에서 'unsafe-eval'을 뺄 수 있게, 최상위 이름 180개는 함수 안에 가둔다)
+  `/* 논문용어사전 assets/term-match.js (커밋 ${head}) 원본을 함수로 감싼 것. 고치지 말고 tools/build-field-index.mjs로 다시 가져올 것 */\n` +
+  'window.__TgTermMatch = (function () {\n' + git('show', 'HEAD:assets/term-match.js') +
+  '\nreturn { decodeViewerIndex, buildExactIndex, matchTermsWithIndex, applySenseToMatches };\n})();\n');
 console.log(`HEAD ${head}: 용어 ${terms.length}개 (사전 ${terms.length - added} + 기본 용어 ${added})`);
 console.log(SUBJECTS.map((s) => `${s} ${tally[s] || 0}`).join(' · '));

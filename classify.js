@@ -18,14 +18,26 @@
   const base = new URL('.', document.currentScript ? document.currentScript.src : location.href);
   let enginePromise = null;
 
-  // term-match.js는 최상위 함수·상수가 180개 가까이 돼서 전역에 풀지 않고 함수 범위 안에서 실행한다.
+  // vendor/term-match.js는 빌드 때 함수로 감싸 둔 일반 스크립트라 <script>로 불러온다(eval 없음 → CSP에 'unsafe-eval' 불필요).
+  // 최상위 이름 180개는 그 함수 안에 갇히고, 넘겨받는 window.__TgTermMatch 하나도 받자마자 지운다.
+  function loadScript(src) {
+    return new Promise((resolve, reject) => {
+      const el = document.createElement('script');
+      el.src = src;
+      el.onload = () => { el.remove(); resolve(); };
+      el.onerror = () => { el.remove(); reject(new Error('term-match load')); };
+      document.head.appendChild(el);
+    });
+  }
   function loadEngine() {
     if (!enginePromise) {
       enginePromise = Promise.all([
-        fetch(new URL('vendor/term-match.js', base)).then((r) => { if (!r.ok) throw new Error('term-match ' + r.status); return r.text(); }),
+        window.__TgTermMatch ? null : loadScript(new URL('vendor/term-match.js', base).href),
         fetch(new URL('field-index.json', base)).then((r) => { if (!r.ok) throw new Error('field-index ' + r.status); return r.json(); }),
-      ]).then(([src, index]) => {
-        const TM = new Function(src + '\nreturn { decodeViewerIndex, buildExactIndex, matchTermsWithIndex, applySenseToMatches };')();
+      ]).then(([, index]) => {
+        const TM = window.__TgTermMatch;
+        delete window.__TgTermMatch;
+        if (!TM) throw new Error('term-match missing');
         if (index.subjects.join() !== SUBJECT_LIST.join()) console.warn('[TgClassify] field-index.json 과목 목록이 classify.js와 달라요. 색인을 다시 만드세요.');
         const subjectOf = new Map(index.terms.map((row, i) => [row[0], index.subjects[index.subject[i]]]));
         // 띄어쓰기 보조 단계용: 공백 뺀 한글 표제어(4글자 이상, 일반어 등급 2 미만) → {slug, 표제어}

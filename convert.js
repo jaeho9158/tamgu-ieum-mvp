@@ -1,11 +1,14 @@
 /* 탐구이음 보고서 → 마크다운 변환 (브라우저 안에서만 동작, 파일 내용은 기기 밖으로 보내지 않음)
    사용: const r = await TgConvert.toMarkdown(file)  →  {ok, md, format, warnings[], error?}
-   pdf만 pdf.js(버전 고정 CDN)를 처음 쓸 때 내려받는다. 라이브러리만 받고 pdf 내용은 보내지 않는다. */
+   pdf는 같은 출처의 vendor/pdfjs/(pdfjs-dist 4.10.38, SOURCE.txt에 sha256)를 처음 쓸 때 불러온다. 외부 요청 없음. */
 (function () {
   'use strict';
 
-  const PDFJS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/';
+  const PDFJS = new URL('vendor/pdfjs/', document.currentScript ? document.currentScript.src : location.href).href;
   const MAX_BYTES = 50 * 1024 * 1024;
+  const MAX_OUT = 20 * 1024 * 1024; // 압축을 푼 총량 상한(압축폭탄 방어). 보고서 본문은 몇 MB를 넘지 않는다
+  const MAX_PDF_PAGES = 300, PDF_TIMEOUT_MS = 60000;
+  const TOO_BIG = '문서가 너무 커요. 압축을 풀면 크기가 지나치게 커지는 파일이에요. 원본을 다시 저장해 올려 주세요.';
   const LOSSY = '이미지·도형·수식과 복잡한 표(병합 셀 등)는 빠지거나 단순화될 수 있어요. 원본과 비교해 확인해 주세요.';
   const RESAVE = 'hwpx, docx, pdf 중 하나로 다시 저장해 올려 주세요.';
 
@@ -14,13 +17,19 @@
 
   // ---------- 공통 ----------
   // 한글 본문은 압축 끝 뒤에 몇 바이트가 덧붙어 있어(실제 sample.hwp: 8바이트) 'junk' 오류만은 받아들인다
-  async function inflateRaw(bytes) {
+  // budget: {left} 한 파일 안에서 푼 바이트를 모두 합쳐 MAX_OUT을 넘으면 바로 멈춘다
+  async function inflateRaw(bytes, budget) {
     const reader = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();
     const parts = [];
     try {
-      for (;;) { const { done, value } = await reader.read(); if (done) break; parts.push(value); }
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        if ((budget.left -= value.length) < 0) { reader.cancel().catch(() => {}); fail(TOO_BIG); }
+        parts.push(value);
+      }
     } catch (e) {
-      if (!parts.length || !/junk/i.test(String(e && e.message))) throw e;
+      if (e instanceof UserError || !parts.length || !/junk/i.test(String(e && e.message))) throw e;
     }
     const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
     let o = 0;
@@ -58,26 +67,28 @@
     let p = dv.getUint32(eocd + 16, true);
     if (p === 0xffffffff) fail('너무 큰 압축 파일(zip64)은 아직 지원하지 않아요.');
     const entries = new Map();
+    const budget = { left: MAX_OUT };
     for (let k = 0; k < count; k++) {
       if (p + 46 > buf.length || dv.getUint32(p, true) !== 0x02014b50) fail('압축 목록이 손상됐어요.');
       const flags = dv.getUint16(p + 8, true);
       const method = dv.getUint16(p + 10, true);
-      const csize = dv.getUint32(p + 20, true);
+      const csize = dv.getUint32(p + 20, true), usize = dv.getUint32(p + 24, true);
       const nlen = dv.getUint16(p + 28, true), xlen = dv.getUint16(p + 30, true), clen = dv.getUint16(p + 32, true);
       const local = dv.getUint32(p + 42, true);
       const name = utf8(buf.subarray(p + 46, p + 46 + nlen));
-      entries.set(name, { flags, method, csize, local });
+      entries.set(name, { flags, method, csize, usize, local });
       p += 46 + nlen + xlen + clen;
     }
     async function bytes(name) {
       const e = entries.get(name);
       if (!e) return null;
       if (e.flags & 1) fail('암호가 걸린 문서예요. 암호를 풀고 저장한 뒤 올려 주세요.');
+      if (e.usize > budget.left) fail(TOO_BIG); // 적힌 크기로 먼저 거르고, 거짓 크기는 inflateRaw가 막는다
       if (dv.getUint32(e.local, true) !== 0x04034b50) fail('압축 항목이 손상됐어요.');
       const start = e.local + 30 + dv.getUint16(e.local + 26, true) + dv.getUint16(e.local + 28, true);
       const data = buf.subarray(start, start + e.csize);
       if (e.method === 0) return data;
-      if (e.method === 8) return inflateRaw(data);
+      if (e.method === 8) return inflateRaw(data, budget);
       fail('지원하지 않는 압축 방식이에요.');
     }
     return {
@@ -242,21 +253,27 @@
       if (off + ss > buf.length) fail('한글 파일이 잘렸거나 손상됐어요.');
       return buf.subarray(off, off + ss);
     };
+    const maxSectors = Math.floor(buf.length / ss); // 어떤 체인도 파일에 든 섹터 수보다 길 수 없다
+    const BROKEN = '한글 파일의 섹터 연결이 손상됐어요.';
     const u32 = (arr, i) => (arr[i] | (arr[i + 1] << 8) | (arr[i + 2] << 16) | (arr[i + 3] << 24)) >>> 0;
     // FAT 섹터 목록: 헤더의 DIFAT 109칸 + DIFAT 체인
-    const fatSectors = [];
-    for (let i = 0; i < 109; i++) { const v = dv.getUint32(0x4c + i * 4, true); if (v < END) fatSectors.push(v); }
-    for (let d = dv.getUint32(0x44, true), guard = 0; d < END && guard++ < 1e5;) {
+    const fatSectors = new Set();
+    const addFat = (v) => { if (v < END) { fatSectors.add(v); if (fatSectors.size > maxSectors) fail(BROKEN); } };
+    for (let i = 0; i < 109; i++) addFat(dv.getUint32(0x4c + i * 4, true));
+    for (let d = dv.getUint32(0x44, true), seenDifat = new Set(); d < END;) {
+      if (seenDifat.has(d) || seenDifat.size >= maxSectors) fail(BROKEN); // DIFAT 순환
+      seenDifat.add(d);
       const s = sector(d);
-      for (let i = 0; i < ss / 4 - 1; i++) { const v = u32(s, i * 4) >>> 0; if (v < END) fatSectors.push(v); }
-      d = u32(s, ss - 4) >>> 0;
+      for (let i = 0; i < ss / 4 - 1; i++) addFat(u32(s, i * 4));
+      d = u32(s, ss - 4);
     }
     const fat = [];
     for (const f of fatSectors) { const s = sector(f); for (let i = 0; i < ss; i += 4) fat.push(u32(s, i) >>> 0); }
     const chain = (start, table) => {
-      const ids = [];
-      for (let id = start; id !== END && id !== FREE && ids.length <= table.length; id = table[id]) {
-        if (id >= table.length) fail('한글 파일의 섹터 연결이 손상됐어요.');
+      const ids = [], seen = new Set();
+      for (let id = start; id !== END && id !== FREE; id = table[id]) {
+        if (id >= table.length || seen.has(id) || ids.length >= maxSectors) fail(BROKEN); // 순환·범위 밖
+        seen.add(id);
         ids.push(id);
       }
       return ids;
@@ -285,16 +302,16 @@
     if (mf < END) { const b = readBig(mf); for (let i = 0; i < b.length; i += 4) miniFat.push(u32(b, i) >>> 0); }
     const cutoff = dv.getUint32(0x38, true);
     const paths = new Map(), seen = new Set();
-    const visit = (id, prefix) => {
-      if (id === FREE || id >= ents.length || seen.has(id)) return;
+    // 디렉터리 트리를 반복문으로 돈다(재귀 깊이·순환 방지). 순서는 상관없다: 본문 섹션은 이름으로 정렬한다
+    for (const stack = [[root.child, '']]; stack.length;) {
+      const [id, prefix] = stack.pop();
+      if (id === FREE || id >= ents.length || seen.has(id)) continue;
       seen.add(id);
       const e = ents[id];
-      visit(e.left, prefix);
       paths.set(prefix + e.name, e);
-      if (e.type === 1) visit(e.child, prefix + e.name + '/');
-      visit(e.right, prefix);
-    };
-    visit(root.child, '');
+      stack.push([e.left, prefix], [e.right, prefix]);
+      if (e.type === 1) stack.push([e.child, prefix + e.name + '/']);
+    }
     return {
       names: () => Array.from(paths.keys()),
       read(path) {
@@ -384,11 +401,14 @@
     const sections = cfb.names().filter((n) => /^BodyText\/Section\d+$/.test(n))
       .sort((a, b) => +a.match(/\d+$/)[0] - +b.match(/\d+$/)[0]);
     if (!sections.length) fail('한글 문서 본문(BodyText)이 없어요.');
-    const out = [];
+    const out = [], budget = { left: MAX_OUT };
     for (const s of sections) {
       let data = cfb.read(s);
       if (props & 1) {
-        try { data = await inflateRaw(data); } catch (e) { fail('한글 문서 본문 압축을 풀지 못했어요. 파일이 손상됐을 수 있어요.'); }
+        try { data = await inflateRaw(data, budget); } catch (e) {
+          if (e instanceof UserError) throw e;
+          fail('한글 문서 본문 압축을 풀지 못했어요. 파일이 손상됐을 수 있어요.');
+        }
       }
       out.push(...hwpParagraphs(records(data)));
     }
@@ -401,8 +421,8 @@
   let pdfjsPromise = null;
   function loadPdfjs() {
     if (!pdfjsPromise) {
-      pdfjsPromise = import(PDFJS + 'build/pdf.min.mjs').then((lib) => {
-        lib.GlobalWorkerOptions.workerSrc = PDFJS + 'build/pdf.worker.min.mjs';
+      pdfjsPromise = import(PDFJS + 'pdf.min.mjs').then((lib) => {
+        lib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.mjs';
         return lib;
       }).catch((e) => { pdfjsPromise = null; throw e; });
     }
@@ -410,22 +430,33 @@
   }
   async function pdf(buf, warnings) {
     let lib;
-    try { lib = await loadPdfjs(); } catch (e) { fail('PDF 읽기 도구를 불러오지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.'); }
-    let doc;
+    try { lib = await loadPdfjs(); } catch (e) { fail('PDF 읽기 도구를 불러오지 못했어요. 페이지를 새로 고친 뒤 다시 시도해 주세요.'); }
+    const task = lib.getDocument({ data: buf, cMapUrl: PDFJS + 'cmaps/', cMapPacked: true, isEvalSupported: false });
+    const SLOW = '시간이 너무 오래 걸리는 PDF예요. 원본 문서를 hwpx나 docx로 저장해 올려 주세요.';
+    // 시간 제한: 넘으면 작업을 없애(워커 종료) 탭이 계속 붙잡히지 않게 한다
+    let timer;
+    const timeout = new Promise((_, rej) => { timer = setTimeout(() => { task.destroy(); rej(new UserError(SLOW)); }, PDF_TIMEOUT_MS); });
     try {
-      doc = await lib.getDocument({ data: buf, cMapUrl: PDFJS + 'cmaps/', cMapPacked: true, isEvalSupported: false }).promise;
-    } catch (e) {
-      if (e && e.name === 'PasswordException') fail('암호가 걸린 PDF예요. 암호를 풀고 저장한 뒤 올려 주세요.');
-      fail('PDF를 열지 못했어요. 파일이 손상됐을 수 있어요.');
+      let doc;
+      try {
+        doc = await Promise.race([task.promise, timeout]);
+      } catch (e) {
+        if (e instanceof UserError) throw e;
+        if (e && e.name === 'PasswordException') fail('암호가 걸린 PDF예요. 암호를 풀고 저장한 뒤 올려 주세요.');
+        fail('PDF를 열지 못했어요. 파일이 손상됐을 수 있어요.');
+      }
+      if (doc.numPages > MAX_PDF_PAGES) fail('PDF가 너무 길어요(' + MAX_PDF_PAGES + '쪽 초과). 보고서 부분만 나눠 저장해 올려 주세요.');
+      var pages = [];
+      for (let i = 1; i <= doc.numPages; i++) {
+        const tc = await Promise.race([doc.getPage(i).then((p) => p.getTextContent()), timeout]);
+        let s = '';
+        for (const it of tc.items) if ('str' in it) s += it.str + (it.hasEOL ? '\n' : '');
+        pages.push(s.split('\n').map((l) => l.trim()).filter(Boolean).join('\n'));
+      }
+    } finally {
+      clearTimeout(timer);
+      task.destroy();
     }
-    const pages = [];
-    for (let i = 1; i <= doc.numPages; i++) {
-      const tc = await (await doc.getPage(i)).getTextContent();
-      let s = '';
-      for (const it of tc.items) if ('str' in it) s += it.str + (it.hasEOL ? '\n' : '');
-      pages.push(s.split('\n').map((l) => l.trim()).filter(Boolean).join('\n'));
-    }
-    await doc.destroy();
     const md = joinBlocks(pages);
     // 그림으로만 된 PDF는 쪽 번호·머리글 몇 글자만 나온다(실제 12쪽 보고서에서 51자). 여러 쪽인데 쪽당 30자 미만이면 스캔본으로 본다. OCR은 하지 않는다.
     const chars = md.replace(/\s/g, '').length;
@@ -468,7 +499,7 @@
           md = r.md;
         }
       }
-      md = (md || '').replace(/\r\n?/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+      md = (md || '').normalize('NFC').replace(/\r\n?/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
       if (!md) fail('문서에서 글자를 찾지 못했어요. 빈 문서이거나 그림으로만 된 문서일 수 있어요.');
       if (ext !== 'txt') warnings.push(LOSSY);
       return { ok: true, md, format, warnings };
@@ -479,5 +510,8 @@
     }
   }
 
-  window.TgConvert = { toMarkdown };
+  // 학생부 검사 등 글자 비교용: NFC로 합치고 폭 0 문자를 지우고 공백을 하나로
+  const normalizeText = (s) => String(s == null ? '' : s).normalize('NFC').replace(/[\u200B-\u200D\uFEFF]/g, '').replace(/\s+/g, ' ').trim();
+
+  window.TgConvert = { toMarkdown, normalizeText };
 })();

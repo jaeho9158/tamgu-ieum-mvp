@@ -1,4 +1,5 @@
-/* 논문용어사전 assets/term-match.js (커밋 0d5c3491a) 원본 그대로. 고치지 말고 tools/build-field-index.mjs로 다시 가져올 것 */
+/* 논문용어사전 assets/term-match.js (커밋 0d5c3491a) 원본을 함수로 감싼 것. 고치지 말고 tools/build-field-index.mjs로 다시 가져올 것 */
+window.__TgTermMatch = (function () {
 // ---- 뷰어 상수 --------------------------------------------------------
 // 흩어져 있으면 "이 0.18은 뭐고 저 17은 뭔가"를 매번 코드로 되짚게 된다.
 // 값마다 "왜 이 값인지"를 한 줄로 적어 한곳에 둔다. 2단 조판 임계값·분야
@@ -2298,3 +2299,6 @@ if (typeof module !== "undefined" && module.exports) {
   module.exports = { applyConfidenceRule, CONFIDENCE, confidenceRisk, isShortSingleWord, FIELD_GATE, fieldGroupCode, applyFieldGateRule, findSelectionInText, englishGlossVerdict, assetVersionFromSrc, withAssetVersion, applySenseContextRule, applySameSpanRule, applyStrayRule, applyRiskyRule, riskyEvidence, RISKY_SURFACE_SLUGS, applySenseToMatches, decodeDefChunk, senseStems, excludedRanges, isLineWrapFragment, needsBareCorroboration, filterDistantFieldMatches, estimateFieldGroups, fieldGroupOf, orderRangesForWrapping, findNearestOccurrence, resolveAnnotationAnchor, normalizeQuoteText, findNormalizedOccurrence, mergeOverlappingRanges, shouldPersistReanchor, buildCardUnits, orderNestedMatches, estimateDocumentFields, groupMatchesByField, sortMatches, orderTextItemsByColumn, buildPageOffsets, offsetToPageOffset, pageOffsetToGlobal, splitMatchesByPage, termsOnPage, escapeRegExp, matchTerms, matchTermsWithIndex, buildExactIndex, escapeHtml, buildHighlightedHtml, computeKeptSpans, termCardHTML, popoverHTML, wrapPageRange, buildOffsetMap, joinTextItems, decodeViewerIndex, defBucket, computeFitPageScale, clampPdfScale, clampPdfPageNumber, computeDocHash, collapseLetterSpacedHangul, textItemX, textItemY };
 }
 
+
+return { decodeViewerIndex, buildExactIndex, matchTermsWithIndex, applySenseToMatches };
+})();
