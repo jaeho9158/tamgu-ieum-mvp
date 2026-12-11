@@ -294,6 +294,9 @@ html body .hup{flex:none;min-height:44px;padding:0 12px;font-size:.8125rem;white
 #v-profile{max-width:920px;margin-inline:auto}#v-profile h1{margin-bottom:12px}#pfHead .card{display:grid;grid-template-columns:1fr auto;column-gap:12px;align-items:center;padding:14px 18px}#pfHead .card p{grid-column:1;margin:0!important}#pfHead .card .btn{grid-column:2;grid-row:1/3;width:auto!important}
 /* 풀네임: 머리 아래 한 줄 */
 .tagline{max-width:1200px;margin:0 auto;padding:0 max(4vw,14px) 6px;font:italic .75rem/1.4 Georgia,serif;color:var(--mute);text-align:center}
+/* 아래 메뉴는 PC에서도 하단 바. 머리의 풀네임은 좁으면 두 줄 */
+.bar .brand{flex:1 1 auto!important;white-space:normal!important;line-height:1.3;letter-spacing:0!important}.bar .brand span{font-weight:400;font-style:italic}.bar .brand b{display:inline!important;font-style:normal}@media(max-width:420px){.bar .brand{font-size:.6875rem!important}.bar .brand b{font-size:.875rem}}
+@media(min-width:761px){#tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:6;justify-content:center;background:var(--card);border-top:1px solid var(--line)}#tabbar a{flex:0 1 220px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:60px;font-size:.75rem;color:var(--mute);text-decoration:none}#tabbar a[aria-current]{color:var(--acc);font-weight:600}#tabbar svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}body{padding-bottom:84px}#toasts{bottom:76px}}
 .sncard{display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none;margin:0 0 12px;background:var(--card);border-radius:16px;padding:18px}.sninfo{display:grid;gap:4px;flex:1;min-width:0}.sncard .tag{margin-bottom:0}
 .mini{width:96px;height:64px;flex:none}.mini line{stroke:var(--acc);stroke-width:2.5;stroke-linecap:round}
 .flow{margin:0;padding-left:20px}.flow li{margin-bottom:14px}.flow li>*{display:block}
@@ -304,11 +307,8 @@ html body .hup{flex:none;min-height:44px;padding:0 12px;font-size:.8125rem;white
 </head>
 <body>
 <header><div class="bar">
-<a class="hbtn" href="#profile" aria-label="내 프로필"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg></a>
-<a class="hbtn" href="#graph"><svg viewBox="0 0 24 24" aria-hidden="true"><line x1="6" x2="6" y1="3" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg>탐구 흐름</a>
-<a class="brand" href="#my" aria-label="ENGRAM 홈"><svg class="mark" xmlns="http://www.w3.org/2000/svg" viewBox="-120 -120 240 240" aria-hidden="true"><circle r="120" fill="#151412"/><circle r="108" fill="none" stroke="#b08d4a" stroke-width="8"/><g transform="scale(1.6) translate(-8 11)" fill="#b08d4a" stroke="#b08d4a" stroke-width="5" stroke-linecap="round"><path d="M-34 -8L-4 -30L22 -6" fill="none"/><path d="M22 -6L46 -40" fill="none" stroke-dasharray="1 8"/><path stroke="none" d="M22 -30Q26 -10 46 -6Q26 -2 22 18Q18 -2 -2 -6Q18 -10 22 -30Z"/><circle cx="22" cy="-6" r="5" fill="#151412" stroke="none"/><g stroke="none"><circle cx="-34" cy="-8" r="9"/><circle cx="-4" cy="-30" r="9"/></g><circle cx="46" cy="-40" r="7" fill="#151412" stroke-width="4"/></g></svg><b>ENGRAM</b></a>
-<nav id="nav" aria-label="주 메뉴"><a href="#my">홈</a><a href="#find">찾기</a></nav>
-<a class="btn acc hup" href="#new">보고서 올리기</a></div><p class="tagline">Every Note Grows into a Research Atlas of Mind</p></header>
+<a class="brand" href="#my" aria-label="ENGRAM 홈"><svg class="mark" xmlns="http://www.w3.org/2000/svg" viewBox="-120 -120 240 240" aria-hidden="true"><circle r="120" fill="#151412"/><circle r="108" fill="none" stroke="#b08d4a" stroke-width="8"/><g transform="scale(1.6) translate(-8 11)" fill="#b08d4a" stroke="#b08d4a" stroke-width="5" stroke-linecap="round"><path d="M-34 -8L-4 -30L22 -6" fill="none"/><path d="M22 -6L46 -40" fill="none" stroke-dasharray="1 8"/><path stroke="none" d="M22 -30Q26 -10 46 -6Q26 -2 22 18Q18 -2 -2 -6Q18 -10 22 -30Z"/><circle cx="22" cy="-6" r="5" fill="#151412" stroke="none"/><g stroke="none"><circle cx="-34" cy="-8" r="9"/><circle cx="-4" cy="-30" r="9"/></g><circle cx="46" cy="-40" r="7" fill="#151412" stroke-width="4"/></g></svg><span><b>ENGRAM</b> : Every Note Grows into a Research Atlas of Mind</span></a>
+<a class="btn acc hup" href="#new">보고서 올리기</a></div></header>
 
 <main>
 <p class="note" id="kakaoNote" hidden>카톡 안에서는 기록이 따로 저장돼요. 오른쪽 위 메뉴에서 다른 브라우저로 열어 주세요.</p>
@@ -349,10 +349,9 @@ html body .hup{flex:none;min-height:44px;padding:0 12px;font-size:.8125rem;white
 
 <!-- 내 프로필 -->
 <section id="v-profile" hidden>
-<a href="#my" class="backl">‹ 홈</a>
-<h1 tabindex="-1">내 프로필</h1>
+<h1 tabindex="-1">프로필</h1>
 <div id="pfHead"></div>
-<h2>내 탐구</h2>
+<h2>탐구 흐름</h2>
 <div class="fig gfig"><svg id="pfSvg" role="group" aria-label="내 탐구 흐름"></svg></div>
 <nav class="rows" aria-label="더 보기"><a href="#intro">소개</a><a href="#creators">크리에이터</a><a href="#plan">베타 안내와 기록 관리</a></nav>
 </section>
@@ -368,7 +367,7 @@ html body .hup{flex:none;min-height:44px;padding:0 12px;font-size:.8125rem;white
 
 <!-- 탐구 흐름 그래프: 홈에서 버튼으로 들어옴 -->
 <section id="v-graph" hidden>
-<a href="#my" class="backl">‹ 홈</a>
+<a href="#profile" class="backl">‹ 프로필</a>
 <h1 tabindex="-1">탐구 흐름</h1>
 <div class="fig" id="myFig" aria-describedby="gLeg"><svg id="mySvg" role="group" aria-label="내 탐구가 이어진 흐름"></svg></div>
 <p class="glegend" id="gLeg"><span><i></i>이어받은 탐구</span><span><i class="d"></i>같은 개념(탐구를 고르면 보임)</span><span>이름을 누르면 그 탐구가 열려요</span></p>
@@ -583,6 +582,7 @@ html body .hup{flex:none;min-height:44px;padding:0 12px;font-size:.8125rem;white
 <nav id="tabbar" aria-label="하단 메뉴"><!-- 아이콘: Lucide (https://lucide.dev), ISC License. path 그대로, 색은 currentColor -->
 <a href="#my"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>홈</a>
 <a href="#find"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>찾기</a>
+<a href="#profile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>프로필</a>
 </nav>
 <div id="toasts" role="status" aria-live="polite"></div>
 <div id="sheetBack" hidden></div>
@@ -1232,7 +1232,7 @@ const TABS=['mine','open','ticket','mentor','notice']; /* 묻기 하위 메뉴: 
 let firstRoute=true,lastV=null;
 const ALIAS={'':'my',home:'my',intro:'home',seniors:'find'}; /* 홈은 내 탐구. 예전 소개 화면은 #intro */
 const route=()=>{if(!$('#sheet').hidden)sheetClose(true);zs=null;const [v00,sub]=location.hash.slice(1).split('/');const v0=ALIAS[v00]??v00,v=VIEWS.includes(v0)?v0:'my';const tab=v==='ask'?(TABS.includes(sub)?sub:'mine'):null;
-VIEWS.forEach(x=>$('#v-'+x).hidden=x!==v);document.querySelectorAll('#nav a,#tabbar a').forEach(a=>a.getAttribute('href')==='#'+(v==='new'||v==='univ'||v==='profile'||v==='graph'?'my':v==='senior'?'find':v)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+VIEWS.forEach(x=>$('#v-'+x).hidden=x!==v);document.querySelectorAll('#nav a,#tabbar a').forEach(a=>a.getAttribute('href')==='#'+(v==='new'?'my':v==='univ'||v==='graph'?'profile':v==='senior'?'find':v)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
 if(tab){TABS.forEach(t=>$('#ask-'+t).hidden=t!==tab);document.querySelectorAll('#askNav a').forEach(a=>a.getAttribute('href')==='#ask/'+tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
 if(v!=='graph'){focus=null;sel=v==='my'?null:sel;$('#stL').hidden=$('#stR').hidden=$('#focusGo').hidden=true}
 log('page_view',tab?{view:v,tab}:{view:v});if(v==='find')renderSeniors();if(v==='profile')renderProfile();if(v==='senior')renderSenior(sub);if(v==='my'||v==='graph')renderMy();if(v==='log')renderLog();if(v==='ask')renderAsk(tab);if(v==='creators')renderCr();if(v==='univ')renderUniv();if(v==='home'){drawTree($('#heroSvg'),HERO,{fresh:'h4'});renderHome()}
