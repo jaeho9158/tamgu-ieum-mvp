@@ -253,6 +253,7 @@ h1,h2,h3{font-weight:700;letter-spacing:-.02em}
 .starrow em{color:var(--ink)!important}.stcol .starrow{background:color-mix(in srgb,var(--bg) 80%,transparent)!important;border-radius:12px!important}
 .hgrid{display:grid;gap:12px;margin-top:12px}@media(min-width:900px){.hgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .hcard{margin:0!important}.hcard h2{font-size:1rem;margin:0 0 8px}.hl{margin:0;padding-left:18px;display:grid;gap:6px;font-size:.9375rem}
+.gbtn{width:100%;justify-content:center;margin-top:12px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -314,10 +315,17 @@ h1,h2,h3{font-weight:700;letter-spacing:-.02em}
 <div id="myEmpty"></div>
 <div id="myHome" class="hgrid"></div>
 <div id="myStat"></div>
+<a class="btn acc gbtn" href="#graph" id="toGraph">탐구 흐름 그래프 보기 ›</a>
+<div id="myDetailHost"></div>
+</section>
+
+<!-- 탐구 흐름 그래프: 홈에서 버튼으로 들어옴 -->
+<section id="v-graph" hidden>
+<a href="#my" class="backl">‹ 홈</a>
+<h1 tabindex="-1">탐구 흐름</h1>
 <div class="fig" id="myFig" aria-describedby="gLeg"><svg id="mySvg" role="group" aria-label="내 탐구가 이어진 흐름"></svg></div>
 <p class="glegend" id="gLeg"><span><i></i>이어받은 탐구</span><span><i class="d"></i>같은 개념을 다룬 탐구</span><span>이름을 누르면 확대, 한 번 더 누르면 자세히 보여요</span></p>
 <details class="treed"><summary>학년별 목록으로 보기</summary><div id="myTree"></div></details>
-<div id="myDetailHost"></div>
 </section>
 
 <!-- 올리기 -->
@@ -826,7 +834,7 @@ const diag=r=>{const b=r.body||'';const items=[['탐구 질문이 있어요',!!r
 let showSample=false,myAuto=false,detTab='',detFor=null,focus=null;
 /* 노드를 한 번 누르면 그 노드로 확대하고 좌우 화살표(기초·심화 이름)를 띄움. 같은 노드를 한 번 더 누르거나 '자세히'를 누르면 전체 화면 */
 const gClick=id=>{if(focus===id||sel===id){sel=id}else{focus=id;sel=null}renderMy()};
-const setArrows=id=>{const r=byId(id),on=!!r&&!sel&&!$('#v-my').hidden;$('#stL').hidden=$('#stR').hidden=$('#focusGo').hidden=!on;if(!on)return;
+const setArrows=id=>{const r=byId(id),on=!!r&&!sel&&!$('#v-graph').hidden;$('#stL').hidden=$('#stR').hidden=$('#focusGo').hidden=!on;if(!on)return;
 const arw=(q,list,ch,l)=>{const c=$(q);c.innerHTML=list.length?list.map(t=>`<button type="button" class="starrow" data-to="${esc(t.id)}" aria-label="${l}: ${esc(t.title)}"><span aria-hidden="true">${ch}</span><em>${esc(t.title)}</em></button>`).join(''):'';
 c.querySelectorAll('[data-to]').forEach(b=>b.onclick=()=>{focus=b.dataset.to;renderMy();$(`${q} button`)?.focus()})};
 arw('#stL',basesOf(r),'‹','기초');arw('#stR',deepsOf(r),'›','심화');$('#focusGo').innerHTML=`<b>${esc(r.title)}</b><span>자세히 보기 ›</span>`};
@@ -862,7 +870,7 @@ return `<div class="card hcard"><h2>목표 대학</h2>${u?`<p style="margin:0"><
 <div class="card hcard"><h2>내 질문</h2>${qs.length?`<ul class="hl">${qs.map(r=>`<li>${esc(r.q)}</li>`).join('')}</ul>`:'<p class="small mute" style="margin:0">탐구마다 적은 질문이 여기 모여요.</p>'}${iq?`<p class="small mute" style="margin:6px 0 0">면접 예상 질문 ${iq}개를 메모에 적어 뒀어요.</p>`:''}${!mine.length&&showSample?'<p class="small mute" style="margin:6px 0 0">예시 탐구 기준이에요.</p>':''}</div>`};
 const renderMy=()=>{$('#myHome').innerHTML=homeSum();const mine=S.reports.filter(r=>!r.sample),hide=!mine.length&&!showSample; /* 내 기록이 없으면 빈 상태: 시작 버튼 하나, 예시는 접어 둠 */
 $('#myEmpty').innerHTML=mine.length?'':`<div class="card"><h2 style="margin-top:0">아직 내 탐구가 없어요</h2><p>내가 쓴 보고서를 올리거나, 주제 하나를 골라 시작해 보세요.</p><div class="row"><a class="btn acc" href="#new">보고서 올리기</a><a class="btn ghost" href="#find">주제 하나 골라 시작</a><button type="button" class="btn ghost" id="sampleTog" aria-expanded="${showSample}">${showSample?'예시 접기':'예시 탐구 보기'}</button></div></div>`;
-if(!sel)$('#mySvg').style.transform='';$('#myFig').hidden=$('#gLeg').hidden=$('.treed').hidden=$('#myStat').hidden=hide;if($('#sampleTog'))$('#sampleTog').onclick=()=>{showSample=!showSample;renderMy()};if(hide)return;
+if(!sel)$('#mySvg').style.transform='';$('#toGraph').hidden=$('#myFig').hidden=$('#gLeg').hidden=$('.treed').hidden=$('#myStat').hidden=hide;if($('#sampleTog'))$('#sampleTog').onclick=()=>{showSample=!showSample;renderMy()};if(hide)return;
 if(myAuto&&!byId(sel)&&S.reports.length)sel=S.reports.reduce((m,r)=>r.created>m.created?r:m).id;myAuto=false; /* 처음 한 번만 최근 탐구를 펼쳐 둠. 접으면 접힌 채로 */
 $('#myStat').innerHTML=myStatus(S.reports);
 drawTree($('#mySvg'),S.reports,{sel:sel||focus,fresh,bands:true,click:gClick});
@@ -960,7 +968,7 @@ if(focusIdx!==undefined)s2.querySelector(`.cand[data-i="${focusIdx}"]`)?.focus()
 $('#back').onclick=()=>{s2.hidden=true;$('#step1').hidden=false;$('#v-new h1').focus()};
 $('#confirm').onclick=()=>{if(pick>=0){pending.parent=c[pick].r.id;if(rel)pending.rel=rel;if(why.trim())pending.why=why.trim();log('link_selected',{report_id:pending.id,chosen_report_id:c[pick].r.id,rank:pick+1,rel:rel||null,has_why:!!why.trim()})}
 else log('link_skipped',{report_id:pending.id});
-S.reports.push(pending);fresh=pick>=0?pending.id:null;sel=pending.id;pending=null;save();f.reset();fillSubj();resetField();s2.hidden=true;$('#step1').hidden=false;location.hash='my';toast(fresh?'이어진 탐구 +1':'새 탐구로 저장했어요','ok')}};paint()};
+S.reports.push(pending);fresh=pick>=0?pending.id:null;focus=pending.id;sel=null;pending=null;save();f.reset();fillSubj();resetField();s2.hidden=true;$('#step1').hidden=false;location.hash='graph';toast(fresh?'이어진 탐구 +1':'새 탐구로 저장했어요','ok')}};paint()};
 
 /* 목표 대학: 대학 공개 자료(권장 과목·출처·연도). 원문 출처가 확인된 항목만 옮김 */
 const UNIV=[{"univ":"연세대학교","dept":"생명과학부","summary":"","courses":{"core":[],"recommended":["기하","미적분Ⅱ","생명과학(일반선택)","과학 진로선택 3과목 이상"]},"source":"https://www2.yonsei.ac.kr/entrance/plan/2028_guide.pdf","year":"2028학년도(2026.4. 발표)"},{"univ":"연세대학교","dept":"화학과","summary":"","courses":{"core":[],"recommended":["기하","미적분Ⅱ","화학(일반선택)","과학 진로선택 3과목 이상"]},"source":"https://www2.yonsei.ac.kr/entrance/plan/2028_guide.pdf","year":"2028학년도(2026.4. 발표)"},{"univ":"연세대학교","dept":"물리학과","summary":"","courses":{"core":[],"recommended":["기하","미적분Ⅱ","물리학(일반선택)","과학 진로선택 3과목 이상"]},"source":"https://www2.yonsei.ac.kr/entrance/plan/2028_guide.pdf","year":"2028학년도(2026.4. 발표)"},{"univ":"연세대학교","dept":"컴퓨터과학과","summary":"","courses":{"core":[],"recommended":["기하","미적분Ⅱ","과학 일반선택 자율선택(물리학·화학·생명과학·지구과학 중)","과학 진로선택 3과목 이상"]},"source":"https://www2.yonsei.ac.kr/entrance/plan/2028_guide.pdf","year":"2028학년도(2026.4. 발표)"},{"univ":"연세대학교","dept":"의예과","summary":"","courses":{"core":[],"recommended":["기하","미적분Ⅱ","생명과학(일반선택)","과학 진로선택 3과목 이상"]},"source":"https://www2.yonsei.ac.kr/entrance/plan/2028_guide.pdf","year":"2028학년도(2026.4. 발표)"},{"univ":"연세대학교","dept":"약학과","summary":"","courses":{"core":[],"recommended":["기하","미적분Ⅱ","생명과학 또는 화학(일반선택)","과학 진로선택 3과목 이상"]},"source":"https://www2.yonsei.ac.kr/entrance/plan/2028_guide.pdf","year":"2028학년도(2026.4. 발표)"},{"univ":"중앙대학교","dept":"생명과학과","summary":"","courses":{"core":[],"recommended":["미적분Ⅱ","생명과학","화학","진로선택: 물질과 에너지·화학 반응의 세계·세포와 물질대사·생물의 유전 中 2과목 이상"]},"source":"https://admission.cau.ac.kr/files/2026/CAU_2028_subjects.pdf","year":"2028학년도"},{"univ":"중앙대학교","dept":"화학과","summary":"","courses":{"core":[],"recommended":["미적분Ⅱ","화학, 물리학 또는 화학, 생명과학","진로선택: 물질과 에너지·화학 반응의 세계·세포와 물질대사·생물의 유전 中 2과목 이상"]},"source":"https://admission.cau.ac.kr/files/2026/CAU_2028_subjects.pdf","year":"2028학년도"},{"univ":"중앙대학교","dept":"소프트웨어학부","summary":"","courses":{"core":[],"recommended":["미적분Ⅱ","기하","물리학","역학과 에너지","전자기와 양자"]},"source":"https://admission.cau.ac.kr/files/2026/CAU_2028_subjects.pdf","year":"2028학년도"},{"univ":"중앙대학교","dept":"약학부·의학부","summary":"","courses":{"core":[],"recommended":["미적분Ⅱ","기하","생명과학","화학","진로선택: 물질과 에너지·화학 반응의 세계·세포와 물질대사·생물의 유전 中 3과목 이상"]},"source":"https://admission.cau.ac.kr/files/2026/CAU_2028_subjects.pdf","year":"2028학년도"}];
@@ -1095,7 +1103,7 @@ $('#findList').innerHTML=(cur.length?cur.map((c,n)=>{const x=c.x,own=S.reports.f
 :`<div class="card"><p class="mute">${v&&fq?`‘${esc(v)}’ 과목 안에서만 찾았어요. 과목을 ‘전체 과목’으로 바꾸면 더 나올 수 있어요. `:''}${fq?(more?`‘${esc(fq)}’가 든 주제는 없어요. 아래에 다른 종류로 찾은 것이 있어요.`:`‘${esc(fq)}’로는 찾은 게 없어요. 시제품은 위 개념 12개와 과목 이름, 주제 제목에 든 낱말로 찾을 수 있어요.`):'이 과목은 아직 주제를 준비하고 있어요. 다른 과목을 골라 보세요.'}</p></div>`);
 $('#findList').querySelectorAll('[data-fsave]').forEach(b=>b.onclick=()=>{const id=b.dataset.fsave;if(!S.saved.includes(id)){S.saved.push(id);log('topic_saved',{topic_id:id,from:'find'})}b.textContent='찜함';toast('찜했어요','ok')});
 $('#findList').querySelectorAll('[data-fstart]').forEach(b=>b.onclick=()=>{const t=LIB.find(x=>x.id===b.dataset.fstart);const nr={id:'r'+Date.now().toString(36),title:t.title,subject:t.subj,unit:'',term:'',tpl:'exp',q:'',body:'',acts:[],parent:null,created:new Date().toISOString(),status:'plan'};
-S.reports.push(nr);log('topic_started',{topic_id:t.id,from:'find',new_report_id:nr.id});save();sel=nr.id;fresh=null;location.hash='my';toast('새 탐구를 시작했어요','ok')});
+S.reports.push(nr);log('topic_started',{topic_id:t.id,from:'find',new_report_id:nr.id});save();focus=nr.id;sel=null;fresh=null;location.hash='graph';toast('새 탐구를 시작했어요','ok')});
 const fm=$('#fMore');if(fm)fm.onclick=()=>{const n=fShow;fShow+=5;renderFind();$('#findList').querySelectorAll('.card')[n]?.querySelector('h3')?.focus()};
 $('#findStatus').textContent=`${v?v+'에서 ':''}주제 ${total}개`;return total+more};
 fs.onchange=()=>renderFind();
@@ -1106,7 +1114,7 @@ $('#findClear').onclick=()=>{fq='';fc=null;syncQ();renderFind();$('#findQ').focu
 $('#moreKind').onchange=renderMore;
 /* toggle은 위로 올라오지 않아서 capture로 한 번만 받음 */
 $('#findList').addEventListener('toggle',e=>{const d=e.target;if(!d.open)return;if(d.dataset.ev)log('evidence_opened',{topic_id:d.dataset.ev});else if(d.dataset.calc)log('calc_opened',{topic_id:d.dataset.calc})},true);
-$('#v-find').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b){sel=b.dataset.open;fresh=null;location.hash='my'}});
+$('#v-find').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b){focus=b.dataset.open;sel=null;fresh=null;location.hash='graph'}});
 /* 묻기: 모두 연습 화면. 어디로도 보내지 않고, 학생이 쓴 것에는 답이 생기지 않음. 타이머·날짜 비교 없이 버튼으로만 상태가 바뀜 */
 const radios=(name,opts,type='radio')=>opts.map(([v,l])=>`<label class="row"><input type="${type}" name="${name}" value="${esc(v)}"> ${esc(l)}</label>`).join('');
 $('#tFields').insertAdjacentHTML('beforeend',radios('field',FIELDS.map(x=>[x,x])));
@@ -1235,22 +1243,22 @@ $('#copyLog').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.str
 $('#resetAll').onclick=e=>arm(e.currentTarget,'지금 기록이 모두 지워져요.','초기화',()=>{S=SEED();S.sid='ses_'+Math.random().toString(36).slice(2,8);save();sel=fresh=fc=null;fq='';renderLog();toast('초기화했어요','ok');$('#resetAll').focus()});
 
 /* 라우팅 */
-const VIEWS=['home','find','my','new','creators','plan','log','seniors','univ']; /* 묻기(#ask)는 사용자 결정으로 뺌: 메뉴·탭·라우트에서 제외, 코드는 남겨 둠 */
+const VIEWS=['home','find','my','new','creators','plan','log','seniors','univ','graph']; /* 묻기(#ask)는 사용자 결정으로 뺌: 메뉴·탭·라우트에서 제외, 코드는 남겨 둠 */
 const TABS=['mine','open','ticket','mentor','notice']; /* 묻기 하위 메뉴: #ask/mine 처럼 씀 */
 let firstRoute=true,lastV=null;
 const ALIAS={'':'my',home:'my',intro:'home'}; /* 홈은 내 탐구. 예전 소개 화면은 #intro */
 const route=()=>{const [v00,sub]=location.hash.slice(1).split('/');const v0=ALIAS[v00]??v00,v=VIEWS.includes(v0)?v0:'my';const tab=v==='ask'?(TABS.includes(sub)?sub:'mine'):null;
-VIEWS.forEach(x=>$('#v-'+x).hidden=x!==v);document.querySelectorAll('#nav a,#tabbar a').forEach(a=>a.getAttribute('href')==='#'+(v==='new'||v==='univ'||v==='seniors'?'my':v)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+VIEWS.forEach(x=>$('#v-'+x).hidden=x!==v);document.querySelectorAll('#nav a,#tabbar a').forEach(a=>a.getAttribute('href')==='#'+(v==='new'||v==='univ'||v==='seniors'||v==='graph'?'my':v)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
 if(tab){TABS.forEach(t=>$('#ask-'+t).hidden=t!==tab);document.querySelectorAll('#askNav a').forEach(a=>a.getAttribute('href')==='#ask/'+tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
-if(v!=='my'){focus=null;$('#stL').hidden=$('#stR').hidden=$('#focusGo').hidden=true}
-log('page_view',tab?{view:v,tab}:{view:v});if(v==='find'){syncQ();renderFind()}if(v==='my')renderMy();if(v==='log')renderLog();if(v==='ask')renderAsk(tab);if(v==='creators')renderCr();if(v==='univ')renderUniv();if(v==='seniors')renderSeniors();if(v==='home'){drawTree($('#heroSvg'),HERO,{fresh:'h4'});renderHome()}
+if(v!=='graph'){focus=null;sel=v==='my'?null:sel;$('#stL').hidden=$('#stR').hidden=$('#focusGo').hidden=true}
+log('page_view',tab?{view:v,tab}:{view:v});if(v==='find'){syncQ();renderFind()}if(v==='my'||v==='graph')renderMy();if(v==='log')renderLog();if(v==='ask')renderAsk(tab);if(v==='creators')renderCr();if(v==='univ')renderUniv();if(v==='seniors')renderSeniors();if(v==='home'){drawTree($('#heroSvg'),HERO,{fresh:'h4'});renderHome()}
 const sameView=v===lastV&&tab; /* 묻기 안에서 탭만 바뀌면 위로 올리지 않고 탭 제목으로 초점 */
 const hd=$(sameView?'#ask-'+tab+' h2':'#v-'+v+' h1');
 if(!sameView)window.scrollTo(0,0);else if(hd){const y=hd.getBoundingClientRect().top;if(y<80||y>innerHeight-60)hd.scrollIntoView({block:'start'})} /* 아래쪽 링크로 탭을 바꿨을 때만 탭 제목을 화면에 들임 */
 if(!firstRoute)hd?.focus({preventScroll:true});firstRoute=false;lastV=v};
 $('#focusGo').onclick=()=>{if(focus){sel=focus;renderMy()}};
 $('#myFig').addEventListener('click',e=>{if(!e.target.closest('g[data-id]')&&focus&&!sel){focus=null;renderMy()}}); /* 그래프 빈 곳을 누르면 확대에서 나옴 */
-const myRO=new ResizeObserver(()=>{if(!$('#v-my').hidden)drawTree($('#mySvg'),S.reports,{sel:sel||focus,fresh,bands:true,click:gClick});if(!sel&&focus)zoomTo(focus)});myRO.observe($('#myFig'));
+const myRO=new ResizeObserver(()=>{if(!$('#v-graph').hidden)drawTree($('#mySvg'),S.reports,{sel:sel||focus,fresh,bands:true,click:gClick});if(!sel&&focus)zoomTo(focus)});myRO.observe($('#myFig'));
 /* 올리기 단계: 1 기본 → 2 내용 → 3 잇기(step2) */
 const upStep=n=>{const k=n>=3?2:1;$('#upSteps').querySelectorAll('li').forEach((li,i)=>{li.classList.toggle('done',i<k-1);i===k-1?li.setAttribute('aria-current','step'):li.removeAttribute('aria-current')})}; /* 올리기는 한 화면: 파일·내용을 함께 보여 주고 단계는 적기→잇기 둘만 */
 $('#upNext').onclick=()=>{$('#autoNote').hidden=true;upStep(2);log('upload_step',{step:2});f.title.focus();if(fieldPick.source!=='user')runClassify()};
