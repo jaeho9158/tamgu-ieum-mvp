@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ENGRAM : Every Note Grows into a Research Atlas of Mind</title>
 <link rel="icon" type="image/svg+xml" id="fav">
-<meta name="description" content="고등학생이 자기 탐구보고서를 올리고 이전 탐구와 이어 심화해 가는 웹 앱의 첫 시제품.">
+<meta name="description" content="고등학생이 자기 탐구보고서를 올리고 이전 탐구와 이어 심화해 가는 웹 앱. ENGRAM : Every Note Grows into a Research Atlas of Mind.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet">
 <style>
@@ -287,6 +287,8 @@ html body .hup{flex:none;min-height:44px;padding:0 12px;font-size:.8125rem;white
 @media(max-width:339px){.bar .brand b{display:none}}
 /* 넓은 화면: 왼쪽에 몰리지 않게 가운데 한 단으로 */
 @media(min-width:761px){main,html body .bar{max-width:820px}}
+/* 풀네임: 머리에는 자리가 없어 홈 제목 위에 */
+.fullname{margin:0 0 6px;font:.8125rem/1.5 Georgia,serif;color:var(--mute)}
 .sncard{display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none;margin:0 0 12px;background:var(--card);border-radius:16px;padding:18px}.sninfo{display:grid;gap:4px;flex:1;min-width:0}.sncard .tag{margin-bottom:0}
 .mini{width:96px;height:64px;flex:none}.mini line{stroke:var(--acc);stroke-width:2.5;stroke-linecap:round}
 .flow{margin:0;padding-left:20px}.flow li{margin-bottom:14px}.flow li>*{display:block}
@@ -299,7 +301,7 @@ html body .hup{flex:none;min-height:44px;padding:0 12px;font-size:.8125rem;white
 <header><div class="bar">
 <a class="hbtn" href="#profile" aria-label="내 프로필"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg></a>
 <a class="hbtn" href="#graph"><svg viewBox="0 0 24 24" aria-hidden="true"><line x1="6" x2="6" y1="3" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg>탐구 흐름</a>
-<a class="brand" href="#my" aria-label="ENGRAM 홈"><svg class="mark" xmlns="http://www.w3.org/2000/svg" viewBox="-120 -120 240 240" aria-hidden="true"><circle r="120" fill="#151412"/><circle r="108" fill="none" stroke="#b08d4a" stroke-width="8"/><g transform="scale(1.6) translate(-8 11)" fill="#b08d4a" stroke="#b08d4a" stroke-width="5" stroke-linecap="round"><path d="M-34 -8L-4 -30L22 -6" fill="none"/><path d="M22 -6L46 -40" fill="none" stroke-dasharray="1 8"/><path stroke="none" d="M22 -30Q26 -10 46 -6Q26 -2 22 18Q18 -2 -2 -6Q18 -10 22 -30Z"/><circle cx="22" cy="-6" r="5" fill="#151412" stroke="none"/><g stroke="none"><circle cx="-34" cy="-8" r="9"/><circle cx="-4" cy="-30" r="9"/></g><circle cx="46" cy="-40" r="7" fill="#151412" stroke-width="4"/></g></svg><b>ENGRAM</b><small>시제품</small></a>
+<a class="brand" href="#my" aria-label="ENGRAM 홈"><svg class="mark" xmlns="http://www.w3.org/2000/svg" viewBox="-120 -120 240 240" aria-hidden="true"><circle r="120" fill="#151412"/><circle r="108" fill="none" stroke="#b08d4a" stroke-width="8"/><g transform="scale(1.6) translate(-8 11)" fill="#b08d4a" stroke="#b08d4a" stroke-width="5" stroke-linecap="round"><path d="M-34 -8L-4 -30L22 -6" fill="none"/><path d="M22 -6L46 -40" fill="none" stroke-dasharray="1 8"/><path stroke="none" d="M22 -30Q26 -10 46 -6Q26 -2 22 18Q18 -2 -2 -6Q18 -10 22 -30Z"/><circle cx="22" cy="-6" r="5" fill="#151412" stroke="none"/><g stroke="none"><circle cx="-34" cy="-8" r="9"/><circle cx="-4" cy="-30" r="9"/></g><circle cx="46" cy="-40" r="7" fill="#151412" stroke-width="4"/></g></svg><b>ENGRAM</b></a>
 <nav id="nav" aria-label="주 메뉴"><a href="#my">홈</a><a href="#find">찾기</a></nav>
 <a class="btn acc hup" href="#new">보고서 올리기</a></div></header>
 
@@ -352,6 +354,7 @@ html body .hup{flex:none;min-height:44px;padding:0 12px;font-size:.8125rem;white
 
 <!-- 내 탐구 -->
 <section id="v-my" hidden>
+<p class="fullname">ENGRAM : Every Note Grows into a Research Atlas of Mind</p>
 <h1 tabindex="-1">내 탐구</h1>
 <p class="mute small" id="myHint"></p>
 <div id="myStat"></div>
@@ -411,7 +414,7 @@ html body .hup{flex:none;min-height:44px;padding:0 12px;font-size:.8125rem;white
 <section id="v-ask" hidden>
 <h1 tabindex="-1">묻기</h1>
 <p>막히면 먼저 내 자료에서 찾아보고, 그다음에 사람에게 묻는 순서로 만들었어요.</p>
-<div class="note">여기 나오는 사람, 질문, 답, 공고는 모두 화면 예시로 만든 견본이에요. 시제품이라 실제로 전송·결제되지 않아요.</div>
+<div class="note">여기 나오는 사람, 질문, 답, 공고는 모두 화면 예시로 만든 견본이에요. 실제로 전송·결제되지 않아요.</div>
 <nav id="askNav" aria-label="묻기 메뉴"><a href="#ask/mine">자료로 묻기</a><a href="#ask/open">질문 광장</a><a href="#ask/ticket">물어볼권</a><a href="#ask/mentor">멘토링</a><a href="#ask/notice">공고</a></nav>
 
 <!-- feature: REGULON: 어시스턴트 › 자료로 묻기 -->
@@ -445,7 +448,7 @@ html body .hup{flex:none;min-height:44px;padding:0 12px;font-size:.8125rem;white
 <div class="row"><button class="btn acc">질문 남기기 (연습)</button></div>
 </form>
 <h3 id="myAsksH" tabindex="-1">내가 쓴 질문</h3>
-<p class="small mute">시제품이라 다른 사람에게 보이지 않고, 답도 달리지 않아요.</p>
+<p class="small mute">지금은 다른 사람에게 보이지 않고, 답도 달리지 않아요.</p>
 <div class="list" id="myAsks"></div>
 </div>
 
@@ -494,7 +497,7 @@ html body .hup{flex:none;min-height:44px;padding:0 12px;font-size:.8125rem;white
 <!-- feature: 물어볼Lab: 멘토 되기 › 멘토 되기 (전공자용 미리 보기) -->
 <h2>멘토 되기</h2>
 <p class="small mute">이 부분은 대학생·대학원생 전공자를 위한 안내예요. 고등학생은 멘토로 등록할 수 없어요.</p>
-<p>멘토는 전공을 확인한 성인 전공자가 맡는 자리이고, 어떤 세션을 열지 직접 정해요. 지금은 전공과 나이를 확인하는 절차가 없어서 신청을 받지 않아요. 시제품에서는 프로필이 어떻게 보이는지만 미리 볼 수 있어요.</p>
+<p>멘토는 전공을 확인한 성인 전공자가 맡는 자리이고, 어떤 세션을 열지 직접 정해요. 지금은 전공과 나이를 확인하는 절차가 없어서 신청을 받지 않아요. 지금은 프로필이 어떻게 보이는지만 미리 볼 수 있어요.</p>
 <form id="mForm" novalidate>
 <label style="max-width:320px">분야<select name="field"></select></label>
 <fieldset id="mSess"><legend>열 세션</legend></fieldset>
