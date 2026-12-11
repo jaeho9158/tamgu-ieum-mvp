@@ -86,7 +86,7 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-size:13px}
 .edge-new{stroke-dasharray:400;animation:draw 1.2s ease-out both}
 body{word-break:keep-all;overflow-wrap:anywhere}
 #tabbar{display:none}
-.critw{display:grid;grid-template-columns:160px minmax(0,1fr);gap:12px;align-items:center;margin:6px 0 10px}.radar{width:160px;height:150px;overflow:visible}@media(max-width:520px){.critw{grid-template-columns:minmax(0,1fr)}.radar{margin:auto}}
+.critw{display:grid;grid-template-columns:240px minmax(0,1fr);gap:12px;align-items:center;margin:6px 0 10px}.radar{width:240px;height:156px;overflow:visible}@media(max-width:520px){.critw{grid-template-columns:minmax(0,1fr)}.radar{margin:auto}}
 .crit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px;margin:6px 0 10px;font-size:13px;line-height:1.5}.crit div{border-top:1px solid var(--line);padding-top:4px}.crit dt{color:var(--mute)}.crit dd{margin:0}.crit b{color:var(--acc)}
 .steps{display:flex;gap:6px;list-style:none;padding:0;margin:0 0 18px;max-width:760px}
 .steps li{flex:1;border-top:3px solid var(--line-strong);padding-top:6px;font-size:13px;color:var(--mute)}
@@ -128,8 +128,7 @@ input,select,textarea{border-color:var(--line);font-size:16px}
 #tabbar a{font-size:0;gap:0;min-height:52px}#tabbar svg{width:24px;height:24px}
 #tabbar a[aria-current]{background:none}#tabbar a[aria-current] svg{stroke-width:2.2}
 #tabbar a[aria-current]::after{content:"";width:4px;height:4px;border-radius:999px;background:var(--acc);margin-top:4px}
-#tabbar .plus{position:fixed;right:16px;bottom:calc(68px + env(safe-area-inset-bottom));flex:none;min-height:0}
-#tabbar .plus svg{width:56px;height:56px;padding:15px}#tabbar .plus::after{display:none}
+#tabbar .plus svg{width:42px;height:42px;padding:10px}#tabbar .plus::after{display:none} /* 떠 있는 버튼이 본문 글자를 가려서 탭 줄 안으로 되돌림 */
 }
 @media(max-width:960px){header{position:static}html{scroll-padding-top:8px}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.cand{grid-template-columns:auto minmax(0,1fr)}.cand .score{grid-column:2}}
@@ -696,7 +695,7 @@ return [['독창성',o,own?'이미 내 탐구에 있어요':`새 개념 ${fresh.
 ['심화성',dp,dp>=4?'현상을 기전이나 수식으로 풀어요':dp===3?'현상을 비교하거나 원리를 짚어요':'현상을 확인하는 수준이에요']]};
 /* 칠각형: 꼭짓점마다 기준 하나, 1~5점을 반지름 1/5씩 */
 const radar=c=>{const R=54,cx=80,cy=70,pt=(i,r)=>{const a=-Math.PI/2+i*2*Math.PI/c.length;return [cx+r*Math.cos(a),cy+r*Math.sin(a)]},poly=f=>c.map((_,i)=>pt(i,f(i)).map(v=>v.toFixed(1)).join(',')).join(' ');
-return `<svg class="radar" viewBox="0 0 160 150" aria-hidden="true">${[1,2,3,4,5].map(k=>`<polygon points="${poly(()=>R*k/5)}" fill="none" stroke="var(--line)"/>`).join('')}${c.map((_,i)=>{const [x,y]=pt(i,R);return `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="var(--line)"/>`}).join('')}<polygon points="${poly(i=>R*c[i][1]/5)}" fill="var(--soft)" fill-opacity=".8" stroke="var(--acc)" stroke-width="1.5" stroke-linejoin="round"/>${c.map(([k],i)=>{const [x,y]=pt(i,R+11);return `<text x="${x}" y="${y+3}" text-anchor="middle" font-size="10.5" fill="var(--mute)">${k}</text>`}).join('')}</svg>`};
+return `<svg class="radar" viewBox="-40 -6 240 156" aria-hidden="true">${[1,2,3,4,5].map(k=>`<polygon points="${poly(()=>R*k/5)}" fill="none" stroke="var(--line)"/>`).join('')}${c.map((_,i)=>{const [x,y]=pt(i,R);return `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="var(--line)"/>`}).join('')}<polygon points="${poly(i=>R*c[i][1]/5)}" fill="var(--soft)" fill-opacity=".8" stroke="var(--acc)" stroke-width="1.5" stroke-linejoin="round"/>${c.map(([k],i)=>{const [x,y]=pt(i,R+8),an=x<cx-4?'end':x>cx+4?'start':'middle',dy=y<cy-R*.8?-1:y>cy+R*.5?9:3.5;return `<text x="${x.toFixed(1)}" y="${(y+dy).toFixed(1)}" text-anchor="${an}" font-size="10.5" fill="var(--mute)">${k}</text>`}).join('')}</svg>`}; /* 라벨을 꼭짓점 바깥쪽으로 정렬해 도형과 안 겹치게 */
 const critHtml=c=>`<div class="critw">${radar(c)}<dl class="crit">${c.map(([k,v,why])=>`<div><dt>${k}</dt><dd><b>${v}/5</b> <span class="mute">${esc(why)}</span></dd></div>`).join('')}</dl></div>`;
 const calcHtml=(c,n)=>{const x=c.x;
 const rows=c.ev.flatMap(r=>{const t=r.title+' '+r.q+' '+r.body;return rTags(r).filter(g=>x.tags.includes(g)).map(g=>`<tr><td>${esc(r.title)}${r.sample?' '+tg('예시'):''}</td><td>${esc(LEX[g].filter(w=>t.includes(w)).join(', '))}</td><td>${esc(g)}</td></tr>`)}).join('');
