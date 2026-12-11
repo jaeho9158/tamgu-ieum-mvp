@@ -607,7 +607,7 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
    shortcut: API_BASE가 비어 있으면 모두 null을 돌려주고 localStorage만 씀. 서버가 생기면 주소를 넣고 CSP connect-src에 그 주소를 추가 */
 const API_BASE='';
 const api=(path,method='GET',body)=>API_BASE?fetch(API_BASE+path,{method,credentials:'include',headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined}).then(r=>r.ok?(r.status===204?true:r.json()):Promise.reject(r.status)):Promise.resolve(null);
-const API={cards:()=>api('/tamgu/cards'),saveCard:c=>api('/tamgu/cards','POST',c),updateCard:c=>api('/tamgu/cards/'+encodeURIComponent(c.id),'PUT',c),deleteCard:id=>api('/tamgu/cards/'+encodeURIComponent(id),'DELETE'),profile:()=>api('/tamgu/profile'),saveProfile:p=>api('/tamgu/profile','PUT',p),event:e=>api('/tamgu/events','POST',e),deleteAll:()=>api('/tamgu/me','DELETE')};
+const API={cards:()=>api('/engram/cards'),saveCard:c=>api('/engram/cards','POST',c),updateCard:c=>api('/engram/cards/'+encodeURIComponent(c.id),'PUT',c),deleteCard:id=>api('/engram/cards/'+encodeURIComponent(id),'DELETE'),profile:()=>api('/engram/profile'),saveProfile:p=>api('/engram/profile','PUT',p),event:e=>api('/engram/events','POST',e),deleteAll:()=>api('/engram/me','DELETE')};
 const KEY='tgieum.v3';
 
 /* 2022 개정 교육과정 고등학교 과학·수학 과목. 단원은 학생이 교과서에 적힌 대로 직접 입력 */
