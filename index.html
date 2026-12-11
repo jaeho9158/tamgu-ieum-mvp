@@ -337,7 +337,10 @@ main p,main li{text-wrap:pretty}main p{margin-bottom:clamp(var(--s3),1.1vw,var(-
 #sheet.full .sheet-h,#sheet.full #sheetBody{padding-inline:max(var(--s4),calc((100% - 68ch)/2))!important}
 #sheet.full #sheetBody,#sheet.full #sheetBody p,#sheet.full .dsec .chk{font-size:1rem}
 #sheet.full .dsec{margin-top:var(--s8);padding-top:var(--s5);gap:var(--s3)}#sheet.full .dsec h3{font:700 1.25rem/1.35 var(--serif);letter-spacing:-.01em}
-.stat h3{font-size:1rem;margin:var(--s5) 0 var(--s2)}.statu{margin:0;padding-left:var(--s5)}.statu li{margin:0 0 var(--s1)}
+.stat{margin:var(--s5) 0}.stat h3{font-family:var(--serif);font-size:1.1875rem;margin:var(--s6) 0 var(--s3)}
+.skey{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s3);max-width:640px;margin:0 0 var(--s3)}.skey div{display:flex;flex-direction:column-reverse}.skey dd{margin:0;font-family:var(--serif);font-weight:700;font-size:2.25rem;line-height:1.1;color:var(--ink)}.skey dt{font-size:13px;line-height:1.35;color:var(--mute)}@media(max-width:600px){.skey dd{font-size:1.75rem}.skey dt{font-size:12px}}
+.sdl{display:grid;grid-template-columns:max-content 1fr;gap:var(--s2) var(--s5);margin:0}.sdl div{display:contents}.sdl dt{color:var(--mute)}.sdl dd{margin:0;color:var(--ink)}
+.sbar{display:inline-block;width:96px;height:4px;margin-right:var(--s2);vertical-align:middle}.sbar span{display:block;height:4px;background:var(--acc)}.sarr{color:var(--gold)}.statu{margin:0;padding-left:var(--s5)}.statu li{margin:0 0 var(--s1)}
 .lockl{display:flex;align-items:center;gap:var(--s1);color:var(--mute);margin:0 0 var(--s2)}#snLock{gap:var(--s1)}
 .findf{margin:var(--s3) 0 var(--s2);max-width:none}.findf input{width:100%;max-width:none}#findChips{gap:var(--s2);margin-top:var(--s2)}#findChips:empty{display:none}.fh{font-size:1.0625rem;margin:var(--s5) 0 var(--s2)}
 /* 자세히 재구성: 머리줄은 '‹ 뒤로'만, 본문 h1·메타·흐름·질문 인용 */
@@ -992,20 +995,21 @@ const mineSub=new Set(rs.map(r=>r.subject)),tg=tgts().map(t=>({t,u:uData(t)})).f
 console.assert(GR.reduce((n,g)=>n+byG(g).length,0)+noG===rs.length,'학년별 합계 = 전체 탐구 수');
 console.assert(cats.reduce((n,c)=>n+c[1],0)===rs.length,'과목 분포 합계 = 전체 탐구 수');
 console.assert(filled+Object.values(slots).reduce((n,v)=>n+v,0)===rs.length*5,'채운 칸 + 빈 칸 = 탐구 수 × 5');
-const li=a=>a.map(x=>`<li>${x}</li>`).join(''),more=(a,n)=>a.length>n?`<li>외 ${a.length-n}개</li>`:'';
+const li=a=>a.map(x=>`<li>${x}</li>`).join(''),row=(k,v)=>`<div><dt>${k}</dt><dd>${v}</dd></div>`,cmax=cats.length?cats[0][1]:1,more=(a,n)=>a.length>n?`<li>외 ${a.length-n}개</li>`:'';
 const sec=[
 rs.every(r=>r.sample)?'<p class="small" style="margin:0 0 var(--s2)">예시 탐구 기준입니다.</p>':'',
-`<dl class="statl"><div><dt>대주제</dt><dd>${esc(theme)}</dd></div><div><dt>탐구 수</dt><dd>${done.length}개${rs.length>done.length?` (시작 전 ${rs.length-done.length}개)`:''}</dd></div><div><dt>가장 긴 흐름</dt><dd>${ch.length}단계</dd></div><div><dt>최근 활동</dt><dd>${fmtD(last.created)} ${esc(last.title)}</dd></div></dl>`,
-`<h3>학년별</h3><dl class="statl">${GR.map(g=>{const x=byG(g);return `<div><dt>${g}</dt><dd>${x.length}개${x.length?`: ${[...new Set(x.map(r=>r.subject))].map(esc).join(', ')}`:''}</dd></div>`}).join('')}${noG?`<div><dt>학년 없음</dt><dd>${noG}개</dd></div>`:''}</dl>`,
-`<h3>과목 분포</h3><p class="small" style="margin:0">${cats.map(([c,n])=>`${esc(c)} ${n}개`).join(', ')}</p>`,
-tops.length?`<h3>자주 나온 개념</h3><p class="small" style="margin:0">${tops.map(([g,n])=>`${esc(g)} ${n}개 탐구`).join(', ')}</p>`:'',
-`<h3>흐름 줄기</h3>${stems.length?`<ul class="small statu">${li(stems.slice(0,5).map(c=>`${c.map(r=>esc(r.title)).join(' → ')} (${c.length}단계)`))}${more(stems,5)}</ul>`:'<p class="small" style="margin:0">아직 이어진 줄기가 없습니다.</p>'}`,
+`<dl class="sdl">${row('대주제',esc(theme))}${rs.length>done.length?row('시작 전',(rs.length-done.length)+'개'):''}${row('최근 활동',fmtD(last.created)+' '+esc(last.title))}</dl>`,
+`<h3>학년별</h3><dl class="sdl">${GR.map(g=>{const x=byG(g);return row(g,x.length+'개'+(x.length?': '+[...new Set(x.map(r=>r.subject))].map(esc).join(', '):''))}).join('')}${noG?row('학년 없음',noG+'개'):''}</dl>`,
+`<h3>과목 분포</h3><dl class="sdl">${cats.map(([c,n])=>row(subjIcon(c)+' '+esc(c),`<span class="sbar"><span style="width:${Math.round(n/cmax*100)}%"></span></span>${n}개`)).join('')}</dl>`,
+tops.length?`<h3>자주 나온 개념</h3><dl class="sdl">${tops.map(([g,n])=>row(esc(g),n+'개 탐구')).join('')}</dl>`:'',
+`<h3>흐름 줄기</h3>${stems.length?`<ul class="small statu">${li(stems.slice(0,5).map(c=>`${c.map(r=>esc(r.title)).join(' <span class="sarr">→</span> ')} (<b>${c.length}단계</b>)`))}${more(stems,5)}</ul>`:'<p class="small" style="margin:0">아직 이어진 줄기가 없습니다.</p>'}`,
 `<h3>연결 방식</h3><p class="small" style="margin:0">${links.length?`심화 ${rc('deep')}번, 확장 ${rc('wide')}번, 융합 ${rc('fuse')}번입니다.${noWhy?` 이유를 고르지 않은 연결이 ${noWhy}개 있습니다.`:''}${rc('fuse')?'':' 다른 과목과 이은 탐구가 아직 없습니다.'}`:'아직 이어진 탐구가 없습니다.'}</p>`,
 open.length?`<h3>이어 갈 수 있는 탐구</h3><ul class="small statu">${li(open.slice(0,6).map(r=>esc(r.title)))}${more(open,6)}</ul>`:'',
 `<h3>채운 칸</h3><p class="small" style="margin:0">${rs.length*5}칸 중 ${filled}칸을 채웠습니다.${empt.length?` 비어 있는 칸이 가장 많은 항목은 ${empt.map(([k,n])=>`${k}(${n}개 탐구)`).join(', ')}입니다.`:''}</p>`,
 tg.length?`<h3>목표 대학 권장 과목</h3><ul class="small statu">${li(tg.map(x=>`${esc(x.t.univ)} ${esc(x.t.dept)}: ${x.gaps.length?`내 탐구에 아직 나오지 않은 과목은 ${x.gaps.map(g=>esc(g.item)).join(', ')}입니다.`:'권장 과목이 모두 탐구에 나왔습니다.'} <a href="${safeUrl(x.u.source)}" target="_blank" rel="noopener">출처</a>`))}</ul>`:''
 ].filter(Boolean).join('');
-return `<div class="card stat"><p class="stat-1">탐구 <b>${done.length}개</b>, 가장 긴 흐름 <b>${ch.length}단계</b></p><details><summary>흐름 요약 보기</summary>${sec}<p class="small mute" style="margin:var(--s3) 0 0">기록에 적힌 과목·학년·연결·글자만 세서 쓴 요약입니다. 평가가 아닙니다.</p></details></div>`};
+const kn=(n,l)=>`<div><dd>${n}</dd><dt>${l}</dt></div>`;
+return `<div class="stat"><dl class="skey">${kn(done.length,'탐구')}${kn(ch.length,'가장 긴 흐름 단계')}${kn(subs.size,'다룬 과목')}${kn(open.length,'이어 갈 수 있는 탐구')}</dl><details><summary>흐름 요약 보기</summary>${sec}<p class="small mute" style="margin:var(--s3) 0 0">기록에 적힌 과목·학년·연결·글자만 세서 쓴 요약입니다. 평가가 아닙니다.</p></details></div>`};
 const nodeHtml=r=>{const p=byId(r.parent),kids=S.reports.filter(x=>x.parent===r.id),open=r.id===sel;
 return `<li class="tl-i"><span class="tl-b${open?' on':''}" aria-hidden="true"></span><button type="button" class="node${open?' on':''}" data-node="${esc(r.id)}" aria-expanded="${open}"><span class="node-t">${esc(r.title)}</span><span class="node-g">${tg(r.subject)}${r.sample?tg('예시'):''}${r.status==='plan'?tg('시작 전'):''}</span></button>${open&&!isPhone()?'<div id="detail" class="node-body"></div>':''}</li>`};
 const hRow=(r,main)=>`<li><button type="button" class="hrow" data-open="${esc(r.id)}"><b>${esc(main)}</b><span class="small mute">${esc(r.title===main?r.subject:r.title)} · ${esc((r.acts||[])[0]||r.subject)} · 채운 칸 ${fillN(r)}/5</span><span class="small mute hdate">${esc(fmtD(r.created))}</span></button></li>`;
