@@ -1,0 +1,172 @@
+/* 탐구이음 보고서 과목 분류 (브라우저 안에서만, 보고서 내용은 기기 밖으로 보내지 않음)
+   논문용어사전 뷰어의 용어 매칭 엔진(vendor/term-match.js)으로 보고서에 나온 학술 용어를 찾고,
+   용어마다 미리 붙여 둔 과목(물리학·화학·생명과학·지구과학·수학·정보)으로 센다.
+   사용: const r = await TgClassify.classify(md)
+     → {ok, subjects, ranked, matched, confident, error?}
+       ranked:   [{subject, count, terms[]}]  과목별 용어 수 순위(terms는 근거 용어, 최대 8개)
+       subjects: ranked 중 뷰어의 문서 분야 추정 기준을 통과한 것(최대 3개). 잡힌 용어가 5개 미만이면 비어 있다.
+       confident=false면 ranked는 '추정'으로만 보여 줄 것.
+   과목 매핑·기본 용어·색인 갱신: tools/build-field-index.mjs를 고치고 node tools/build-field-index.mjs */
+(function () {
+  'use strict';
+
+  const MAX_TERMS_SHOWN = 8;
+  const MIN_MATCHES = 5;
+  const COMPACT_MIN = 4, COMPACT_MAX = 12;
+  const base = new URL('.', document.currentScript ? document.currentScript.src : location.href);
+  let enginePromise = null;
+
+  // term-match.js는 최상위 함수·상수가 180개 가까이 돼서 전역에 풀지 않고 함수 범위 안에서 실행한다.
+  function loadEngine() {
+    if (!enginePromise) {
+      enginePromise = Promise.all([
+        fetch(new URL('vendor/term-match.js', base)).then((r) => { if (!r.ok) throw new Error('term-match ' + r.status); return r.text(); }),
+        fetch(new URL('field-index.json', base)).then((r) => { if (!r.ok) throw new Error('field-index ' + r.status); return r.json(); }),
+      ]).then(([src, index]) => {
+        const TM = new Function(src + '\nreturn { decodeViewerIndex, buildExactIndex, matchTermsWithIndex, applySenseToMatches };')();
+        if (index.subjects.join() !== SUBJECT_LIST.join()) console.warn('[TgClassify] field-index.json 과목 목록이 classify.js와 달라요. 색인을 다시 만드세요.');
+        const subjectOf = new Map(index.terms.map((row, i) => [row[0], index.subjects[index.subject[i]]]));
+        // 띄어쓰기 보조 단계용: 공백 뺀 한글 표제어(4글자 이상, 일반어 등급 2 미만) → {slug, 표제어}
+        const compact = new Map();
+        for (const row of index.terms) {
+          const key = (row[1] || '').replace(/\s+/g, '');
+          if (key.length >= COMPACT_MIN && /^[가-힣]+$/.test(key) && (row[4] || 0) < 2 && !compact.has(key)) compact.set(key, { slug: row[0], title_ko: row[1] });
+        }
+        return { TM, exact: TM.buildExactIndex(TM.decodeViewerIndex(index)), subjectOf, compact };
+      }).catch((e) => { enginePromise = null; throw e; });
+    }
+    return enginePromise;
+  }
+
+  // 사전은 '판구조론'·'겉보기등급'처럼 붙여 쓴 표제어가 많은데 학생 글은 '판 구조론'처럼 띄어 쓴다.
+  // 뷰어 엔진은 오탐을 막으려고 이걸 잡지 않으므로, 분류에서만 공백을 지운 글에서 4글자 이상 표제어를
+  // 왼쪽부터 가장 긴 것으로 찾는다(짧은 낱말이 이웃과 우연히 붙는 오탐은 4글자 기준으로 막음).
+  function spacedMatches(text, compact, seen) {
+    const out = [];
+    const s = text.replace(/\s+/g, '');
+    for (let i = 0; i < s.length;) {
+      let hit = 0;
+      for (let n = Math.min(COMPACT_MAX, s.length - i); n >= COMPACT_MIN && !hit; n--) if (compact.has(s.substr(i, n))) hit = n;
+      if (!hit) { i++; continue; }
+      const t = compact.get(s.substr(i, hit));
+      if (!seen.has(t.slug)) { seen.add(t.slug); out.push(t); }
+      i += hit;
+    }
+    return out;
+  }
+
+  async function classify(md) {
+    let engine;
+    try { engine = await loadEngine(); } catch (e) {
+      return { ok: false, subjects: [], ranked: [], matched: 0, confident: false, error: '과목 분류 자료를 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.' };
+    }
+    const { TM, exact, subjectOf, compact } = engine;
+    // 마크다운 기호(표 칸·제목·강조)는 낱말에 붙지 않게 공백으로
+    const text = String(md || '').replace(/[|#>*`_]/g, ' ').replace(/^\s*-{3,}\s*$/gm, ' ');
+    const matches = TM.applySenseToMatches(TM.matchTermsWithIndex(text, exact), text)
+      .filter((m) => !m.distant && !m.nestedUnder); // 뷰어에서도 '다른 분야'·'기초 용어'로 접히는 것들
+    matches.push(...spacedMatches(text, compact, new Set(matches.map((m) => m.slug))));
+
+    const bySubject = new Map();
+    let matched = 0;
+    for (const m of matches) {
+      const s = subjectOf.get(m.slug);
+      if (!s) continue;
+      matched++;
+      if (!bySubject.has(s)) bySubject.set(s, []);
+      bySubject.get(s).push(m.title_ko || m.title_en);
+    }
+    const ranked = [...bySubject.entries()]
+      .map(([subject, terms]) => ({ subject, count: terms.length, terms: terms.slice(0, MAX_TERMS_SHOWN) }))
+      .sort((a, b) => b.count - a.count || a.subject.localeCompare(b.subject));
+    // 뷰어 estimateDocumentFields와 같은 기준(1위 대비 15% 이상, 과목당 2개 이상, 고른 과목이 전체의 40% 이상)이되
+    // 최소 용어 수만 10 → 5. 뷰어 기준은 논문용이라 짧은 고교 보고서는 대부분 '확신 못 함'이 됐다.
+    let subjects = [];
+    if (matched >= MIN_MATCHES) {
+      const top = ranked[0].count;
+      subjects = ranked.filter((r) => r.count >= 2 && r.count / top >= 0.15).slice(0, 3);
+      if (subjects.reduce((n, r) => n + r.count, 0) / matched < 0.4) subjects = [];
+    }
+    return { ok: true, subjects, ranked, matched, confident: subjects.length > 0 };
+  }
+
+  // ---- 분야 선택 칸: 자동으로 고르고(여러 개 가능), 틀리면 사용자가 빼거나 더한다 ----
+  // const p = TgClassify.picker(fieldsetEl, { name: 'field', onChange(values, source) {} });
+  // await p.classify(md);  p.value → ['화학', '생명과학'] (없으면 [])   p.source → 'auto' | 'user' | ''
+  // 사용자가 한 번 직접 고치면 다시 분류해도 덮어쓰지 않는다(추정만 알려 줌).
+  const SUBJECT_LIST = ['물리학', '화학', '생명과학', '지구과학', '수학', '정보']; // build 스크립트 SUBJECTS와 같은 순서
+  // 융합 분야로 함께 체크하려면 1위 용어 수의 이 비율 이상이어야 한다.
+  // classify의 15% 기준 그대로면 화학공학 글의 생명과학 2개 같은 곁가지까지 체크된다.
+  const FUSION_SHARE = 0.4;
+  let pickerSeq = 0;
+  // 따옴표 친 과목 이름들 + 마지막 이름 받침에 맞는 조사: q(['화학'], '이에요', '예요') → '화학'이에요
+  const q = (list, a, b) => {
+    const w = list[list.length - 1];
+    const c = w.charCodeAt(w.length - 1) - 0xac00;
+    return list.map((x) => `'${x}'`).join('·') + (c >= 0 && c < 11172 && c % 28 ? a : b);
+  };
+  function picker(fieldset, opts) {
+    const o = opts || {};
+    const name = o.name || 'field';
+    const id = 'tgp' + (++pickerSeq);
+    fieldset.innerHTML = '<legend>분야 (여러 개 골라도 돼요)</legend><div class="row" role="presentation"></div><p class="small mute" aria-live="polite"></p>';
+    const row = fieldset.querySelector('div');
+    const status = fieldset.querySelector('p');
+    status.id = id + '-s';
+    fieldset.setAttribute('aria-describedby', status.id);
+    for (const s of SUBJECT_LIST) {
+      const label = document.createElement('label');
+      label.className = 'row';
+      label.style.fontWeight = '400';
+      const input = document.createElement('input');
+      input.type = 'checkbox'; input.name = name; input.value = s;
+      label.append(input, ' ' + s);
+      row.append(label);
+    }
+    const boxes = () => [...row.querySelectorAll('input')];
+    const state = { value: [], source: '' };
+    const setValue = (list, source) => {
+      state.value = SUBJECT_LIST.filter((s) => list.includes(s)); // 순서는 과목 목록 순
+      state.source = state.value.length ? source : '';
+      for (const b of boxes()) b.checked = state.value.includes(b.value);
+      if (o.onChange) o.onChange(state.value.slice(), state.source);
+    };
+    row.addEventListener('change', () => {
+      setValue(boxes().filter((b) => b.checked).map((b) => b.value), 'user');
+      // 다 뺀 경우도 사용자의 결정이라 이후 자동 분류가 덮어쓰지 않게 둔다
+      state.source = 'user';
+      status.textContent = state.value.length ? `직접 고른 분야: ${state.value.join(', ')}` : '분야를 모두 뺐어요. 하나 이상 골라 주세요.';
+    });
+    status.textContent = '보고서를 넣으면 분야를 자동으로 골라 드려요. 직접 골라도 돼요.';
+    return {
+      get value() { return state.value.slice(); },
+      get source() { return state.source; },
+      set(list) { setValue((Array.isArray(list) ? list : [list]).filter((s) => SUBJECT_LIST.includes(s)), 'user'); },
+      async classify(md) {
+        status.textContent = '분야를 고르는 중이에요…';
+        const r = await classify(md);
+        const top = r.ranked[0];
+        const auto = r.confident ? r.subjects.filter((x) => x.count / r.subjects[0].count >= FUSION_SHARE) : [];
+        const shown = auto.length ? auto : top ? [top] : [];
+        const why = shown.length ? ' (근거 용어: ' + shown.map((x) => x.terms.slice(0, shown.length > 1 ? 2 : 4).join(', ')).join(' / ') + ')' : '';
+        if (!r.ok) status.textContent = r.error + ' 분야는 직접 골라 주세요.';
+        else if (state.source === 'user') {
+          const names = auto.map((x) => x.subject);
+          const same = names.length === state.value.length && names.every((n) => state.value.includes(n));
+          status.textContent = '직접 고른 분야를 그대로 둘게요.' + (names.length && !same ? ` 자동 추정은 ${q(names, '이에요', '예요')}.` : '');
+        } else if (auto.length) {
+          setValue(auto.map((x) => x.subject), 'auto');
+          status.textContent = `자동으로 ${q(state.value, '을', '를')} 골랐어요${why}. 틀리면 눌러서 빼거나 더해 주세요.`;
+        } else {
+          setValue([], '');
+          status.textContent = top
+            ? `학술 용어가 적어 자동으로 고르지 못했어요. 가장 가까워 보이는 건 ${q([top.subject], '이에요', '예요')}${why}. 직접 골라 주세요.`
+            : '분야를 알 만한 용어를 찾지 못했어요. 직접 골라 주세요.';
+        }
+        return r;
+      },
+    };
+  }
+
+  window.TgClassify = { classify, picker, SUBJECTS: SUBJECT_LIST };
+})();

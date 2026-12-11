@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>탐구이음 과목 분류 테스트</title>
+<style>
+  body { font: 14px/1.5 system-ui, sans-serif; margin: 24px; max-width: 960px; }
+  section { border: 1px solid #ccc; border-radius: 6px; padding: 12px; margin: 12px 0; }
+  h2 { font-size: 16px; margin: 0 0 6px; }
+  .PASS { color: #116611; } .FAIL { color: #b00020; }
+  pre { background: #f6f6f6; padding: 8px; white-space: pre-wrap; max-height: 200px; overflow: auto; }
+</style>
+</head>
+<body>
+<h1>과목 분류 테스트 <span id="summary">실행 중…</span></h1>
+<p>작업 폴더 루트에서 로컬 서버를 띄우고 <code>/tamgu-ieum-mvp/classify-test.html</code>로 여세요.</p>
+<div id="out"></div>
+<script src="convert.js"></script>
+<script src="classify.js"></script>
+<script>
+// 고교 이과 탐구 보고서 꼴의 짧은 글(직접 쓴 예문). [1위로 인정할 과목들, 주제, 글]
+// 여러 과목에 걸친 주제(기후·로봇·식품)는 둘 다 인정한다. 공학은 바탕 학문으로 가야 한다.
+const SAMPLES = [
+  [["물리학"], '역학과 에너지', `# 자유낙하 실험으로 중력가속도 구하기
+쇠구슬을 여러 높이에서 떨어뜨리고 포토게이트로 낙하 시간을 쟀다. 공기 저항을 무시하면 위치는 시간의 제곱에 비례하므로 가속도를 구할 수 있다. 운동량과 운동에너지를 함께 계산해 역학적 에너지 보존을 확인했다. 퍼텐셜 에너지가 줄어든 만큼 운동에너지가 늘었고, 마찰력과 공기 저항 때문에 약간의 손실이 있었다. 진자의 주기를 이용한 방법과 비교했더니 단진동 근사에서 오차가 작았다. 뉴턴의 운동 법칙과 관성으로 결과를 해석했다. 다음에는 탄성 충돌과 비탄성 충돌에서 운동량 보존을 확인하고 싶다.`],
+  [["물리학"], '전자기와 양자', `# LED 색에 따른 문턱 전압과 플랑크 상수
+빨강, 초록, 파랑 LED에 걸리는 전압을 높이며 빛이 나기 시작하는 문턱 전압을 쟀다. 발광 다이오드는 p형 반도체와 n형 반도체의 접합에서 전자와 양공이 만나 광자를 내보낸다. 띠틈이 클수록 파장이 짧은 빛이 나왔고, 광자 에너지와 진동수의 관계로 플랑크 상수를 구했다. 광전 효과 실험과 비교하며 빛의 입자성을 정리했다. 전기장과 자기장, 전자기 유도로 발전기의 원리도 조사했다. 에너지 준위와 선 스펙트럼으로 원자 모형을 설명했다.`],
+  [["화학"], '물질과 에너지', `# 분자 사이의 힘과 끓는점
+물, 에탄올, 아세톤의 끓는점과 증발 속도를 비교했다. 물은 수소 결합 때문에 분자간 힘이 커서 끓는점이 높았다. 공유 결합과 이온 결합의 차이, 분자의 극성과 쌍극자 모멘트를 정리했다. 증기 압력과 온도의 관계를 그래프로 그렸고, 용해도 곡선으로 재결정 실험을 했다. 전기 음성도와 결합의 극성, 분자 구조와 결합각을 함께 조사했다. 이상 기체 상태 방정식으로 기체의 부피 변화도 계산했다.`],
+  [["화학"], '화학 반응의 세계', `# 온도에 따른 반응 속도 변화
+마그네슘 리본과 묽은 염산의 반응에서 발생하는 수소 기체의 부피를 쟀다. 온도가 높을수록 활성화 에너지를 넘는 분자가 많아져 반응 속도가 빨라졌다. 촉매를 넣은 경우와 비교했고, 산화 환원 반응의 산화수 변화를 정리했다. 몰 농도를 바꿔 반응 차수를 구했으며 화학 평형과 르샤틀리에 원리로 결과를 설명했다. 중화 적정으로 남은 산의 양을 확인했고 지시약으로 페놀프탈레인을 썼다.`],
+  [["생명과학"], '세포와 물질대사', `# 효모의 세포 호흡과 온도
+효모를 포도당 용액에 넣고 발생하는 이산화탄소 양으로 세포 호흡 속도를 비교했다. 알코올 발효는 미토콘드리아가 아닌 세포질에서 일어나며 ATP를 적게 만든다. 효소의 최적 온도를 넘으면 단백질이 변성되어 활성이 떨어졌다. 광합성과 세포 호흡의 관계, 엽록체의 구조도 함께 조사했다. 삼투 현상으로 세포막의 선택적 투과성도 관찰했다.`],
+  [["생명과학"], '생물의 유전', `# 초파리 눈 색 유전 관찰
+초파리를 교배해 자손의 눈 색 비율을 세었다. 멘델의 분리 법칙과 독립 법칙으로 결과를 예상했고, 대립유전자의 우성과 열성, 유전자형과 표현형을 정리했다. 눈 색 유전은 반성 유전이라 성염색체에 따라 비율이 달랐다. 감수 분열에서 상동 염색체가 나뉘는 과정과 교차를 조사했다. 가계도 분석과 돌연변이, 하디-바인베르크 평형으로 집단의 유전자 빈도도 계산했다.`],
+  [["지구과학"], '지구시스템과학', `# 우리 동네 암석과 지층 조사
+학교 뒷산의 암석을 채집해 퇴적암, 화성암, 변성암으로 나누었다. 사암과 셰일에서 층리를, 화강암에서 큰 광물 결정을 관찰했다. 지층의 누중 법칙과 부정합으로 형성 순서를 정리했다. 판 구조론과 맨틀 대류, 섭입대에서 일어나는 지진과 화산 활동을 조사했다. 방사성 동위 원소의 반감기로 절대 연령을 구하는 방법과 표준 화석, 시상 화석의 차이를 알게 되었다.`],
+  [["지구과학"], '행성우주과학', `# 별의 밝기와 거리
+천체 망원경으로 여러 별을 관측하고 겉보기 등급을 기록했다. 겉보기 등급과 절대 등급의 차이로 별까지의 거리를 구했다. H-R도에 별을 나타내 주계열성과 적색 거성, 백색 왜성을 구분했다. 은하의 스펙트럼에서 적색 편이를 찾고 허블 법칙으로 우주 팽창을 설명했다. 케플러 법칙으로 행성의 공전 주기를 계산했고 외계 행성을 찾는 식현상 방법도 조사했다.`],
+  [["지구과학","생명과학"], '기후변화와 환경생태', `# 학교 앞 하천의 녹조와 수질
+여름에 하천에 녹조가 생기는 원인을 조사했다. 질소와 인이 많아지는 부영양화로 남조류가 늘었고 용존 산소량이 줄어 물고기가 죽었다. 생물 다양성과 생태계 서비스가 줄어드는 문제, 미세플라스틱 오염도 함께 살폈다. 온실 효과와 지구 온난화로 수온이 올라 녹조가 더 자주 생긴다는 자료를 찾았다. 탄소 발자국을 줄이는 방법과 생물 지표종으로 수질을 판정하는 법을 정리했다.`],
+  [["수학"], '확률과 통계', `# 확률 분포로 본 주사위 놀이
+주사위를 1000번 던져 각 눈의 빈도를 기록하고 이항분포와 비교했다. 표본 평균과 표준편차를 구했고 표본 수가 늘수록 정규분포에 가까워지는 것을 확인했다. 중심극한정리와 큰 수의 법칙으로 결과를 설명했다. 카이제곱 검정으로 주사위가 공정한지 가설 검정을 했고 유의수준 5%에서 귀무가설을 기각하지 못했다. 조건부 확률과 기댓값, 분산을 계산했다.`],
+  [["수학"], '미적분Ⅰ·Ⅱ', `# 미분으로 찾는 상자의 최대 부피
+종이 네 귀퉁이를 잘라 상자를 만들 때 부피가 가장 큰 경우를 찾았다. 부피를 함수로 놓고 도함수가 0인 점에서 극값을 구했다. 평균값 정리와 변화율, 접선의 기울기를 정리했다. 정적분으로 곡선 아래 넓이를 구했고 구분구적법과 비교했다. 함수의 극한과 연속, 미분 가능성을 확인했으며 간단한 미분방정식으로 인구 증가도 모형화했다.`],
+  [["수학"], '기하', `# 포물선 안테나와 이차곡선
+위성 안테나가 포물선 모양인 이유를 조사했다. 포물선의 초점과 준선의 성질 때문에 평행하게 들어온 전파가 초점에 모인다. 타원과 쌍곡선의 정의, 이심률을 정리했고 행성 궤도가 타원인 것과 연결했다. 평면벡터와 공간벡터의 내적으로 두 벡터가 이루는 각을 구했다. 공간좌표와 정사영으로 그림자의 넓이도 계산했다.`],
+  [["정보"], '정보', `# 정렬 알고리즘 성능 비교
+파이썬으로 버블 정렬, 퀵 정렬, 병합 정렬을 구현하고 실행 시간을 쟀다. 시간 복잡도를 빅오 표기법으로 비교했고 재귀 함수와 스택의 관계를 정리했다. 자료구조로 배열과 연결 리스트, 해시 테이블을 비교했다. 이진 탐색과 그래프 탐색인 너비 우선 탐색, 깊이 우선 탐색도 구현했다. 컴파일러와 인터프리터의 차이도 알아보았다.`],
+  [["정보"], '인공지능 기초', `# 손글씨 숫자 인식 모델 만들기
+MNIST 손글씨 데이터로 숫자를 인식하는 인공 신경망을 만들었다. 지도 학습으로 훈련 데이터와 시험 데이터를 나누었고, 손실 함수를 줄이도록 경사 하강법으로 가중치를 고쳤다. 학습률이 너무 크면 발산했고, 은닉층을 늘리자 과적합이 생겨 드롭아웃을 썼다. 합성곱 신경망으로 바꾸자 정확도가 올랐다. 딥러닝과 강화 학습의 차이, 활성화 함수의 역할을 정리했다.`],
+  [["정보","물리학"], '로봇과 공학세계', `# 아두이노 라인트레이서 만들기
+아두이노와 적외선 센서로 검은 선을 따라가는 로봇을 만들었다. 직류 모터 두 개를 모터 드라이버로 돌리고, 센서 값에 따라 바퀴 속도를 바꿨다. 비례 적분 미분 제어로 흔들림을 줄였고 서보 모터로 방향을 미세하게 조정했다. 엔코더로 바퀴 회전수를 재서 속도를 계산했다. 액추에이터와 마이크로컨트롤러, 피드백 제어의 개념을 정리했다.`],
+  [["화학","생명과학"], '생활과학 탐구', `# 사과 갈변을 막는 방법 비교
+깎은 사과를 소금물, 설탕물, 레몬즙에 담가 갈변 정도를 비교했다. 갈변은 폴리페놀 산화 효소가 공기와 만나 일어나는 효소적 갈변이다. 비타민 C 같은 항산화제가 갈변을 늦췄다. 식품 첨가물과 보존료의 안전성, 식이섬유와 무기질 같은 영양소도 조사했다. 마이야르 반응과 캐러멜화 같은 비효소적 갈변과도 비교했다.`],
+  [["생명과학"], '보건', `# 운동 전후 혈압과 맥박 변화
+친구 20명의 운동 전후 혈압과 맥박을 쟀다. 운동 후 수축기 혈압이 올라갔다가 휴식하면 돌아왔다. 고혈압과 당뇨병이 심혈관 질환의 위험 요인이라는 것을 조사했다. 백신과 항생제 내성 문제도 살폈다. 감염병의 역학 조사와 예방 접종률이 공중 보건에 주는 영향도 찾아보았다. 임상 시험에서 위약 대조군을 쓰는 이유를 이해했다.`],
+  [["화학"], '화학공학', `# 촉매에 따른 과산화수소 분해 공정 효율
+과산화수소 분해 반응에서 이산화망가니즈와 카탈레이스 촉매의 효율을 비교했다. 반응기 온도를 바꾸며 반응 속도 상수를 구하고 아레니우스 식으로 활성화 에너지를 계산했다. 화학공학의 반응공학에서 회분식 반응기와 연속 교반 탱크 반응기를 비교했다. 물질 수지와 에너지 수지를 세워 수율을 계산했고, 증류와 흡착 같은 분리 공정도 조사했다. 촉매 표면적과 반응 속도의 관계, 균일 촉매와 불균일 촉매의 차이를 정리했다.`],
+  [["생명과학"], '의공학', `# 맥박 센서로 본 심박 변이도
+광혈류 측정 센서로 손가락의 맥박을 재고 심전도와 비교했다. 의공학에서 생체 신호를 처리하는 방법과 심박 변이도가 자율 신경계 상태를 반영한다는 것을 조사했다. 인공 심장 판막과 인공 관절 같은 생체 재료는 면역 거부 반응을 줄여야 한다. 조직 공학으로 줄기세포를 배양해 인공 장기를 만드는 연구와 약물 전달 시스템도 살폈다. 의료 영상인 자기 공명 영상과 컴퓨터 단층 촬영의 원리를 비교했다.`],
+];
+const FIXTURES = ['sample.hwp', 'sample.hwpx', 'sample_hwp.pdf', 'sample.docx', 'sample.pptx'];
+
+function show(name, verdict, note, r, md) {
+  const s = document.createElement('section');
+  s.innerHTML = '<h2></h2><div class="p"></div><pre></pre>';
+  s.querySelector('h2').textContent = name + ' — ' + verdict;
+  s.querySelector('h2').className = verdict;
+  s.querySelector('.p').textContent = note;
+  s.querySelector('pre').textContent = (r.ranked || []).map((x) => `${x.subject} ${x.count}\n` +
+    '  ' + x.terms.join(', ')).join('\n') + '\n\n' + md.slice(0, 200);
+  document.getElementById('out').append(s);
+}
+
+(async () => {
+  window.__results = [];
+  const push = (name, problems, r, md) => {
+    const verdict = problems.length ? 'FAIL' : 'PASS';
+    const top = r.ranked[0];
+    const got = top ? top.subject : '없음';
+    window.__results.push({ name, verdict, problems, got, confident: r.confident, matched: r.matched,
+      ranked: r.ranked.map((x) => x.subject + ':' + x.count + '[' + x.terms.join(',') + ']') });
+    show(name, verdict, `1위=${got} 확신=${r.confident} 잡힌 용어=${r.matched} ` + problems.join(' / '), r, md);
+  };
+  const t0 = performance.now();
+  for (const [accept, topic, md] of SAMPLES) {
+    const r = await TgClassify.classify(md);
+    const p = [];
+    if (!r.ok) p.push('실패: ' + r.error);
+    else {
+      if (!r.confident) p.push('확신 못 함');
+      if (!r.subjects.length || !accept.includes(r.subjects[0].subject)) p.push('1위가 ' + accept.join('·') + '가 아님');
+    }
+    push(`예문:${topic} → ${accept.join('·')}`, p, r, md);
+  }
+  // 실제 변환 결과: 두 문장뿐이라 확신은 못 해도, 1위가 엉뚱한 과목이면 FAIL
+  for (const f of FIXTURES) {
+    const conv = await TgConvert.toMarkdown(new File([await (await fetch('../convert-fixtures/' + f)).blob()], f));
+    const r = await TgClassify.classify(conv.md);
+    const p = [];
+    if (!r.ok) p.push('실패: ' + r.error);
+    const top = r.ranked[0] && r.ranked[0].subject;
+    if (top && !['생명과학', '화학', '지구과학'].includes(top)) p.push('1위가 엉뚱함: ' + top);
+    push('변환:' + f, p, r, conv.md);
+  }
+  const empty = await TgClassify.classify('');
+  push('빈 글', empty.ok && !empty.confident && !empty.ranked.length ? [] : ['빈 글에서 과목이 나옴'], empty, '');
+  // 분야 선택 칸(여러 개): 자동 선택 → 융합 자동 선택 → 곁가지는 안 고름 → 사용자가 더함 → 다시 분류해도 유지 → 다 빼도 유지 → 짧은 글은 안 고름
+  {
+    const text = (t) => SAMPLES.find((x) => x[1] === t)[2];
+    const mk = (name) => { const fs = document.createElement('fieldset'); document.getElementById('out').prepend(fs); return [fs, TgClassify.picker(fs, { name })]; };
+    const eq = (a, b) => a.join() === b.join();
+    const p = [], notes = [];
+    const [fs1, pk] = mk('f1');
+    await pk.classify(text('화학 반응의 세계'));
+    if (!eq(pk.value, ['화학']) || pk.source !== 'auto') p.push('단일 자동 선택 틀림: ' + pk.value + '/' + pk.source);
+    const [fs2, pk2] = mk('f2');
+    await pk2.classify(text('기후변화와 환경생태'));
+    if (!eq(pk2.value, ['생명과학', '지구과학'])) p.push('융합 자동 선택 틀림: ' + pk2.value);
+    notes.push(fs2.querySelector('p').textContent);
+    const [, pk3] = mk('f3');
+    await pk3.classify(text('화학공학'));
+    if (!eq(pk3.value, ['화학'])) p.push('곁가지까지 고름: ' + pk3.value);
+    fs1.querySelector('input[value="물리학"]').click(); // 사용자가 더함
+    if (!eq(pk.value, ['물리학', '화학']) || pk.source !== 'user') p.push('사용자 추가 반영 안 됨: ' + pk.value);
+    await pk.classify(text('생물의 유전'));
+    if (!eq(pk.value, ['물리학', '화학'])) p.push('다시 분류할 때 사용자 선택을 덮어씀');
+    if (!/자동 추정은 '생명과학'이에요/.test(fs1.querySelector('p').textContent)) p.push('추정 안내 없음');
+    notes.push(fs1.querySelector('p').textContent);
+    fs1.querySelector('input[value="물리학"]').click(); fs1.querySelector('input[value="화학"]').click(); // 다 뺌
+    await pk.classify(text('화학 반응의 세계'));
+    if (pk.value.length) p.push('다 뺀 뒤 자동으로 다시 체크함');
+    const [fs4, pk4] = mk('f4');
+    await pk4.classify('산성비가 식물 성장에 미치는 영향');
+    if (pk4.value.length || !/직접 골라/.test(fs4.querySelector('p').textContent)) p.push('짧은 글에서 자동 선택함');
+    window.__results.push({ name: '분야 선택 칸', verdict: p.length ? 'FAIL' : 'PASS', problems: p, got: '', matched: 0, ranked: notes });
+  }
+  window.__ms = Math.round(performance.now() - t0);
+  const fails = window.__results.filter((x) => x.verdict === 'FAIL').length;
+  document.getElementById('summary').textContent = (fails ? `FAIL ${fails}건` : '모두 PASS') + ` (${window.__ms}ms)`;
+  window.__done = true;
+})();
+</script>
+</body>
+</html>

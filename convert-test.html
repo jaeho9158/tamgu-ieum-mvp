@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>탐구이음 변환 테스트</title>
+<style>
+  body { font: 14px/1.5 system-ui, sans-serif; margin: 24px; max-width: 960px; }
+  section { border: 1px solid #ccc; border-radius: 6px; padding: 12px; margin: 12px 0; }
+  h2 { font-size: 16px; margin: 0 0 6px; }
+  .PASS { color: #116611; } .FAIL { color: #b00020; }
+  pre { background: #f6f6f6; padding: 8px; white-space: pre-wrap; max-height: 320px; overflow: auto; }
+</style>
+</head>
+<body>
+<h1>변환 테스트 <span id="summary">실행 중…</span></h1>
+<p>로컬 서버를 작업 폴더 루트에서 띄우고 <code>/tamgu-ieum-mvp/convert-test.html</code>로 여세요. <code>../convert-fixtures/</code>가 있어야 해요.</p>
+<div id="out"></div>
+<script src="convert.js"></script>
+<script>
+const T1 = '산성비가 식물 성장에 미치는 영향', T2 = 'pH 4에서 발아율이 가장 낮았다';
+const both = (r) => [r.md.includes(T1) || '제목 문장 없음', r.md.includes(T2) || '결과 문장 없음'];
+const cases = [
+  { file: 'sample.hwp', expect: both },
+  { file: 'sample.hwpx', expect: both },
+  { file: 'sample_hwp.pdf', expect: both },
+  { file: 'sample.docx', expect: (r) => [...both(r),
+    /^\|\s*pH\s*\|\s*발아율\s*\|\n\|\s*---\s*\|\s*---\s*\|\n\|\s*4\s*\|\s*30%\s*\|$/m.test(r.md) || 'pH/발아율 md 표 없음'] },
+  { file: 'sample.pptx', expect: (r) => {
+    const idx = Array.from({ length: 11 }, (_, i) => r.md.indexOf('슬라이드 ' + (i + 1) + ' 제목'));
+    return [idx.every((v, i) => v >= 0 && (i === 0 || v > idx[i - 1])) || '슬라이드 순서 틀림: ' + idx.join(',')];
+  } },
+  // 합성 파일: 거부·실패가 제대로 나오는지
+  { name: 'old.doc', make: () => new File([new Uint8Array([0xd0, 0xcf, 0x11, 0xe0])], 'old.doc'),
+    expect: (r) => [!r.ok || 'doc가 통과됨', /지원하지 않아요/.test(r.error || '') || '안내 문구 없음'], wantFail: true },
+  { name: 'empty.txt', make: () => new File(['  \n '], 'empty.txt'), expect: (r) => [!r.ok || '빈 txt가 성공 처리됨'], wantFail: true },
+  { name: 'note.txt', make: () => new File(['pH 4에서 발아율이 가장 낮았다'], 'note.txt'), expect: (r) => [r.md === T2 || 'txt 내용 다름'] },
+  { name: 'broken.docx', make: () => new File(['not a zip'], 'broken.docx'), expect: (r) => [!r.ok || '깨진 docx가 성공 처리됨'], wantFail: true },
+];
+
+(async () => {
+  window.__results = [];
+  for (const c of cases) {
+    const name = c.file || c.name;
+    let r, problems;
+    try {
+      const file = c.make ? c.make() : new File([await (await fetch('../convert-fixtures/' + c.file)).blob()], c.file);
+      r = await TgConvert.toMarkdown(file);
+      problems = [];
+      if (!c.wantFail && !r.ok) problems.push('실패: ' + r.error);
+      if (r.md.includes('�')) problems.push('깨진 글자(U+FFFD) 있음');
+      problems.push(...c.expect(r).filter((x) => x !== true));
+    } catch (e) {
+      r = { ok: false, md: '', warnings: [], error: String(e) };
+      problems = ['예외: ' + e];
+    }
+    const verdict = problems.length ? 'FAIL' : 'PASS';
+    window.__results.push({ name, verdict, problems, ok: r.ok, error: r.error, warnings: r.warnings, md: r.md });
+    const s = document.createElement('section');
+    s.innerHTML = '<h2></h2><div class="p"></div><pre></pre>';
+    s.querySelector('h2').textContent = name + ' — ' + verdict;
+    s.querySelector('h2').className = verdict;
+    s.querySelector('.p').textContent = (problems.join(' / ') || '') + (r.error ? ' [error] ' + r.error : '') + (r.warnings.length ? ' [warnings] ' + r.warnings.join(' | ') : '');
+    s.querySelector('pre').textContent = r.md;
+    document.getElementById('out').append(s);
+  }
+  const fails = window.__results.filter((x) => x.verdict === 'FAIL').length;
+  document.getElementById('summary').textContent = fails ? `FAIL ${fails}건` : '모두 PASS';
+  window.__done = true;
+})();
+</script>
+</body>
+</html>
