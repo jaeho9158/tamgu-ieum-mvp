@@ -84,7 +84,6 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-size:13px}
 .edge-new{stroke-dasharray:400;animation:draw 1.2s ease-out both}
 body{word-break:keep-all;overflow-wrap:anywhere}
 #tabbar{display:none}
-#findChips.cut [data-chip]:nth-child(n+9):not([aria-pressed=true]){display:none}
 .critd summary{font-size:14px}
 #findChips .btn{padding:6px 12px;font-size:14px}
 .critw{display:grid;grid-template-columns:240px minmax(0,1fr);gap:12px;align-items:center;margin:6px 0 10px}.radar{width:240px;height:156px;overflow:visible}@media(max-width:520px){.critw{grid-template-columns:minmax(0,1fr)}.radar{margin:auto}}
@@ -172,8 +171,8 @@ input,select,textarea{border-color:var(--line);font-size:16px}
 <p>과목을 고르면 수업 개념에서 출발하는 탐구 주제를 보여 줘요. 마음에 드는 주제는 저장하거나 바로 내 탐구로 시작할 수 있어요.</p>
 <!-- feature: REGULON: 검색 › 개념 바로 찾기 -->
 <form role="search" id="findForm"><label>검색<input type="search" id="findQ" maxlength="30" placeholder="예: 카페인, 효소, 통계" aria-describedby="findHelp"></label><div class="row"><button class="btn acc">찾기</button><button type="button" class="btn ghost" id="findClear">검색 지우기</button></div></form>
-<p class="small mute" id="findHelp" style="margin-top:10px">개념을 누르면 그 개념에서 시작하는 주제가 바로 열려요. 올린 보고서가 없어도 돼요. 검색어는 저장하지 않고, 어떤 개념으로 찾았는지만 남겨요.</p>
-<div class="row" id="findChips" role="group" aria-label="개념"></div>
+<p class="small mute" id="findHelp" style="margin-top:10px">낱말을 적으면 연관 개념이 떠요. 개념을 누르면 그 개념에서 시작하는 주제가 바로 열려요. 올린 보고서가 없어도 돼요. 검색어는 저장하지 않고, 어떤 개념으로 찾았는지만 남겨요.</p>
+<div class="row" id="findChips" role="group" aria-label="연관 개념"></div><p class="small mute" role="status" id="chipStatus" style="margin:6px 0 0"></p>
 <p role="status" id="findStatus" class="small" style="margin-top:10px"></p>
 <details><summary>과목 바꾸기</summary>
 <label style="max-width:320px">과목<select id="findSubj"></select></label>
@@ -701,7 +700,15 @@ renderCr();
 const fs=$('#findSubj');fs.innerHTML='<option value="">전체 과목</option>'+subjOptions();
 /* 검색어(fq)·개념(fc)·정렬·필터는 메모리에만 둠. 저장한 조건에만 개념 키와 정렬이 들어감 */
 let fq='',fc=null,cur=[];
-$('#findChips').innerHTML=Object.keys(LEX).map(k=>`<button type="button" class="btn ghost" aria-pressed="false" data-chip="${k}">${esc(k)}</button>`).join('')+(Object.keys(LEX).length>8?`<button type="button" class="btn ghost" id="chipMore" aria-expanded="false">개념 ${Object.keys(LEX).length-8}개 더 보기</button>`:'');$('#findChips').classList.add('cut');
+/* 연관 개념 칩: 검색칸 낱말과 개념 이름·동의어·주제 제목이 겹치는 것만, 겹침 많은 순 최대 6개.
+   빈칸이면 내가 올린 탐구에서 자주 나온 개념 3개까지. 한 글자는 앞부분 일치만 봄 */
+const chipScore=q=>{const one=q.length<2,m=w=>one?w.startsWith(q):w.includes(q)||q.includes(w);
+return Object.keys(LEX).map(k=>[k,(m(k)?3:0)+LEX[k].filter(m).length*2+(one?0:LIB.filter(x=>x.tags.includes(k)&&x.title.includes(q)).length)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,6).map(x=>x[0])};
+const chipBase=()=>{const n={};S.reports.filter(r=>!r.sample&&r.status==='done').flatMap(rTags).forEach(g=>n[g]=(n[g]||0)+1);return Object.keys(n).sort((a,b)=>n[b]-n[a]).slice(0,3)};
+const renderChips=()=>{const q=$('#findQ').value.trim();let ks=q?chipScore(q):chipBase();if(fc&&!ks.includes(fc))ks=[fc,...ks];
+$('#findChips').innerHTML=ks.map(k=>`<button type="button" class="btn ghost" aria-pressed="${k===fc}" data-chip="${esc(k)}">${esc(k)}</button>`).join('');
+$('#chipStatus').textContent=q?(ks.length?`연관 개념 ${ks.length}개`:'연관 개념이 없어요. 찾기를 누르면 제목에서 찾아요.'):ks.length?'내 탐구에서 자주 나온 개념이에요.':''};
+let chipT;$('#findQ').addEventListener('input',()=>{clearTimeout(chipT);chipT=setTimeout(renderChips,200)});
 const syncQ=()=>$('#findQ').value=fq; /* 검색칸은 fq가 칸 밖에서 바뀔 때만 맞춤. 다시 그릴 때마다 맞추면 적다 만 낱말이 지워짐 */
 const goFind=k=>{fc=fq=k;fs.value='';location.hash='find'}; /* 다른 화면에서 개념을 들고 넘어올 때. 주소에 검색어를 싣지 않음 */
 let fShow=5,fKey='';
@@ -754,7 +761,7 @@ $('#moreList').innerHTML=show.length?show.map(([h,rows])=>`<h3 style="margin-top
 $('#moreStatus').textContent=`${only?'모집 중인 공고':k||'전체'} ${show.reduce((s,x)=>s+x[1].length,0)}개`;
 return g.reduce((s,x)=>s+x[1].length,0)};
 const renderFind=()=>{const v=fs.value;
-$('#findChips').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.chip===fc));
+renderChips();
 const lr=rankAll(S.reports,'link').map(c=>c.x.id);
 cur=findItems();const fk=[v,fq,fc].join('|');if(fk!==fKey){fKey=fk;fShow=5}const total=cur.length;cur=cur.slice(0,fShow);
 const more=renderMore(),done=S.reports.filter(r=>r.status==='done'),sm=done.filter(r=>r.sample).length;
@@ -772,7 +779,7 @@ $('#findStatus').textContent=`${v?v+'에서 ':''}주제 ${total}개`;return tota
 fs.onchange=()=>renderFind();
 $('#findForm').onsubmit=e=>{e.preventDefault();fq=$('#findQ').value.trim();syncQ();fc=fq?Object.keys(LEX).find(k=>fq.includes(k)||LEX[k].some(w=>fq.includes(w)))||null:null;
 const n=renderFind();if(fq)log('search_used',{len:fq.length,result_count:n,concept:fc})}; /* 검색어 자체는 남기지 않음 */
-$('#findChips').onclick=e=>{if(e.target.id==='chipMore'){const c=$('#findChips'),open=c.classList.toggle('cut')===false;e.target.setAttribute('aria-expanded',open);e.target.textContent=open?'개념 접기':`개념 ${Object.keys(LEX).length-8}개 더 보기`;return}const b=e.target.closest('[data-chip]');if(!b)return;const k=b.dataset.chip;if(fc===k){fc=null;fq=''}else{fc=fq=k;log('concept_picked',{concept:k})}syncQ();renderFind()};
+$('#findChips').onclick=e=>{const b=e.target.closest('[data-chip]');if(!b)return;const k=b.dataset.chip;if(fc===k){fc=null;fq=''}else{fc=fq=k;log('concept_picked',{concept:k})}syncQ();renderFind()};
 $('#findClear').onclick=()=>{fq='';fc=null;syncQ();renderFind();$('#findQ').focus()};
 $('#moreKind').onchange=renderMore;
 /* toggle은 위로 올라오지 않아서 capture로 한 번만 받음 */
