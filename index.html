@@ -683,9 +683,11 @@ const fz=/설문|라벨|모델링|정리하기|설명하기|비교하기/.test(x
 const cu=!inCur?0:shared.length||mySub.has(x.subj)?2:1;
 const nw=NOW.filter(w=>t.includes(w)),tm=nw.length>1?2:nw.length?1:0;
 return [['독창성',lv(o),o===0&&fresh.length?'이미 내 탐구에 있어요':`새 개념 ${fresh.length}/${x.tags.length}개`],['실현가능성',lv(fz),fz===2?'장비 없이 자료·설문·계산으로 할 수 있어요':'학교 실험실 수준 준비가 필요해요'],['교과연결성',lv(cu),!inCur?'2022 개정 과목이 아니에요':cu===2?`${x.subj} · 내 탐구와 이어져요`:`${x.subj} 과목에 있어요`],['시의성',lv(tm),nw.length?`요즘 이야기: ${nw.join(', ')}`:'눈에 띄는 요즘 이야기가 없어요'],
-(()=>{const nx=LIB.filter(y=>y!==x&&y.tags.some(g=>x.tags.includes(g))).length;return ['확장성',lv(nx>=4?2:nx>=2?1:0),`이어 갈 주제 ${nx}개`]})()]};
-/* 오각형: 꼭짓점마다 기준 하나, 하·중·상을 1/3·2/3·끝까지로 */
-const radar=c=>{const R=54,cx=80,cy=70,pt=(i,r)=>{const a=-Math.PI/2+i*2*Math.PI/5;return [cx+r*Math.cos(a),cy+r*Math.sin(a)]},poly=f=>c.map((_,i)=>pt(i,f(i)).map(v=>v.toFixed(1)).join(',')).join(' '),val={하:1,중:2,상:3};
+(()=>{const nx=LIB.filter(y=>y!==x&&y.tags.some(g=>x.tags.includes(g))).length;return ['확장성',lv(nx>=4?2:nx>=2?1:0),`이어 갈 주제 ${nx}개`]})(),
+(()=>{const n=/설문|비교|분석|모델링|맞추기|설계/.test(x.title)?2:/설명하기|정리하기/.test(x.title)?0:1;return ['자기주도성',lv(n),n===2?'방법·자료를 내가 정해야 해요':n?'틀을 따라가며 일부를 정해요':'정리된 내용을 따라가는 편이에요']})(),
+(()=>{const n=/기전|모델링|수식|파라미터|곡선|Q10|미카엘리스|지수함수/.test(t)?2:/비교|분석|설문/.test(x.title)?1:0;return ['심화성',lv(n),n===2?'현상을 기전이나 수식으로 풀어요':n?'현상끼리 비교해요':'현상을 확인하는 수준이에요']})()]};
+/* 칠각형: 꼭짓점마다 기준 하나, 하·중·상을 1/3·2/3·끝까지로 */
+const radar=c=>{const R=54,cx=80,cy=70,pt=(i,r)=>{const a=-Math.PI/2+i*2*Math.PI/c.length;return [cx+r*Math.cos(a),cy+r*Math.sin(a)]},poly=f=>c.map((_,i)=>pt(i,f(i)).map(v=>v.toFixed(1)).join(',')).join(' '),val={하:1,중:2,상:3};
 return `<svg class="radar" viewBox="0 0 160 150" aria-hidden="true">${[1,2,3].map(k=>`<polygon points="${poly(()=>R*k/3)}" fill="none" stroke="var(--line)"/>`).join('')}${c.map((_,i)=>{const [x,y]=pt(i,R);return `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="var(--line)"/>`}).join('')}<polygon points="${poly(i=>R*val[c[i][1]]/3)}" fill="var(--soft)" fill-opacity=".8" stroke="var(--acc)" stroke-width="1.5"/>${c.map(([k],i)=>{const [x,y]=pt(i,R+11);return `<text x="${x}" y="${y+3}" text-anchor="middle" font-size="10.5" fill="var(--mute)">${k}</text>`}).join('')}</svg>`};
 const critHtml=c=>`<div class="critw">${radar(c)}<dl class="crit">${c.map(([k,v,why])=>`<div><dt>${k}</dt><dd><b>${v}</b> <span class="mute">${esc(why)}</span></dd></div>`).join('')}</dl></div>`;
 const calcHtml=(c,n)=>{const x=c.x;
