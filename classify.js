@@ -38,7 +38,7 @@
         const TM = window.__TgTermMatch;
         delete window.__TgTermMatch;
         if (!TM) throw new Error('term-match missing');
-        if (index.subjects.join() !== SUBJECT_LIST.join()) console.warn('[TgClassify] field-index.json 과목 목록이 classify.js와 달라요. 색인을 다시 만드세요.');
+        if (index.subjects.join() !== SUBJECT_LIST.join()) console.warn('[TgClassify] field-index.json 과목 목록이 classify.js와 다릅니다. 색인을 다시 만드십시오.');
         const subjectOf = new Map(index.terms.map((row, i) => [row[0], index.subjects[index.subject[i]]]));
         // 띄어쓰기 보조 단계용: 공백 뺀 한글 표제어(4글자 이상, 일반어 등급 2 미만) → {slug, 표제어}
         const compact = new Map();
@@ -72,7 +72,7 @@
   async function classify(md) {
     let engine;
     try { engine = await loadEngine(); } catch (e) {
-      return { ok: false, subjects: [], ranked: [], matched: 0, confident: false, error: '과목 분류 자료를 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.' };
+      return { ok: false, subjects: [], ranked: [], matched: 0, confident: false, error: '과목 분류 자료를 불러오지 못했습니다. 잠시 뒤 다시 시도해 주십시오.' };
     }
     const { TM, exact, subjectOf, compact } = engine;
     // 마크다운 기호(표 칸·제목·강조)는 낱말에 붙지 않게 공백으로
@@ -113,7 +113,7 @@
   // classify의 15% 기준 그대로면 화학공학 글의 생명과학 2개 같은 곁가지까지 체크된다.
   const FUSION_SHARE = 0.4;
   let pickerSeq = 0;
-  // 따옴표 친 과목 이름들 + 마지막 이름 받침에 맞는 조사: q(['화학'], '이에요', '예요') → '화학'이에요
+  // 따옴표 친 과목 이름들 + 마지막 이름 받침에 맞는 조사: q(['화학'], '입니다', '입니다') → '화학'이에요
   const q = (list, a, b) => {
     const w = list[list.length - 1];
     const c = w.charCodeAt(w.length - 1) - 0xac00;
@@ -123,7 +123,7 @@
     const o = opts || {};
     const name = o.name || 'field';
     const id = 'tgp' + (++pickerSeq);
-    fieldset.innerHTML = '<legend>분야 (여러 개 골라도 돼요)</legend><div class="row" role="presentation"></div><p class="small mute" aria-live="polite"></p>';
+    fieldset.innerHTML = '<legend>분야 (여러 개 골라도 됩니다)</legend><div class="row" role="presentation"></div><p class="small mute" aria-live="polite"></p>';
     const row = fieldset.querySelector('div');
     const status = fieldset.querySelector('p');
     status.id = id + '-s';
@@ -149,9 +149,9 @@
       setValue(boxes().filter((b) => b.checked).map((b) => b.value), 'user');
       // 다 뺀 경우도 사용자의 결정이라 이후 자동 분류가 덮어쓰지 않게 둔다
       state.source = 'user';
-      status.textContent = state.value.length ? `직접 고른 분야: ${state.value.join(', ')}` : '분야를 모두 뺐어요. 하나 이상 골라 주세요.';
+      status.textContent = state.value.length ? `직접 고른 분야: ${state.value.join(', ')}` : '분야를 모두 뺐습니다. 하나 이상 골라 주십시오.';
     });
-    status.textContent = '보고서를 넣으면 분야를 자동으로 골라 드려요. 직접 골라도 돼요.';
+    status.textContent = '보고서를 넣으면 분야를 자동으로 골라 드립니다. 직접 골라도 됩니다.';
     return {
       get value() { return state.value.slice(); },
       get source() { return state.source; },
@@ -164,19 +164,19 @@
         // 확신이 없을 때는 1위와 1개 차이 이내인 과목을 함께 후보로 보여 준다(근소한 1위 하나만 권하면 틀린 쪽으로 이끈다)
         const shown = auto.length ? auto : top ? r.ranked.filter((x) => x.count >= top.count - 1).slice(0, 3) : [];
         const why = shown.length ? ' (근거 용어: ' + shown.map((x) => x.terms.slice(0, shown.length > 1 ? 2 : 4).join(', ')).join(' / ') + ')' : '';
-        if (!r.ok) status.textContent = r.error + ' 분야는 직접 골라 주세요.';
+        if (!r.ok) status.textContent = r.error + ' 분야는 직접 골라 주십시오.';
         else if (state.source === 'user') {
           const names = auto.map((x) => x.subject);
           const same = names.length === state.value.length && names.every((n) => state.value.includes(n));
-          status.textContent = '직접 고른 분야를 그대로 둘게요.' + (names.length && !same ? ` 자동 추정은 ${q(names, '이에요', '예요')}.` : '');
+          status.textContent = '직접 고른 분야를 그대로 두겠습니다.' + (names.length && !same ? ` 자동 추정은 ${q(names, '입니다', '입니다')}.` : '');
         } else if (auto.length) {
           setValue(auto.map((x) => x.subject), 'auto');
-          status.textContent = `자동으로 ${q(state.value, '을', '를')} 골랐어요${why}. 틀리면 눌러서 빼거나 더해 주세요.`;
+          status.textContent = `자동으로 ${q(state.value, '을', '를')} 골랐습니다${why}. 틀리면 눌러서 빼거나 더해 주십시오.`;
         } else {
           setValue([], '');
           status.textContent = top
-            ? `분야를 가를 만큼 학술 용어가 충분하지 않아 자동으로 고르지 못했어요. ${shown.length > 1 ? '후보는 ' + q(shown.map((x) => x.subject), '이에요', '예요') : '가장 가까워 보이는 건 ' + q([top.subject], '이에요', '예요')}${why}. 직접 골라 주세요.`
-            : '분야를 알 만한 용어를 찾지 못했어요. 직접 골라 주세요.';
+            ? `분야를 가를 만큼 학술 용어가 충분하지 않아 자동으로 고르지 못했습니다. ${shown.length > 1 ? '후보는 ' + q(shown.map((x) => x.subject), '입니다', '입니다') : '가장 가까워 보이는 건 ' + q([top.subject], '입니다', '입니다')}${why}. 직접 골라 주십시오.`
+            : '분야를 알 만한 용어를 찾지 못했습니다. 직접 골라 주십시오.';
         }
         return r;
       },

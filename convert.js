@@ -8,9 +8,9 @@
   const MAX_BYTES = 50 * 1024 * 1024;
   const MAX_OUT = 20 * 1024 * 1024; // 압축을 푼 총량 상한(압축폭탄 방어). 보고서 본문은 몇 MB를 넘지 않는다
   const MAX_PDF_PAGES = 300, PDF_TIMEOUT_MS = 60000;
-  const TOO_BIG = '문서가 너무 커요. 압축을 풀면 크기가 지나치게 커지는 파일이에요. 원본을 다시 저장해 올려 주세요.';
-  const LOSSY = '이미지·도형·수식과 복잡한 표(병합 셀 등)는 빠지거나 단순화될 수 있어요. 원본과 비교해 확인해 주세요.';
-  const RESAVE = 'hwpx, docx, pdf 중 하나로 다시 저장해 올려 주세요.';
+  const TOO_BIG = '문서가 너무 큽니다. 압축을 풀면 크기가 지나치게 커지는 파일입니다. 원본을 다시 저장해 올려 주십시오.';
+  const LOSSY = '이미지·도형·수식과 복잡한 표(병합 셀 등)는 빠지거나 단순화될 수 있습니다. 원본과 비교해 확인해 주십시오.';
+  const RESAVE = 'hwpx, docx, pdf 중 하나로 다시 저장해 올려 주십시오.';
 
   class UserError extends Error {}
   const fail = (msg) => { throw new UserError(msg); };
@@ -39,7 +39,7 @@
   const utf8 = (b) => new TextDecoder('utf-8').decode(b);
   const parseXml = (text) => {
     const doc = new DOMParser().parseFromString(text, 'application/xml');
-    if (doc.getElementsByTagName('parsererror').length) fail('문서 안의 XML을 읽지 못했어요. 파일이 손상됐을 수 있어요.');
+    if (doc.getElementsByTagName('parsererror').length) fail('문서 안의 XML을 읽지 못했습니다. 파일이 손상됐을 수 있습니다.');
     return doc;
   };
   const kids = (el, name) => Array.from(el.children).filter((c) => c.localName === name);
@@ -62,14 +62,14 @@
     for (let i = buf.length - 22; i >= Math.max(0, buf.length - 65557); i--) {
       if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
     }
-    if (eocd < 0) fail('압축 구조를 찾지 못했어요. 파일이 손상됐거나 다른 형식일 수 있어요.');
+    if (eocd < 0) fail('압축 구조를 찾지 못했습니다. 파일이 손상됐거나 다른 형식일 수 있습니다.');
     const count = dv.getUint16(eocd + 10, true);
     let p = dv.getUint32(eocd + 16, true);
-    if (p === 0xffffffff) fail('너무 큰 압축 파일(zip64)은 아직 지원하지 않아요.');
+    if (p === 0xffffffff) fail('너무 큰 압축 파일(zip64)은 아직 지원하지 않습니다.');
     const entries = new Map();
     const budget = { left: MAX_OUT };
     for (let k = 0; k < count; k++) {
-      if (p + 46 > buf.length || dv.getUint32(p, true) !== 0x02014b50) fail('압축 목록이 손상됐어요.');
+      if (p + 46 > buf.length || dv.getUint32(p, true) !== 0x02014b50) fail('압축 목록이 손상되었습니다.');
       const flags = dv.getUint16(p + 8, true);
       const method = dv.getUint16(p + 10, true);
       const csize = dv.getUint32(p + 20, true), usize = dv.getUint32(p + 24, true);
@@ -82,14 +82,14 @@
     async function bytes(name) {
       const e = entries.get(name);
       if (!e) return null;
-      if (e.flags & 1) fail('암호가 걸린 문서예요. 암호를 풀고 저장한 뒤 올려 주세요.');
+      if (e.flags & 1) fail('암호가 걸린 문서입니다. 암호를 풀고 저장한 뒤 올려 주십시오.');
       if (e.usize > budget.left) fail(TOO_BIG); // 적힌 크기로 먼저 거르고, 거짓 크기는 inflateRaw가 막는다
-      if (dv.getUint32(e.local, true) !== 0x04034b50) fail('압축 항목이 손상됐어요.');
+      if (dv.getUint32(e.local, true) !== 0x04034b50) fail('압축 항목이 손상되었습니다.');
       const start = e.local + 30 + dv.getUint16(e.local + 26, true) + dv.getUint16(e.local + 28, true);
       const data = buf.subarray(start, start + e.csize);
       if (e.method === 0) return data;
       if (e.method === 8) return inflateRaw(data, budget);
-      fail('지원하지 않는 압축 방식이에요.');
+      fail('지원하지 않는 압축 방식입니다.');
     }
     return {
       names: () => Array.from(entries.keys()),
@@ -117,7 +117,7 @@
   // ---------- DOCX ----------
   async function docx(zip, warnings) {
     const doc = await zip.xml('word/document.xml');
-    if (!doc) fail('Word 문서 본문(word/document.xml)이 없어요.');
+    if (!doc) fail('Word 문서 본문(word/document.xml)이 없습니다.');
     const styleName = {};
     const styles = await zip.xml('word/styles.xml');
     if (styles) for (const s of desc(styles, 'style')) {
@@ -148,7 +148,7 @@
       return out.filter(Boolean);
     }
     const body = desc(doc, 'body')[0];
-    if (zip.names().some((n) => n.startsWith('word/media/'))) warnings.push('문서 안의 그림은 옮기지 않았어요.');
+    if (zip.names().some((n) => n.startsWith('word/media/'))) warnings.push('문서 안의 그림은 옮기지 않았습니다.');
     return joinBlocks(blocks(body));
   }
 
@@ -192,17 +192,17 @@
       if (tree) walk(tree);
       out.push('## ' + (title || '슬라이드 ' + (i + 1)), ...body);
     }
-    if (zip.names().some((n) => n.startsWith('ppt/media/'))) warnings.push('슬라이드 안의 그림·차트는 옮기지 않았어요.');
-    warnings.push('발표자 노트는 옮기지 않았어요.');
+    if (zip.names().some((n) => n.startsWith('ppt/media/'))) warnings.push('슬라이드 안의 그림·차트는 옮기지 않았습니다.');
+    warnings.push('발표자 노트는 옮기지 않았습니다.');
     return { md: joinBlocks(out), hasText: out.some((b) => !/^## 슬라이드 \d+$/.test(b)) };
   }
 
   // ---------- HWPX ----------
   async function hwpx(zip, warnings) {
     const manifest = await zip.text('META-INF/manifest.xml');
-    if (manifest && /encryption-data/i.test(manifest)) fail('암호가 걸린 한글 문서예요. 암호를 풀고 저장한 뒤 올려 주세요.');
+    if (manifest && /encryption-data/i.test(manifest)) fail('암호가 걸린 한글 문서입니다. 암호를 풀고 저장한 뒤 올려 주십시오.');
     const sections = zip.names().filter((n) => /^Contents\/section\d+\.xml$/.test(n)).sort(byNum);
-    if (!sections.length) fail('한글 문서 본문(Contents/section*.xml)이 없어요.');
+    if (!sections.length) fail('한글 문서 본문(Contents/section*.xml)이 없습니다.');
     const tText = (t) => {
       let s = '';
       for (const n of t.childNodes) {
@@ -237,7 +237,7 @@
     }
     const out = [];
     for (const s of sections) out.push(...paras((await zip.xml(s)).documentElement));
-    if (zip.names().some((n) => n.startsWith('BinData/'))) warnings.push('문서 안의 그림은 옮기지 않았어요.');
+    if (zip.names().some((n) => n.startsWith('BinData/'))) warnings.push('문서 안의 그림은 옮기지 않았습니다.');
     return joinBlocks(out);
   }
 
@@ -245,16 +245,16 @@
   function readCfb(buf) {
     const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
     const sig = [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1];
-    if (buf.length < 512 || sig.some((b, i) => buf[i] !== b)) fail('한글(.hwp) 파일 구조가 아니에요. 파일이 손상됐을 수 있어요.');
+    if (buf.length < 512 || sig.some((b, i) => buf[i] !== b)) fail('한글(.hwp) 파일 구조가 아닙니다. 파일이 손상됐을 수 있습니다.');
     const ss = 1 << dv.getUint16(0x1e, true), mss = 1 << dv.getUint16(0x20, true);
     const END = 0xfffffffe, FREE = 0xffffffff;
     const sector = (id) => {
       const off = (id + 1) * ss;
-      if (off + ss > buf.length) fail('한글 파일이 잘렸거나 손상됐어요.');
+      if (off + ss > buf.length) fail('한글 파일이 잘렸거나 손상되었습니다.');
       return buf.subarray(off, off + ss);
     };
     const maxSectors = Math.floor(buf.length / ss); // 어떤 체인도 파일에 든 섹터 수보다 길 수 없다
-    const BROKEN = '한글 파일의 섹터 연결이 손상됐어요.';
+    const BROKEN = '한글 파일의 섹터 연결이 손상되었습니다.';
     const u32 = (arr, i) => (arr[i] | (arr[i + 1] << 8) | (arr[i + 2] << 16) | (arr[i + 3] << 24)) >>> 0;
     // FAT 섹터 목록: 헤더의 DIFAT 109칸 + DIFAT 체인
     const fatSectors = new Set();
@@ -295,7 +295,7 @@
       });
     }
     const root = ents[0];
-    if (!root || root.type !== 5) fail('한글 파일의 목록이 손상됐어요.');
+    if (!root || root.type !== 5) fail('한글 파일의 목록이 손상되었습니다.');
     const miniStream = readBig(root.start);
     const miniFat = [];
     const mf = dv.getUint32(0x3c, true);
@@ -391,29 +391,29 @@
     const cfb = readCfb(buf);
     const header = cfb.read('FileHeader');
     if (!header || header.length < 40 || !utf8(header.subarray(0, 17)).startsWith('HWP Document File')) {
-      fail('한글 문서 머리 정보가 없어요. 한글 3.0 이하 문서이거나 손상된 파일일 수 있어요. ' + RESAVE);
+      fail('한글 문서 머리 정보가 없습니다. 한글 3.0 이하 문서이거나 손상된 파일일 수 있습니다. ' + RESAVE);
     }
     const hd = new DataView(header.buffer, header.byteOffset, header.byteLength);
-    if (hd.getUint32(32, true) >>> 24 !== 5) fail('한글 5.0 형식이 아니에요. ' + RESAVE);
+    if (hd.getUint32(32, true) >>> 24 !== 5) fail('한글 5.0 형식이 아닙니다. ' + RESAVE);
     const props = hd.getUint32(36, true);
-    if (props & 2) fail('암호가 걸린 한글 문서예요. 암호를 풀고 저장한 뒤 올려 주세요.');
-    if (props & 4) fail('배포용 한글 문서는 내용을 꺼낼 수 없어요. 원본 문서를 ' + RESAVE.replace('다시 ', ''));
+    if (props & 2) fail('암호가 걸린 한글 문서입니다. 암호를 풀고 저장한 뒤 올려 주십시오.');
+    if (props & 4) fail('배포용 한글 문서는 내용을 꺼낼 수 없습니다. 원본 문서를 ' + RESAVE.replace('다시 ', ''));
     const sections = cfb.names().filter((n) => /^BodyText\/Section\d+$/.test(n))
       .sort((a, b) => +a.match(/\d+$/)[0] - +b.match(/\d+$/)[0]);
-    if (!sections.length) fail('한글 문서 본문(BodyText)이 없어요.');
+    if (!sections.length) fail('한글 문서 본문(BodyText)이 없습니다.');
     const out = [], budget = { left: MAX_OUT };
     for (const s of sections) {
       let data = cfb.read(s);
       if (props & 1) {
         try { data = await inflateRaw(data, budget); } catch (e) {
           if (e instanceof UserError) throw e;
-          fail('한글 문서 본문 압축을 풀지 못했어요. 파일이 손상됐을 수 있어요.');
+          fail('한글 문서 본문 압축을 풀지 못했습니다. 파일이 손상됐을 수 있습니다.');
         }
       }
       out.push(...hwpParagraphs(records(data)));
     }
-    warnings.push('한글(.hwp) 표는 칸 구분 없이 줄글로 옮겨져요. 표가 중요하면 hwpx로 저장해 올려 주세요.');
-    if (cfb.names().some((n) => n.startsWith('BinData/'))) warnings.push('문서 안의 그림은 옮기지 않았어요.');
+    warnings.push('한글(.hwp) 표는 칸 구분 없이 줄글로 옮겨집니다. 표가 중요하면 hwpx로 저장해 올려 주십시오.');
+    if (cfb.names().some((n) => n.startsWith('BinData/'))) warnings.push('문서 안의 그림은 옮기지 않았습니다.');
     return joinBlocks(out);
   }
 
@@ -430,9 +430,9 @@
   }
   async function pdf(buf, warnings) {
     let lib;
-    try { lib = await loadPdfjs(); } catch (e) { fail('PDF 읽기 도구를 불러오지 못했어요. 페이지를 새로 고친 뒤 다시 시도해 주세요.'); }
+    try { lib = await loadPdfjs(); } catch (e) { fail('PDF 읽기 도구를 불러오지 못했습니다. 페이지를 새로 고친 뒤 다시 시도해 주십시오.'); }
     const task = lib.getDocument({ data: buf, cMapUrl: PDFJS + 'cmaps/', cMapPacked: true, isEvalSupported: false });
-    const SLOW = '시간이 너무 오래 걸리는 PDF예요. 원본 문서를 hwpx나 docx로 저장해 올려 주세요.';
+    const SLOW = '시간이 너무 오래 걸리는 PDF입니다. 원본 문서를 hwpx나 docx로 저장해 올려 주십시오.';
     // 시간 제한: 넘으면 작업을 없애(워커 종료) 탭이 계속 붙잡히지 않게 한다
     let timer;
     const timeout = new Promise((_, rej) => { timer = setTimeout(() => { task.destroy(); rej(new UserError(SLOW)); }, PDF_TIMEOUT_MS); });
@@ -442,10 +442,10 @@
         doc = await Promise.race([task.promise, timeout]);
       } catch (e) {
         if (e instanceof UserError) throw e;
-        if (e && e.name === 'PasswordException') fail('암호가 걸린 PDF예요. 암호를 풀고 저장한 뒤 올려 주세요.');
-        fail('PDF를 열지 못했어요. 파일이 손상됐을 수 있어요.');
+        if (e && e.name === 'PasswordException') fail('암호가 걸린 PDF입니다. 암호를 풀고 저장한 뒤 올려 주십시오.');
+        fail('PDF를 열지 못했습니다. 파일이 손상됐을 수 있습니다.');
       }
-      if (doc.numPages > MAX_PDF_PAGES) fail('PDF가 너무 길어요(' + MAX_PDF_PAGES + '쪽 초과). 보고서 부분만 나눠 저장해 올려 주세요.');
+      if (doc.numPages > MAX_PDF_PAGES) fail('PDF가 너무 깁니다(' + MAX_PDF_PAGES + '쪽 초과). 보고서 부분만 나눠 저장해 올려 주십시오.');
       var pages = [];
       for (let i = 1; i <= doc.numPages; i++) {
         const tc = await Promise.race([doc.getPage(i).then((p) => p.getTextContent()), timeout]);
@@ -460,8 +460,8 @@
     const md = joinBlocks(pages);
     // 그림으로만 된 PDF는 쪽 번호·머리글 몇 글자만 나온다(실제 12쪽 보고서에서 51자). 여러 쪽인데 쪽당 30자 미만이면 스캔본으로 본다. OCR은 하지 않는다.
     const chars = md.replace(/\s/g, '').length;
-    if (chars < 10 || (pages.length >= 2 && chars / pages.length < 30)) fail('글자를 읽을 수 없는 PDF(스캔본이나 그림으로 된 PDF)예요. 원본 문서를 hwpx나 docx로 저장해 올려 주세요.');
-    warnings.push('PDF는 줄 단위로만 옮겨져요. 제목·표 모양은 사라질 수 있어요.');
+    if (chars < 10 || (pages.length >= 2 && chars / pages.length < 30)) fail('글자를 읽을 수 없는 PDF(스캔본이나 그림으로 된 PDF)입니다. 원본 문서를 hwpx나 docx로 저장해 올려 주십시오.');
+    warnings.push('PDF는 줄 단위로만 옮겨집니다. 제목·표 모양은 사라질 수 있습니다.');
     return md;
   }
 
@@ -478,33 +478,33 @@
     const format = ext;
     const warnings = [];
     try {
-      if (!file || typeof file.arrayBuffer !== 'function') fail('파일을 받지 못했어요.');
+      if (!file || typeof file.arrayBuffer !== 'function') fail('파일을 받지 못했습니다.');
       if (!['hwp', 'hwpx', 'docx', 'pptx', 'pdf', 'txt'].includes(ext)) {
-        fail((OLD[ext] ? OLD[ext] + ' 형식은' : '이 형식은') + ' 지원하지 않아요. ' + RESAVE);
+        fail((OLD[ext] ? OLD[ext] + ' 형식은' : '이 형식은') + ' 지원하지 않습니다. ' + RESAVE);
       }
-      if (file.size > MAX_BYTES) fail('파일이 너무 커요(50MB 초과). 그림을 줄이거나 나눠서 올려 주세요.');
+      if (file.size > MAX_BYTES) fail('파일이 너무 큽니다(50MB 초과). 그림을 줄이거나 나눠서 올려 주십시오.');
       const buf = new Uint8Array(await file.arrayBuffer());
       let md;
       if (ext === 'txt') md = txt(buf);
       else if (ext === 'pdf') md = await pdf(buf, warnings);
       else if (ext === 'hwp') md = await hwp(buf, warnings);
       else {
-        if (buf[0] === 0xd0 && buf[1] === 0xcf) fail('암호가 걸렸거나 옛 형식으로 저장된 문서예요. 암호를 풀고 ' + RESAVE);
+        if (buf[0] === 0xd0 && buf[1] === 0xcf) fail('암호가 걸렸거나 옛 형식으로 저장된 문서입니다. 암호를 풀고 ' + RESAVE);
         const zip = await readZip(buf);
         if (ext === 'docx') md = await docx(zip, warnings);
         else if (ext === 'hwpx') md = await hwpx(zip, warnings);
         else {
           const r = await pptx(zip, warnings);
-          if (!r.hasText) fail('슬라이드에서 글자를 찾지 못했어요. 그림으로만 된 슬라이드는 읽을 수 없어요.');
+          if (!r.hasText) fail('슬라이드에서 글자를 찾지 못했습니다. 그림으로만 된 슬라이드는 읽을 수 없습니다.');
           md = r.md;
         }
       }
       md = (md || '').normalize('NFC').replace(/\r\n?/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
-      if (!md) fail('문서에서 글자를 찾지 못했어요. 빈 문서이거나 그림으로만 된 문서일 수 있어요.');
+      if (!md) fail('문서에서 글자를 찾지 못했습니다. 빈 문서이거나 그림으로만 된 문서일 수 있습니다.');
       if (ext !== 'txt') warnings.push(LOSSY);
       return { ok: true, md, format, warnings };
     } catch (e) {
-      const error = e instanceof UserError ? e.message : '파일을 읽는 중 문제가 생겼어요. 파일이 손상됐을 수 있어요. ' + RESAVE;
+      const error = e instanceof UserError ? e.message : '파일을 읽는 중 문제가 생겼습니다. 파일이 손상됐을 수 있습니다. ' + RESAVE;
       if (!(e instanceof UserError)) console.warn('[TgConvert]', format, e && e.name); // 내용은 남기지 않음
       return { ok: false, md: '', format, warnings, error };
     }
