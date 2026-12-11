@@ -86,6 +86,9 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-size:13px}
 .edge-new{stroke-dasharray:400;animation:draw 1.2s ease-out both}
 body{word-break:keep-all;overflow-wrap:anywhere}
 #tabbar{display:none}
+#findChips.cut [data-chip]:nth-child(n+9):not([aria-pressed=true]){display:none}
+.critd summary{font-size:14px}
+#findChips .btn{padding:6px 12px;font-size:14px}
 .critw{display:grid;grid-template-columns:240px minmax(0,1fr);gap:12px;align-items:center;margin:6px 0 10px}.radar{width:240px;height:156px;overflow:visible}@media(max-width:520px){.critw{grid-template-columns:minmax(0,1fr)}.radar{margin:auto}}
 .crit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px;margin:6px 0 10px;font-size:13px;line-height:1.5}.crit div{border-top:1px solid var(--line);padding-top:4px}.crit dt{color:var(--mute)}.crit dd{margin:0}.crit b{color:var(--acc)}
 .steps{display:flex;gap:6px;list-style:none;padding:0;margin:0 0 18px;max-width:760px}
@@ -115,6 +118,7 @@ main{padding-top:20px}h1{font-size:28px}h2{margin-top:36px;font-size:21px}.card{
 #repList .item:last-child::after{display:none}#repList .item[aria-current]::before{background:var(--acc)}
 /* 피드형 정리: 상자 대신 구분선 한 줄, 글자 3단계(15·13·11), 아이콘만 있는 탭, 떠 있는 올리기 버튼 */
 body{font-size:15px;line-height:1.6}
+#upGo{position:sticky;bottom:calc(var(--tabh,60px) + env(safe-area-inset-bottom));z-index:4;background:var(--bg);margin:0 -14px;padding:10px 14px;border-top:1px solid var(--line)} /* 긴 올리기 화면에서 저장 버튼을 늘 보이게 */
 html body header{position:sticky}.bar{padding:6px 14px;min-height:52px}.brand{font-size:18px}
 main{padding:12px 14px 96px}h1{font-size:23px;margin-bottom:10px}h2{font-size:18px;margin:28px 0 8px}h3{font-size:15px;margin-bottom:4px}
 .eyebrow{font-size:11px;margin-bottom:6px}.small,.score,.tag{font-size:13px}.note{font-size:13px;padding:10px 12px}
@@ -206,12 +210,12 @@ input,select,textarea{border-color:var(--line);font-size:16px}
 <!-- 내 탐구 -->
 <section id="v-my" hidden>
 <h1 tabindex="-1">내 탐구 이어가기</h1><p class="mute small">예시 학생 데이터로 시작해요. 이 브라우저에만 저장돼요.</p>
-<div class="note"><b>1:1 탐구 흐름 설계 (대기 신청)</b> 사람이 직접 내 탐구 흐름을 함께 설계해요. 지금은 운영 확인 중이라 바로 시작하지 않고, 대기 신청만 받아요. <a class="btn acc" href="#plan" id="applyWait" style="margin-top:8px">대기 신청 방법 보기</a></div>
 <div class="fig" id="myFig" style="margin-top:16px;min-height:360px"><svg id="mySvg" role="group" aria-label="내 탐구가 이어진 흐름"></svg></div>
 <div class="mygrid">
 <div><h2 style="margin-top:0">탐구 목록</h2><div class="list" id="repList"></div></div>
 <div id="detail"></div>
 </div>
+<div class="note"><b>1:1 탐구 흐름 설계 (대기 신청)</b> 사람이 직접 내 탐구 흐름을 함께 설계해요. 지금은 운영 확인 중이라 바로 시작하지 않고, 대기 신청만 받아요. <a class="btn acc" href="#plan" id="applyWait" style="margin-top:8px">대기 신청 방법 보기</a></div>
 </section>
 
 <!-- 올리기 -->
@@ -246,7 +250,7 @@ input,select,textarea{border-color:var(--line);font-size:16px}
 <label>관련 활동 (내 말로, 한 줄에 하나)<textarea name="acts" style="min-height:80px" placeholder="예: 생명과학 동아리에서 효소 실험 설계"></textarea></label>
 <label class="row" style="font-weight:400"><input type="checkbox" name="own" required style="width:22px;min-height:22px"> 이 보고서는 내가 직접 썼고, 학생부 원본이 아니에요.</label>
 <label class="row" style="font-weight:400"><input type="checkbox" name="guard" required style="width:22px;min-height:22px"> 보호자(부모님)에게 이 서비스를 알렸고, 내가 쓴 탐구·질문과 예약을 이 브라우저에 저장하는 데 동의를 받았어요.</label>
-<div class="row"><button class="btn acc">다음: 이전 탐구와 잇기</button><button type="button" class="btn ghost" id="upBack" hidden>이전</button></div>
+<div class="row" id="upGo"><button class="btn acc">다음: 이전 탐구와 잇기</button><button type="button" class="btn ghost" id="upBack" hidden>이전</button></div>
 </div>
 </form>
 </div>
@@ -602,7 +606,8 @@ const heroRO=new ResizeObserver(()=>drawTree($('#heroSvg'),HERO,{fresh:'h4'}));h
 /* 내 탐구 */
 let sel=null,fresh=null;
 const diag=r=>{const b=r.body||'';const items=[['탐구 질문이 있어요',!!r.q],['방법을 적었어요',/측정|쟀|실험|모델|조사|설문|분석/.test(b)],['결과를 숫자로 적었어요',/\d/.test(b)],['한계를 적었어요',/한계|부족|오차|적어/.test(b)],['다음 궁금증이 있어요',/궁금|다음|더 알고|추가/.test(b)],['이전 탐구와 이어져 있어요',!!r.parent]];return items};
-const renderMy=()=>{drawTree($('#mySvg'),S.reports,{sel,fresh,click:id=>{sel=id;renderMy();$('#detail').scrollIntoView({behavior:'smooth',block:'nearest'})}});
+const renderMy=()=>{if(!byId(sel)&&S.reports.length)sel=S.reports[S.reports.length-1].id; /* 처음 오면 최근 탐구를 열어 다음 행동(체크리스트·다음 탐구)이 바로 보이게 */
+drawTree($('#mySvg'),S.reports,{sel,fresh,click:id=>{sel=id;renderMy();$('#detail').scrollIntoView({behavior:'smooth',block:'nearest'})}});
 $('#repList').innerHTML=S.reports.slice().reverse().map(r=>`<div class="card item" data-id="${esc(r.id)}" ${r.id===sel?'aria-current="true"':''} tabindex="0" role="button"><div><div class="small mute">${[r.subject,r.unit,r.term].filter(Boolean).map(esc).join(' · ')}${r.sample?' · 예시':''}</div><b>${esc(r.title)}</b></div><span class="small mute">${r.status==='plan'?'시작 전':fmtD(r.created)}</span></div>`).join('');
 $('#repList').querySelectorAll('.item').forEach(el=>{const go=()=>{sel=el.dataset.id;renderMy()};el.onclick=go;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
 const r=byId(sel);if(!r){$('#detail').innerHTML='<div class="card"><p class="mute">그림이나 목록에서 탐구를 고르면 체크리스트와 다음 탐구 추천이 보여요.</p></div>';return}
@@ -699,9 +704,10 @@ const fs=$('#findSubj');fs.innerHTML='<option value="">전체 과목</option>'+s
 /* 검색어(fq)·개념(fc)·정렬·필터는 메모리에만 둠. 저장한 조건에만 개념 키와 정렬이 들어감 */
 let fq='',fc=null,fsort='link',fnew=false,frozen=null,cur=[];
 const SORTL={link:'이어지는 순',new:'새로운 순'};
-$('#findChips').innerHTML=Object.keys(LEX).map(k=>`<button type="button" class="btn ghost" aria-pressed="false" data-chip="${k}">${esc(k)}</button>`).join('');
+$('#findChips').innerHTML=Object.keys(LEX).map(k=>`<button type="button" class="btn ghost" aria-pressed="false" data-chip="${k}">${esc(k)}</button>`).join('')+(Object.keys(LEX).length>8?`<button type="button" class="btn ghost" id="chipMore" aria-expanded="false">개념 ${Object.keys(LEX).length-8}개 더 보기</button>`:'');$('#findChips').classList.add('cut');
 const syncQ=()=>$('#findQ').value=fq; /* 검색칸은 fq가 칸 밖에서 바뀔 때만 맞춤. 다시 그릴 때마다 맞추면 적다 만 낱말이 지워짐 */
 const goFind=k=>{fc=fq=k;fs.value='';frozen=null;location.hash='find'}; /* 다른 화면에서 개념을 들고 넘어올 때. 주소에 검색어를 싣지 않음 */
+let fShow=5,fKey='';
 const findItems=(nw=fnew)=>{const v=fs.value;return rankAll(S.reports,fsort).filter(c=>(!v||c.x.subj===v)&&(fc?c.x.tags.includes(fc)||c.x.title.includes(fq)||c.x.subj.includes(fq):(!fq||c.x.title.includes(fq)||c.x.subj.includes(fq)))&&(!nw||c.fresh.length))};
 /* <!-- feature: REGULON: 근거 논문과 선별 이유 › 근거 자료와 고른 이유 --> 논문·저자·학술지 필드 없음. 내 탐구와 견본 노트만 */
 const evHtml=c=>{const x=c.x,now=Date.now();
@@ -757,25 +763,26 @@ const renderFind=()=>{const v=fs.value;
 $('#findReport').innerHTML='';$('#findChips').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.chip===fc));
 document.querySelectorAll('[name=fsort]').forEach(r=>r.checked=r.value===fsort);$('#fNew').checked=fnew;
 const all=rankAll(S.reports,fsort),lr=rankAll(S.reports,'link').map(c=>c.x.id);
-cur=frozen?frozen.ids.map(id=>all.find(c=>c.x.id===id)).filter(Boolean):findItems();
+cur=frozen?frozen.ids.map(id=>all.find(c=>c.x.id===id)).filter(Boolean):findItems();const fk=[v,fq,fc].join('|');if(fk!==fKey){fKey=fk;fShow=5}const total=cur.length;cur=cur.slice(0,fShow);
 const more=renderMore(),done=S.reports.filter(r=>r.status==='done'),sm=done.filter(r=>r.sample).length;
 $('#findNote').innerHTML=frozen?`<div class="note">${fmtD(frozen.created)}에 저장한 결과예요. ${frozen.lib!==LIB_V||frozen.lex!==LEX_V?'주제 목록이나 낱말 사전이 그때와 달라요.':frozen.word?'낱말 검색어는 저장하지 않아서 지금 결과와 견주지 않아요.':findItems().map(c=>c.x.id).join()!==frozen.ids.join()?'지금 다시 계산하면 순서가 달라요. 그 뒤로 탐구를 올렸거나 주제 목록이 바뀌어서예요.':'지금 계산해도 같은 순서예요.'}<div class="row" style="margin-top:8px"><button class="btn" id="unfreeze">지금 기준으로 보기</button></div></div>`
 :`<p class="small mute">${!done.length?'올린 탐구가 없어서 준비된 순서대로 보여 줘요.':sm===done.length?`예시 탐구 ${sm}개 기준이에요. 내 탐구를 올리면 순서가 바뀌어요.`:sm?`예시 탐구 ${sm}개도 함께 세고 있어요.`:''}</p>`;
-$('#findList').innerHTML=cur.length?cur.map((c,n)=>{const x=c.x,own=S.reports.find(r=>r.title===x.title);return `<div class="card"><div class="row"><span class="rank">${n+1}</span><span class="tag">${esc(x.subj)}</span>${own?'<span class="small mute">내 탐구에 있음</span>':''}</div><h3 id="ft-${x.id}">${esc(x.title)}</h3><p class="small">${esc(x.why)}</p>${critHtml(CRIT(x))}
-<p class="small">겹치는 개념 ${c.shared.length}개${c.shared.length?': '+esc(c.shared.join(', ')):''} · 새 개념 ${c.fresh.length}개${c.fresh.length?': '+esc(c.fresh.join(', ')):''} · 내 탐구 근거 ${c.ev.length}건${c.ev.some(r=>r.sample)?' (예시 포함)':''}</p>
+$('#findList').innerHTML=(cur.length?cur.map((c,n)=>{const x=c.x,own=S.reports.find(r=>r.title===x.title);return `<div class="card"><div class="row"><span class="rank">${n+1}</span><span class="tag">${esc(x.subj)}</span>${own?'<span class="small mute">내 탐구에 있음</span>':''}</div><h3 id="ft-${x.id}">${esc(x.title)}</h3><p class="small">${esc(x.why)}</p><details class="critd"><summary>7가지 기준으로 보기</summary>${critHtml(CRIT(x))}
+<p class="small">겹치는 개념 ${c.shared.length}개${c.shared.length?': '+esc(c.shared.join(', ')):''} · 새 개념 ${c.fresh.length}개${c.fresh.length?': '+esc(c.fresh.join(', ')):''} · 내 탐구 근거 ${c.ev.length}건${c.ev.some(r=>r.sample)?' (예시 포함)':''}</p></details>
 <div class="row">${own?`<button class="btn" data-open="${esc(own.id)}" aria-describedby="ft-${x.id}">내 탐구에서 열기</button>`:`<button class="btn" data-fstart="${x.id}" aria-describedby="ft-${x.id}">내 탐구로 시작</button>`}<button class="btn ghost" data-fsave="${x.id}" aria-describedby="ft-${x.id}">${S.saved.includes(x.id)?'저장됨':'흐름 저장'}</button></div>
-<details data-ev="${x.id}"><summary>근거 자료 보기</summary>${evHtml(c)}</details><details data-calc="${x.id}"><summary>계산 보기</summary>${calcHtml(c,lr.indexOf(x.id)+1)}</details></div>`}).join('')
-:`<div class="card">${fnew&&!frozen&&findItems(false).length?'<p class="mute">지금은 새 개념이 있는 주제가 없어요. 필터를 끄면 전체가 보여요.</p><button class="btn" id="fNewOff">필터 끄기</button>':`<p class="mute">${v&&fq?`‘${esc(v)}’ 과목 안에서만 찾았어요. 과목을 ‘전체 과목’으로 바꾸면 더 나올 수 있어요. `:''}${fq?(more?`‘${esc(fq)}’가 든 주제는 없어요. 아래에 다른 종류로 찾은 것이 있어요.`:`‘${esc(fq)}’로는 찾은 게 없어요. 시제품은 위 개념 12개와 과목 이름, 주제 제목에 든 낱말로 찾을 수 있어요.`):'이 과목은 아직 주제를 준비하고 있어요. 다른 과목을 골라 보세요.'}</p>`}</div>`;
+<details data-ev="${x.id}"><summary>근거 자료 보기</summary>${evHtml(c)}</details><details data-calc="${x.id}"><summary>계산 보기</summary>${calcHtml(c,lr.indexOf(x.id)+1)}</details></div>`}).join('')+(total>fShow?`<button type="button" class="btn ghost" id="fMore" style="width:100%;justify-content:center;margin-top:12px">주제 더 보기 (${total-fShow}개 남음)</button>`:'')
+:`<div class="card">${fnew&&!frozen&&findItems(false).length?'<p class="mute">지금은 새 개념이 있는 주제가 없어요. 필터를 끄면 전체가 보여요.</p><button class="btn" id="fNewOff">필터 끄기</button>':`<p class="mute">${v&&fq?`‘${esc(v)}’ 과목 안에서만 찾았어요. 과목을 ‘전체 과목’으로 바꾸면 더 나올 수 있어요. `:''}${fq?(more?`‘${esc(fq)}’가 든 주제는 없어요. 아래에 다른 종류로 찾은 것이 있어요.`:`‘${esc(fq)}’로는 찾은 게 없어요. 시제품은 위 개념 12개와 과목 이름, 주제 제목에 든 낱말로 찾을 수 있어요.`):'이 과목은 아직 주제를 준비하고 있어요. 다른 과목을 골라 보세요.'}</p>`}</div>`);
 $('#findList').querySelectorAll('[data-fsave]').forEach(b=>b.onclick=()=>{const id=b.dataset.fsave;if(!S.saved.includes(id)){S.saved.push(id);log('topic_saved',{topic_id:id,from:'find'})}b.textContent='저장됨';toast('주제를 저장했어요')});
 $('#findList').querySelectorAll('[data-fstart]').forEach(b=>b.onclick=()=>{const t=LIB.find(x=>x.id===b.dataset.fstart);const nr={id:'r'+Date.now().toString(36),title:t.title,subject:t.subj,unit:'',term:'',tpl:'exp',q:'',body:'',acts:[],parent:null,created:new Date().toISOString(),status:'plan'};
 S.reports.push(nr);log('topic_started',{topic_id:t.id,from:'find',new_report_id:nr.id});save();sel=nr.id;fresh=null;location.hash='my';toast('새 탐구를 시작했어요')});
+const fm=$('#fMore');if(fm)fm.onclick=()=>{const n=fShow;fShow+=5;renderFind();$('#findList').querySelectorAll('.card')[n]?.querySelector('h3')?.focus()};
 const off=$('#fNewOff');if(off)off.onclick=()=>{fnew=false;renderFind();$('#fNew').focus()};
 const uf=$('#unfreeze');if(uf)uf.onclick=()=>{frozen=null;renderFind();$('#findNote').focus()};
-$('#findStatus').textContent=`주제 ${cur.length}개 · ${SORTL[fsort]}${fnew?' · 새 개념만':''}${v?' · '+v:''}`;renderRuns();return cur.length+more};
+$('#findStatus').textContent=`주제 ${total}개 · ${SORTL[fsort]}${fnew?' · 새 개념만':''}${v?' · '+v:''}`;renderRuns();return total+more};
 fs.onchange=()=>{frozen=null;renderFind()};
 $('#findForm').onsubmit=e=>{e.preventDefault();fq=$('#findQ').value.trim();syncQ();fc=fq?Object.keys(LEX).find(k=>fq.includes(k)||LEX[k].some(w=>fq.includes(w)))||null:null;frozen=null;
 const n=renderFind();if(fq)log('search_used',{len:fq.length,result_count:n,concept:fc})}; /* 검색어 자체는 남기지 않음 */
-$('#findChips').onclick=e=>{const b=e.target.closest('[data-chip]');if(!b)return;const k=b.dataset.chip;if(fc===k){fc=null;fq=''}else{fc=fq=k;log('concept_picked',{concept:k})}frozen=null;syncQ();renderFind()};
+$('#findChips').onclick=e=>{if(e.target.id==='chipMore'){const c=$('#findChips'),open=c.classList.toggle('cut')===false;e.target.setAttribute('aria-expanded',open);e.target.textContent=open?'개념 접기':`개념 ${Object.keys(LEX).length-8}개 더 보기`;return}const b=e.target.closest('[data-chip]');if(!b)return;const k=b.dataset.chip;if(fc===k){fc=null;fq=''}else{fc=fq=k;log('concept_picked',{concept:k})}frozen=null;syncQ();renderFind()};
 $('#findClear').onclick=()=>{fq='';fc=null;frozen=null;syncQ();renderFind();$('#findQ').focus()};
 const sorted=()=>{frozen=null;renderFind();log('rank_sorted',{sort:fsort,only_new:fnew})};
 document.querySelectorAll('[name=fsort]').forEach(r=>r.onchange=()=>{fsort=r.value;sorted()});
