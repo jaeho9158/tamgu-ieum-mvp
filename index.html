@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <title>ENGRAM : Every Note Grows into a Research Atlas of Mind</title>
 <link rel="icon" type="image/svg+xml" id="fav">
 <meta name="description" content="고등학생이 자기 탐구보고서를 올리고 이전 탐구와 이어 심화해 가는 웹 앱. ENGRAM : Every Note Grows into a Research Atlas of Mind.">
@@ -322,6 +323,7 @@ main p,main li{text-wrap:pretty}main p{margin-bottom:clamp(10px,1.1vw,16px)}
 .post summary h3,.plead{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 /* 과목 아이콘·학년 머리 */
 .bandh{font:600 13px/1 Georgia,var(--serif);letter-spacing:.12em;fill:var(--ink)}.sicon{color:var(--acc);flex:none;vertical-align:-2px}.sublegend{display:flex;flex-wrap:wrap;gap:4px 14px}.sublegend span{display:inline-flex;align-items:center;gap:4px}.dicon{display:block;color:var(--acc);margin:0 auto 6px;width:40px}
+.foot{display:flex;flex-wrap:wrap;gap:6px 10px;justify-content:center;margin:48px 0 8px;padding-top:16px;border-top:1px solid var(--line);font-size:.8125rem;color:var(--mute)}.foot a{color:var(--mute)}.bkold{color:var(--danger)}
 .sncard{display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none;margin:0 0 12px;background:var(--card);border-radius:16px;padding:18px}.sninfo{display:grid;gap:4px;flex:1;min-width:0}.sncard .tag{margin-bottom:0}
 .mini{width:96px;height:64px;flex:none}.mini line{stroke:var(--acc);stroke-width:2.5;stroke-linecap:round}
 .flow{margin:0;padding-left:20px}.flow li{margin-bottom:14px}.flow li>*{display:block}
@@ -394,6 +396,15 @@ main p,main li{text-wrap:pretty}main p{margin-bottom:clamp(10px,1.1vw,16px)}
 </div>
 <div class="card"><h2 style="margin-top:0">계정</h2><p class="small" style="margin:0">아직 로그인 기능이 없어요. 기록은 이 브라우저에만 저장돼요. 소셜 로그인·로그아웃은 서버를 붙일 때 이 자리에 생겨요.</p></div>
 <div class="card" style="margin-top:14px"><h2 style="margin-top:0">나에 대해</h2><div id="meBox"></div></div>
+<div class="card" id="bkCard" style="margin-top:14px"><h2 style="margin-top:0">기록 백업</h2>
+<p class="small" id="bkLast" style="margin:0 0 10px"></p>
+<div class="row"><button type="button" class="btn" id="bkFile">파일로 내려받기</button><button type="button" class="btn ghost" id="bkCopy">글자로 복사</button></div>
+<label style="margin-top:12px">불러오기: 백업 파일<input type="file" id="bkIn" accept=".json,application/json"></label>
+<label>또는 복사해 둔 글자 붙여넣기<textarea id="bkText" style="min-height:72px" maxlength="3000000"></textarea></label>
+<div class="row"><button type="button" class="btn ghost" id="bkLoad">붙여넣은 글자로 불러오기</button></div>
+<p class="small" role="status" id="bkStatus"></p>
+<h3>이 기기 기록 모두 지우기</h3><p class="small mute" style="margin:0 0 8px">공용·학교 PC라면 다 쓴 뒤 지워 주세요. 이 브라우저에 저장된 ENGRAM 기록이 모두 사라져요.</p>
+<button type="button" class="btn ghost" id="wipeAll">이 기기 기록 모두 지우기</button></div>
 </section>
 
 <!-- 칼럼 -->
@@ -433,6 +444,7 @@ main p,main li{text-wrap:pretty}main p{margin-bottom:clamp(10px,1.1vw,16px)}
 <div id="step1">
 <h1 tabindex="-1">탐구 올리기</h1>
 <p>내가 쓴 보고서 파일만 올리면 제목·질문·본문·분야를 알아서 채워요. 확인만 하고 이전 탐구와 이으면 끝이에요.</p>
+<p class="small mute">공용·학교 PC에서는 다 쓴 뒤 설정 › 이 기기 기록 모두 지우기를 눌러 주세요.</p>
 <div class="note"><b>학생부는 올리지 마세요.</b> 학생부 PDF, 사진, 캡처, 사본은 받지 않아요. 활동은 내 말로 짧게 적어 주세요.</div>
 <form id="f">
 <div id="up1" style="display:grid;gap:14px">
@@ -584,6 +596,7 @@ main p,main li{text-wrap:pretty}main p{margin-bottom:clamp(10px,1.1vw,16px)}
 <div class="scroll"><table class="stack"><thead><tr><th>시각</th><th>이벤트</th><th>속성</th></tr></thead><tbody id="logBody"></tbody></table></div>
 </section>
 <div id="gPopHost"></div>
+<footer class="foot"><a href="#intro">소개</a><span aria-hidden="true">·</span><a href="privacy.html">개인정보처리방침</a><span aria-hidden="true">·</span><a href="terms.html">이용약관</a><span aria-hidden="true">·</span><span>© ENGRAM</span></footer>
 </main>
 <nav id="tabbar" aria-label="하단 메뉴"><!-- 아이콘: Lucide (https://lucide.dev), ISC License. path 그대로, 색은 currentColor -->
 <a href="#my"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>홈</a>
@@ -602,6 +615,7 @@ main p,main li{text-wrap:pretty}main p{margin-bottom:clamp(10px,1.1vw,16px)}
 <script>
 {
 const $=s=>document.querySelector(s);
+const safeUrl=u=>/^https:\/\//.test(String(u))?String(u):'#';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY='tgieum.v3';
 
@@ -726,7 +740,15 @@ reports:[
 saved:[],events:[]}};
 
 let S;
-try{S=JSON.parse(localStorage.getItem(KEY)||localStorage.getItem('tgieum.v2'))}catch(e){S=null} /* v2 기록은 지우지 않고 이어받음 */
+/* 저장된 값·백업 파일은 믿지 않는 입력으로 다룸: 허용한 키만 옮기고 길이를 자름 */
+const BAD=new Set(['__proto__','constructor','prototype']);
+const safe=(v,d=0)=>typeof v==='string'?v.slice(0,5000):typeof v==='number'?(isFinite(v)?v:0):typeof v==='boolean'||v===null?v:d>6?null:Array.isArray(v)?v.slice(0,2000).map(x=>safe(x,d+1)):typeof v==='object'?Object.fromEntries(Object.keys(v).filter(k=>!BAD.has(k)).slice(0,200).map(k=>[k.slice(0,80),safe(v[k],d+1)])):null;
+const SKEYS=['reports','consent','target','targets','asks','tickets','bookings','runs','attach','interest','mentorDraft','saved','me','votes','savedPosts','events','pid','lastBackup'];
+const cleanS=o=>{if(!o||typeof o!=='object'||Array.isArray(o))return null;const c={};SKEYS.forEach(k=>{if(Object.prototype.hasOwnProperty.call(o,k))c[k]=safe(o[k])});
+if(!Array.isArray(c.reports))return null;c.reports=c.reports.filter(r=>r&&typeof r==='object'&&typeof r.id==='string'&&/^[\w-]{1,40}$/.test(r.id)&&typeof r.title==='string');
+c.reports.forEach(r=>{r.title=r.title.slice(0,120);['q','why'].forEach(k=>{if(typeof r[k]==='string')r[k]=r[k].slice(0,300)});if(r.file)r.file=String(r.file).split('.').pop().slice(0,8).replace(/[^\w]/g,'')||null});
+if(Array.isArray(c.events))c.events=c.events.slice(-1000);return c};
+try{S=cleanS(JSON.parse(localStorage.getItem(KEY)||localStorage.getItem('tgieum.v2')))}catch(e){S=null} /* v2 기록은 지우지 않고 이어받음 */
 if(!S||!S.reports)S=SEED();
 S=Object.assign(DEF(),S);
 {const sd=SEED().reports;if(S.reports.some(r=>r.sample))sd.forEach(x=>{if(!S.reports.some(r=>r.id===x.id))S.reports.push(x)});S.reports.forEach(r=>{if(sd.some(x=>x.id===r.id&&x.title===r.title))r.sample=true});S.events?.forEach(e=>delete e.props?.unit)} /* v2에서 넘어온 예시 탐구에 예시 표시를 되살리고, 예전 로그에 남은 단원 글자를 지움 */
@@ -734,10 +756,10 @@ S.sid='ses_'+Math.random().toString(36).slice(2,8);
 /* 저장이 막히면(사생활 보호 창·용량 초과 등) 조용히 넘기지 않고 한 번 알려 줌 */
 if(/KAKAOTALK/i.test(navigator.userAgent))$('#kakaoNote').hidden=false;
 let saveWarned=false;
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){if(!saveWarned){saveWarned=true;setTimeout(()=>toast('이 기기에 저장되지 않았어요. 저장 공간을 확인해 주세요','warn'),0)}return false}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){if(!saveWarned){saveWarned=true;setTimeout(()=>toast('이 기기에 저장되지 않았어요. 설정 › 기록 백업에서 파일로 받아 두세요','warn'),0)}return false}};
 
 /* 이벤트 기록: Supabase로 옮길 때 같은 모양으로 insert 하면 됨 */
-const log=(name,props={})=>{S.events.push({event_id:'ev_'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),ts:new Date().toISOString(),user_pid:S.pid,session_id:S.sid,name,props});save()};
+const log=(name,props={})=>{if(S.events.length>=1000)S.events.splice(0,S.events.length-999);S.events.push({event_id:'ev_'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),ts:new Date().toISOString(),user_pid:S.pid,session_id:S.sid,name,props});save()};
 /* 동작 원칙(Apple HIG·Vaul·Sonner 방식을 직접 구현): 애니메이션은 transform·opacity만, Web Animations로 지금 값에서 시작해 중간에 되돌릴 수 있게 */
 const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const curT=el=>getComputedStyle(el).transform;
@@ -959,14 +981,14 @@ const pf=r.pf||{},pr=byId(r.parent),kids=S.reports.filter(x=>x.parent===r.id).so
 /* 창 하나에 다 보이게: 요약만 먼저, 세부는 버튼을 눌러 같은 자리에서 바꿔 봄(스크롤 없이) */
 if(detFor!==r.id){detFor=r.id;detTab='';detFull=false}
 const TABS2=[['body','보고서',!!(r.body||r.acts?.length||r.file)],['chk',`채운 칸 ${ok}/${d.length}`,true],['memo','메모',!r.sample],['next',`다음 탐구 ${nc.length}`,nc.length>0]].filter(x=>x[2]);
-const panel={body:()=>`${r.body?`<p class="small clamp6">${esc(r.body)}</p>`:''}${r.acts?.length?`<p class="small mute">${r.sample?'예시 활동':'내가 적은 활동'}: ${r.acts.map(esc).join(', ')}</p>`:''}${r.file?`<p class="small mute">파일: ${esc(r.file)}</p>`:''}`,
+const panel={body:()=>`${r.body?`<p class="small clamp6">${esc(r.body)}</p>`:''}${r.acts?.length?`<p class="small mute">${r.sample?'예시 활동':'내가 적은 활동'}: ${r.acts.map(esc).join(', ')}</p>`:''}${r.file?`<p class="small mute">올린 파일: ${esc(r.file)} 파일</p>`:''}`,
 chk:()=>`${d.map(x=>chk(...x)).join('')}<p class="small mute" style="margin:6px 0 0">글에 들어간 낱말만 보고 표시해요. 평가가 아니에요.</p>`,
 memo:()=>`${byId(r.parent)?`<div class="seg" role="radiogroup" aria-label="이전 탐구와의 관계">${Object.entries(REL).map(([k,l])=>`<label class="row"><input type="radio" name="pfRel" value="${k}" ${r.rel===k?'checked':''}> ${l}</label>`).join('')}</div><label>연결 이유<input id="pfWhy" maxlength="60" value="${esc(r.why||'')}"></label>`:''}
 <label>다음 방향<input id="pfNext" maxlength="60" value="${esc(pf.next||'')}"></label><label>면접 예상 질문 (한 줄에 하나)<textarea id="pfQs" style="min-height:64px" placeholder="예: 반감기 값을 어디서 가져왔나요?">${esc(pf.qs||'')}</textarea></label>
 ${(()=>{const can=shown().filter(x=>x.id!==r.id&&!basesOf(r).includes(x)&&!deepsOf(r).includes(x));return can.length?`<label>기초 탐구 더 잇기 (여러 탐구에서 나왔다면)<span class="row" style="flex-wrap:nowrap"><select id="addBase"><option value="">고르지 않음</option>${can.map(x=>`<option value="${esc(x.id)}">${esc(x.title)}</option>`).join('')}</select></span></label>`:''})()}
 <button type="button" class="btn acc" id="pfSave" style="width:100%;justify-content:center">메모 저장</button><p class="small mute" style="margin:4px 0 0">내가 직접 적는 칸이에요. 이 브라우저에만 저장돼요.</p>`,
-next:()=>`${nc.map((c,i)=>`<div class="nxr"><div><span class="small mute">${esc(c.x.subj)}</span><br><b class="small">${esc(c.x.title)}</b></div><div class="row" style="flex-wrap:nowrap"><button class="btn" data-start="${c.x.id}" data-rank="${i+1}">시작</button><button class="btn ghost" data-save="${c.x.id}" data-rank="${i+1}">${S.saved.includes(c.x.id)?'찜함':'찜'}</button></div></div>`).join('')}`};
-$('#detail').innerHTML=`<span class="dicon">${subjIcon(r.subject,40)}</span><p class="small mute" style="margin:0">${GRADE(r)} ${esc(r.subject)}${r.rel?`, ${REL[r.rel]}`:''} · 채운 칸 ${ok}/${d.length}</p>
+next:()=>`${nc.map((c,i)=>`<div class="nxr"><div><span class="small mute">${esc(c.x.subj)}</span><br><b class="small">${esc(c.x.title)}</b></div><div class="row" style="flex-wrap:nowrap"><button class="btn" data-start="${esc(c.x.id)}" data-rank="${i+1}">시작</button><button class="btn ghost" data-save="${esc(c.x.id)}" data-rank="${i+1}">${S.saved.includes(c.x.id)?'찜함':'찜'}</button></div></div>`).join('')}`};
+$('#detail').innerHTML=`<span class="dicon">${subjIcon(r.subject,40)}</span><p class="small mute" style="margin:0">${GRADE(r)} ${esc(r.subject)}${r.rel?`, ${esc(REL[r.rel])}`:''} · 채운 칸 ${ok}/${d.length}</p>
 ${r.q?`<p class="clamp2" style="margin:6px 0 0">${esc(r.q)}</p>`:''}
 ${detFull?`${TABS2.map(([k,l])=>`<section class="dsec"><h3>${k==='body'?'보고서':k==='chk'?`채운 칸 ${ok}/${d.length}`:k==='memo'?'포트폴리오 메모':'이어 갈 다음 탐구'}</h3>${panel[k]()}</section>`).join('')}`:`<button type="button" class="btn acc" id="dGo">자세히 보기</button>`}
 <div class="fnav">${basesOf(r).map(t=>`<button type="button" class="btn ghost" data-go="${esc(t.id)}">‹ 기초: ${esc(t.title)}</button>`).join('')}${deepsOf(r).map(t=>`<button type="button" class="btn ghost" data-go="${esc(t.id)}">심화: ${esc(t.title)} ›</button>`).join('')}</div>`;
@@ -1003,7 +1025,8 @@ const set=(el,v)=>{if(!el.value.trim()&&v)el.value=v};set(f.title,title);set(f.q
 const opts=[...f.subject.options].map(o=>o.value).filter(Boolean),hit=opts.map(o=>[o,plain.split(o).length-1]).sort((a,b)=>b[1]-a[1])[0];if(hit&&hit[1]){f.subject.value=hit[0];upSubj.sync()}
 if(/모델|함수|수식/.test(plain))f.tpl.value='model';else if(/문헌|논문|자료 조사/.test(plain))f.tpl.value='lit';else if(/설문|데이터|통계/.test(plain))f.tpl.value='data'};
 const isRecord=n=>/생활기록부|학생부|생기부/.test(n);
-const isRecordText=t=>/학교\s*생활\s*기록부|세부\s*능력\s*및\s*특기\s*사항|창의적\s*체험\s*활동\s*상황|행동\s*특성\s*및\s*종합\s*의견|교과\s*학습\s*발달\s*상황|봉사\s*활동\s*실적/.test(t); /* shortcut: 학생부 서식 낱말만 보는 검사라 놓치는 경우가 있음, 실제 서비스 전 사람 검수로 보완 */
+const normT=t=>String(t||'').normalize('NFC').replace(/[\u200B-\u200D\u2060\uFEFF]/g,'');
+const isRecordText=t=>(t=normT(t),true)&&/학교\s*생활\s*기록부|세부\s*능력\s*및\s*특기\s*사항|창의적\s*체험\s*활동\s*상황|행동\s*특성\s*및\s*종합\s*의견|교과\s*학습\s*발달\s*상황|봉사\s*활동\s*실적/.test(t); /* shortcut: 학생부 서식 낱말만 보는 검사라 놓치는 경우가 있음, 실제 서비스 전 사람 검수로 보완 */
 f.file.onchange=async()=>{$('#fileErr').hidden=true;f.file.removeAttribute('aria-invalid');const file=f.file.files[0],st=$('#fileConv'),seq=++convSeq;convMd='';
 if(!file||isRecord(file.name)){st.hidden=true;return}
 st.hidden=false;st.textContent='파일을 글자로 바꾸는 중이에요…';
@@ -1015,9 +1038,9 @@ else st.textContent=r.error+' 본문 칸에 직접 적어도 돼요.'};
 f.body.addEventListener('input',()=>{clearTimeout(bodyTimer);bodyTimer=setTimeout(runClassify,800)});
 f.onsubmit=e=>{e.preventDefault();const fd=new FormData(f);const file=f.file.files[0];
 if(file&&isRecord(file.name)){$('#fileErr').textContent='학생부 파일은 올릴 수 없어요. 내가 쓴 보고서 파일만 골라 주세요.';$('#fileErr').hidden=false;f.file.setAttribute('aria-invalid','true');f.file.focus();log('upload_blocked',{reason:'filename_student_record'});return}
-if(isRecordText(f.body.value)){const b=f.body;b.setAttribute('aria-invalid','true');$('#fileErr').textContent='본문에 학생부 서식 내용이 있어요. 학생부 내용은 빼고 내 말로 적어 주세요.';$('#fileErr').hidden=false;b.focus();log('upload_blocked',{reason:'body_student_record'});return}
+if([f.title,f.q,f.acts,f.body].some(x=>isRecordText(x.value))){const b=[f.title,f.q,f.acts,f.body].find(x=>isRecordText(x.value));b.setAttribute('aria-invalid','true');$('#fileErr').textContent='본문에 학생부 서식 내용이 있어요. 학생부 내용은 빼고 내 말로 적어 주세요.';$('#fileErr').hidden=false;b.focus();log('upload_blocked',{reason:'body_student_record'});return}
 if(!fieldPick.value.length){$('#upFieldErr').hidden=false;$('#upField input').focus();return}
-pending={id:'r'+Date.now().toString(36),title:fd.get('title').trim(),subject:fd.get('subject'),unit:fd.get('unit'),term:fd.get('term'),tpl:fd.get('tpl'),q:fd.get('q').trim(),body:fd.get('body').trim(),acts:fd.get('acts').split('\n').map(s=>s.trim()).filter(Boolean),file:file?file.name:null,fields:fieldPick.value,fieldSource:fieldPick.source,parent:null,created:new Date().toISOString(),status:'done'};
+pending={id:'r'+Date.now().toString(36),title:fd.get('title').trim(),subject:fd.get('subject'),unit:fd.get('unit'),term:fd.get('term'),tpl:fd.get('tpl'),q:fd.get('q').trim(),body:fd.get('body').trim(),acts:fd.get('acts').split('\n').map(s=>s.trim()).filter(Boolean),file:file?(file.name.split('.').pop()||'').toLowerCase().replace(/[^\w]/g,'').slice(0,8)||null:null,fields:fieldPick.value,fieldSource:fieldPick.source,parent:null,created:new Date().toISOString(),status:'done'};
 log('report_submitted',{report_id:pending.id,subject:pending.subject,term:pending.term,tpl:pending.tpl,has_file:!!file,body_len:pending.body.length,fields_n:pending.fields.length,field_source:pending.fieldSource});
 renderStep2()};
 const renderStep2=()=>{const c=linkCands(pending);let pick=c.length?0:-1,rel='',why='';
@@ -1072,7 +1095,7 @@ $('#unFav').querySelectorAll('[data-fav]').forEach(b=>b.onclick=()=>{$('#unQ').v
 const hits=q?acHits(q):[];
 $('#unAc').innerHTML=q?(hits.length?`<p class="small mute" style="margin:6px 0 4px">${hits.length>30?`${hits.length}개 중 30개`:`${hits.length}개`}</p>`+hits.slice(0,30).map(x=>`<button type="button" class="acrow" role="option" data-au="${esc(x.u)}" data-ad="${esc(x.d)}"><b>${esc(x.d)}</b><span class="small mute">${esc(x.u)}</span></button>`).join(''):'<p class="small mute" style="margin:6px 0">찾은 학과가 없어요. 대학 이름이나 학과 이름 일부를 띄어 써 보세요.</p>'):'';
 $('#unAc').querySelectorAll('[data-au]').forEach(b=>b.onclick=()=>{if(addT({univ:b.dataset.au,dept:b.dataset.ad})){$('#unQ').value='';renderUniv();$('#unSlots').scrollIntoView({block:'nearest'})}});
-$('#unReg').innerHTML=Object.keys(UM).map(r=>`<button type="button" class="btn ghost" role="radio" aria-checked="${r===unReg}" aria-pressed="${r===unReg}" data-r="${r}">${r}</button>`).join('');
+$('#unReg').innerHTML=Object.keys(UM).map(r=>`<button type="button" class="btn ghost" role="radio" aria-checked="${r===unReg}" aria-pressed="${r===unReg}" data-r="${esc(r)}">${esc(r)}</button>`).join('');
 $('#unReg').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{unReg=b.dataset.r;unPick=null;renderUniv()});
 const us=Object.keys(UM[unReg]||{});
 const majors=unPick?[...new Set(Object.values(UM).flatMap(g=>g[unPick]||[]))].sort():[];
@@ -1090,7 +1113,7 @@ const mine=new Set([...S.reports.filter(r=>!r.sample).map(r=>r.subject),...meGet
 $('#unCard').innerHTML=`<div class="card" style="margin-top:12px"><h3 style="margin-top:0">${esc(t.univ)} ${esc(t.dept)}</h3>
 ${u.summary?`<h3>인재상 요지</h3><p class="small">${esc(u.summary)}</p>`:''}
 <h3>권장 과목 <span class="small mute">(${esc(u.dept)} 기준)</span></h3><ul class="small">${u.courses.recommended.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
-<p class="small">출처: <a href="${esc(u.source)}" target="_blank" rel="noopener">${esc(u.univ)} 공개 자료</a><br>기준: ${esc(u.year)}${u.univ==='중앙대학교'?'<br>중앙대학교는 추후 변경될 수 있다고 밝혔어요.':''}</p>
+<p class="small">출처: <a href="${esc(safeUrl(u.source))}" target="_blank" rel="noopener">${esc(u.univ)} 공개 자료</a><br>기준: ${esc(u.year)}${u.univ==='중앙대학교'?'<br>중앙대학교는 추후 변경될 수 있다고 밝혔어요.':''}</p>
 <h3>아직 안 다룬 권장 과목</h3>${!mine.size?'<p class="small mute">내 탐구가 아직 없어서 맞대 볼 수 없어요.</p>':gaps.length?`<ul class="small">${gaps.map(g=>`<li>${esc(g.item)}${g.note?` <span class="mute">(${esc(g.note)})</span>`:''}</li>`).join('')}</ul>`:'<p class="small">권장 과목이 모두 내 탐구에 한 번 이상 나왔어요.</p>'}
 <p class="small mute">내 탐구에 나온 과목만 맞댄 거예요. 실제로 들은 과목과 다를 수 있어요. 점수나 합격 가능성이 아니에요.</p></div>`};
 umLoad();
@@ -1120,7 +1143,7 @@ const miniMap=p=>{const ns=snNodes(p),pos={};[1,2,3].forEach((g,gi)=>{const col=
 return `<svg class="mini" viewBox="0 0 96 64" aria-hidden="true">${ns.flatMap(r=>[r.parent,...r.bases].filter(Boolean).map(a=>`<line x1="${pos[a][0]}" y1="${pos[a][1]}" x2="${pos[r.id][0]}" y2="${pos[r.id][1]}"/>`)).join('')}</svg>`};
 /* 내 탐구와 개념이 많이 겹치는 선배를 위에 */
 const renderSeniors=()=>{const mine=new Set(S.reports.filter(r=>!r.sample).flatMap(rTags)),me=meGet(),dep=(S.targets||[]).map(t=>t.dept),score=p=>snNodes(p).flatMap(r=>r.tags).filter(g=>mine.has(g)).length+snNodes(p).filter(r=>me.fields.includes(catOf(r.subject))||me.courses.includes(r.subject)).length+(dep.some(d=>d.includes(p.dept.replace(/(학과|학부|과)$/,'')))?5:0);
-$('#snList').innerHTML=SENIOR.slice().sort((a,b)=>score(b)-score(a)).map(p=>`<a class="card sncard" href="#senior/${p.id}"><span class="sninfo"><b>${esc(p.univ)} ${esc(p.dept)}</b><span class="small mute">${p.no} ${tg('견본')}</span><span>${p.kw.map(tg).join('')}</span></span>${miniMap(p)}</a>`).join('')};
+$('#snList').innerHTML=SENIOR.slice().sort((a,b)=>score(b)-score(a)).map(p=>`<a class="card sncard" href="#senior/${esc(p.id)}"><span class="sninfo"><b>${esc(p.univ)} ${esc(p.dept)}</b><span class="small mute">${esc(p.no)} ${tg('견본')}</span><span>${p.kw.map(tg).join('')}</span></span>${miniMap(p)}</a>`).join('')};
 let snId=null,snSel=null;
 const drawSenior=()=>{const p=SENIOR.find(x=>x.id===snId);if(p&&!$('#v-senior').hidden)drawTree($('#snSvg'),snNodes(p),{bands:true,fit:true,bandNames:['고1','고2','고3'],grade:r=>r._g,sel:snSel,click:snOpen})};
 const snOpen=id=>{const ns=snNodes(SENIOR.find(x=>x.id===snId)),r=ns.find(x=>x.id===id),svg=$('#snSvg'),h=$('#gPopHost');snSel=id;drawSenior();zoomTo(id,svg);
@@ -1129,7 +1152,7 @@ sheetOpen(r.title,h,null,()=>{h.innerHTML='';snSel=null;zoomTo(null,svg);drawSen
 sideArrows([r.parent,...r.bases].filter(Boolean).map(a=>ns.find(x=>x.id===a)),ns.filter(x=>x.parent===id||x.bases.includes(id)),snOpen)};
 const renderSenior=id=>{const p=SENIOR.find(x=>x.id===id);if(!p){location.hash='find';return}snId=p.id;snSel=null;
 const ns=snNodes(p),short=a=>keyLabel(ns.find(x=>x.id===a)).split(' ').slice(0,2).join(' ');
-$('#snHead').innerHTML=`<h1 tabindex="-1">${esc(p.univ)} ${esc(p.dept)}</h1><p class="small mute">${p.no} ${tg('견본')}</p><p style="margin:0">${p.kw.map(tg).join('')}</p>`;
+$('#snHead').innerHTML=`<h1 tabindex="-1">${esc(p.univ)} ${esc(p.dept)}</h1><p class="small mute">${esc(p.no)} ${tg('견본')}</p><p style="margin:0">${p.kw.map(tg).join('')}</p>`;
 $('#snBody').innerHTML=`<h2>플로우</h2><ol class="flow">${ns.map(r=>`<li><span class="small mute">${r._g} ${esc(r.subject)}</span><b>${esc(r.title)}</b>${r.parent?`<span class="small mute">앞 탐구: ${esc([r.parent,...r.bases].map(short).join(', '))}</span>`:''}<span class="small">${esc(r.why)}</span></li>`).join('')}</ol>
 <h2>스토리</h2><p>${esc(p.story)}</p><h2>선배의 평</h2><p class="card">${esc(p.review)}</p><p class="small mute">플로우, 스토리, 평은 모두 화면 예시로 지어낸 글이에요. 실제 선배의 기록이 아니에요.</p>`;
 drawSenior()};
@@ -1139,7 +1162,19 @@ const renderMe=()=>{const m=meGet(),chip=(k,v,on)=>`<button type="button" class=
 $('#meBox').innerHTML=`<p class="small" style="margin:0 0 6px">관심 분야 (여러 개 골라도 돼요)</p><div class="row mechips">${Object.keys(CAT).filter(c=>c!=='공통').map(c=>chip('mf',c,m.fields.includes(c))).join('')}</div>
 <details style="margin-top:12px"${m.courses.length?' open':''}><summary class="small">들었거나 듣고 있는 과목 ${m.courses.length?`(${m.courses.length}개)`:''}</summary>${SUBJ_GROUPS.map(([g,l])=>`<p class="small mute" style="margin:10px 0 4px">${esc(g)}</p><div class="row mechips">${l.map(x=>chip('mc',x,m.courses.includes(x))).join('')}</div>`).join('')}</details>`;
 $('#meBox').querySelectorAll('[data-mf],[data-mc]').forEach(b=>b.onclick=()=>{const k=b.dataset.mf?'fields':'courses',v=b.dataset.mf||b.dataset.mc,l=m[k],i=l.indexOf(v);i<0?l.push(v):l.splice(i,1);log('me_set',{kind:k,n:l.length});save();renderMe()})};
-const renderProfile=()=>renderMe();
+/* 백업: 이벤트 로그·가명 ID는 빼고 내 기록만. 불러오기는 cleanS를 거쳐 허용한 칸만 옮김 */
+const bkData=()=>{const {events,pid,sid,...rest}=S;return JSON.stringify({tgieum:1,at:new Date().toISOString(),data:rest})};
+const bkMark=how=>{S.lastBackup=new Date().toISOString();save();log('backup_made',{how});bkLastPaint()};
+const bkLastPaint=()=>{const l=S.lastBackup,old=!l||Date.now()-new Date(l)>7*864e5;$('#bkLast').innerHTML=l?`마지막 백업: ${esc(fmtD(l))}${old?' <b class="bkold">7일이 넘었어요</b>':''}`:'<b class="bkold">아직 백업하지 않았어요</b>'};
+$('#bkFile').onclick=()=>{try{const u=URL.createObjectURL(new Blob([bkData()],{type:'application/json'})),a=Object.assign(document.createElement('a'),{href:u,download:`ENGRAM-백업-${new Date().toISOString().slice(0,10)}.json`});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);bkMark('file');toast('백업 파일을 내려받았어요','ok')}catch(e){toast('파일이 막혔어요. 글자로 복사해 주세요','err')}};
+$('#bkCopy').onclick=async()=>{const json=bkData();try{await navigator.clipboard.writeText(json);bkMark('text');toast('복사했어요. 메모장에 붙여 두세요','ok')}catch(e){const t=$('#bkText');t.value=json;t.select();toast('복사가 막혔어요. 아래 칸 글자를 직접 복사해 주세요','err')}};
+const bkApply=(txt,b)=>{let o=null;try{o=JSON.parse(String(txt).slice(0,3e6))}catch(e){}const d=o&&o.tgieum===1&&cleanS(o.data);
+if(!d){$('#bkStatus').textContent='ENGRAM 백업이 아니에요. 내려받은 파일이나 복사한 글자를 그대로 넣어 주세요.';return}
+arm(b,`지금 기록을 덮어써요. 백업의 탐구 ${d.reports.length}개로 바뀌고, 지금 기록은 사라져요.`,'덮어쓰고 불러오기',()=>{S=Object.assign(DEF(),d,{events:S.events,pid:S.pid,sid:S.sid});sel=fresh=pending=null;save();log('backup_restored',{reports:d.reports.length});$('#bkStatus').textContent=`불러왔어요. 탐구 ${d.reports.length}개.`;$('#bkText').value='';bkLastPaint()})};
+$('#bkLoad').onclick=e=>bkApply($('#bkText').value,e.currentTarget);
+$('#bkIn').onchange=async e=>{const f=e.target.files[0];if(f&&f.size<5e6)bkApply(await f.text(),$('#bkLoad'));else if(f)$('#bkStatus').textContent='파일이 너무 커요.';e.target.value=''};
+$('#wipeAll').onclick=e=>arm(e.currentTarget,'이 브라우저의 ENGRAM 기록을 모두 지워요. 되돌릴 수 없어요.','모두 지우기',()=>{Object.keys(localStorage).filter(k=>/^tgieum\./.test(k)).forEach(k=>localStorage.removeItem(k));location.hash='';location.reload()});
+const renderProfile=()=>{renderMe();bkLastPaint()};
 
 /* 크리에이터 (견본) */
 const CR=[{id:'c1',who:'뇌신경과학 전공 작가 (견본)',title:'카페인 한 잔에서 아데노신 수용체까지',tags:['생명과학','신경전달'],lex:['카페인','신경전달'],kind:'mech',steps:['심박수 측정에서 시작한 질문','왜 졸음이 사라질까: 수용체 차단 가설','문헌에서 수용체 결합 자료 찾기','남은 질문: 내성은 왜 생길까']},
@@ -1150,7 +1185,7 @@ const COLS=[{"t":"탐구는 보통 어떤 순서로 깊어질까","b":"현상을
 /* 칼럼 피드(트위터식): 위 탭으로 거르고, 글은 한 줄로 흐르며 누르면 제자리에서 펼침. 좋아요·팔로워 수 없음 */
 let feedF='all';
 const POSTS=()=>[...LABNOTES.map(c=>({id:c.id,f:'stuck',who:'랩노트',kind:'막힐 때',title:c.title,lead:c.steps[0],body:steps(c.steps),tags:c.lex})),...COLS.map((c,i)=>({id:'d'+i,f:'next',who:'운영자',kind:'이어 가기',title:c.t,lead:c.b.split('. ')[0]+'.',body:`<p>${esc(c.b)}</p>`,tags:[]})),...CR.map(c=>({id:c.id,f:'next',who:c.who.replace(/ \(견본\)$/,''),kind:'이어 가기',title:c.title,lead:c.steps[0],body:steps(c.steps),tags:c.tags}))];
-const post=p=>{const sv=(S.savedPosts||[]).includes(p.id);return `<article class="post"><header><span class="av" aria-hidden="true">${esc(p.who[0])}</span><span><b>${esc(p.who)}</b><span class="small mute">${p.kind} · 견본</span></span></header><details><summary><h3>${esc(p.title)}</h3><span class="plead">${esc(p.lead)}</span></summary>${p.body}</details>${p.tags.length?`<p class="small ptags">${p.tags.map(t=>'#'+esc(t)).join(' ')}</p>`:''}<button type="button" class="psave" data-sv="${p.id}" aria-pressed="${sv}">${sv?'저장함':'저장'}</button></article>`};
+const post=p=>{const sv=(S.savedPosts||[]).includes(p.id);return `<article class="post"><header><span class="av" aria-hidden="true">${esc(p.who[0])}</span><span><b>${esc(p.who)}</b><span class="small mute">${p.kind} · 견본</span></span></header><details><summary><h3>${esc(p.title)}</h3><span class="plead">${esc(p.lead)}</span></summary>${p.body}</details>${p.tags.length?`<p class="small ptags">${p.tags.map(t=>'#'+esc(t)).join(' ')}</p>`:''}<button type="button" class="psave" data-sv="${esc(p.id)}" aria-pressed="${sv}">${sv?'저장함':'저장'}</button></article>`};
 const steps=a=>`<ol class="psteps">${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`;
 const renderCr=()=>{const sv=S.savedPosts||[],ps=POSTS().filter(p=>feedF==='all'||(feedF==='saved'?sv.includes(p.id):p.f===feedF));
 document.querySelectorAll('#feedTabs [data-f]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.f===feedF);b.onclick=()=>{feedF=b.dataset.f;renderCr()}});
@@ -1186,7 +1221,7 @@ $('#attAll').onclick=()=>{shown().filter(r=>r.sample&&r.body&&!isAtt('r',r.id)).
 /* 묻는 말과 답은 저장도 기록도 하지 않음. 이벤트에는 종류와 개수만 */
 const runAsk=(mode,q)=>{const items=S.attach.map(attItem).filter(Boolean),a=answer(mode,items,q),no=$('#askNone');
 no.textContent=a.state==='none'?'붙인 자료가 없어요. 위에서 자료를 먼저 골라 주세요.':'';no.hidden=a.state!=='none';
-$('#askOut').innerHTML=a.state==='ok'?`<p><b>${mode==='overlap'?'붙인 자료 둘 이상에 함께 나오는 개념이에요.':'붙인 자료에 이렇게 적혀 있어요.'}</b></p>`+a.quotes.map(x=>`<div class="ln">${x.src?`“${esc(x.text)}”<br><span class="small mute">출처: ${x.src.src} 「${esc(x.src.title)}」</span>`:esc(x.text)}</div>`).join('')
+$('#askOut').innerHTML=a.state==='ok'?`<p><b>${mode==='overlap'?'붙인 자료 둘 이상에 함께 나오는 개념이에요.':'붙인 자료에 이렇게 적혀 있어요.'}</b></p>`+a.quotes.map(x=>`<div class="ln">${x.src?`“${esc(x.text)}”<br><span class="small mute">출처: ${esc(x.src.src)} 「${esc(x.src.title)}」</span>`:esc(x.text)}</div>`).join('')
 :a.state==='miss'?'<p>붙인 자료에는 그 내용이 없어요. 자료에 없는 것은 답하지 않아요.</p>':a.state==='refuse'?'<p>글은 대신 쓰지 않아요. 붙인 자료에서 그 낱말이 든 문장을 찾아 드릴 수는 있어요.</p>':'';
 log('assistant_asked',{mode,attached_count:items.length,hit_count:a.quotes.length})};
 $('#askPresets').onclick=e=>{const b=e.target.closest('[data-mode]');if(b)runAsk(b.dataset.mode)};
