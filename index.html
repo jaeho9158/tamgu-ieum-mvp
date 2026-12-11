@@ -341,7 +341,7 @@ main p,main li{text-wrap:pretty}main p{margin-bottom:clamp(var(--s3),1.1vw,var(-
 .skey{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s3);margin:0 0 var(--s3)}.skey div{display:flex;flex-direction:column-reverse}.skey dd{margin:0;font-family:var(--serif);font-weight:700;font-size:2.25rem;line-height:1.1;color:var(--ink)}.skey dt{font-size:13px;line-height:1.35;color:var(--mute)}@media(max-width:600px){.skey dd{font-size:1.75rem}.skey dt{font-size:12px}}
 .sdl{display:grid;grid-template-columns:max-content 1fr;gap:var(--s2) var(--s5);margin:0}.sdl div{display:contents}.sdl dt{color:var(--mute)}.sdl dd{margin:0;color:var(--ink)}
 .sbar{display:inline-block;width:96px;height:4px;margin-right:var(--s2);vertical-align:middle}
-.smeta{margin:0 0 var(--s4)}.sgrid{display:grid;grid-template-columns:1fr;gap:var(--s5) 32px;align-items:start;margin-top:var(--s3)}.sc{min-width:0;font-size:.9375rem;line-height:1.5}.sc h3{font-family:var(--serif);font-size:1.0625rem;margin:0 0 var(--s2)}.sc p,.sc ul{margin:0 0 var(--s1)}.sc .sdl{gap:2px var(--s4)}.statu{padding-left:var(--s4)}.statu li{margin:0 0 2px}
+.smeta{margin:0 0 var(--s4)}.sgrid{display:grid;grid-template-columns:1fr;gap:40px 32px;align-items:start;margin-top:var(--s5)}.sc{min-width:0;font-size:.9375rem;line-height:1.5;border-top:1px solid var(--line);padding-top:var(--s3)}.sc h3{font-family:var(--serif);font-size:1.0625rem;margin:0 0 var(--s2)}.sc p,.sc ul{margin:0 0 var(--s1)}.sc .sdl{gap:2px var(--s4)}.statu{padding-left:var(--s4)}.statu li{margin:0 0 2px}
 .sdist dd{display:flex;align-items:center;gap:var(--s2)}.sdist .sbar{flex:1;width:auto;margin:0}.sdist .sn{flex:none;min-width:3em}
 @media(min-width:768px){.sgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.sc.w2{grid-column:span 2}}
 @media(min-width:1280px){.sgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}.sbar span{display:block;height:4px;background:var(--acc)}.sarr{color:var(--gold)}.statu{margin:0;padding-left:var(--s5)}.statu li{margin:0 0 var(--s1)}
@@ -361,7 +361,7 @@ main p,main li{text-wrap:pretty}main p{margin-bottom:clamp(var(--s3),1.1vw,var(-
 .dslots{list-style:none;margin:var(--s3) 0 0;padding:0;display:grid;gap:var(--s2)}.dslots b{font-weight:600}.dmiss{margin:var(--s3) 0 0}
 .dlab{display:grid;gap:var(--s1);margin:var(--s3) 0 0;font-size:.9375rem}.drow{display:flex;align-items:center;gap:var(--s2)}.drow input{flex:1}.dsaved{font-size:.8125rem;color:var(--mute);white-space:nowrap}
 .dmore{margin:var(--s3) 0 0}.dmore summary{font-size:.9375rem;color:var(--mute);cursor:pointer}#pfSave{margin-top:var(--s4)}
-.mlp{margin:var(--s2) 0 var(--s4)}.mlp progress{width:min(240px,100%);height:4px}.gap{margin:var(--s6) 0}.gtal{margin:0 0 var(--s3);padding-left:var(--s4);font-family:var(--serif);color:var(--ink)}.gap h3{font-family:var(--serif);font-size:1.1875rem;margin:var(--s6) 0 var(--s3)}.gapnote{margin-top:var(--s5)}.linkb{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.mlp{margin:var(--s2) 0 var(--s4)}.mlp progress{width:min(240px,100%);height:4px}.gap{margin:72px 0 var(--s6);border-top:2px solid var(--ink);padding-top:var(--s5)}.gap>h2{margin:0 0 var(--s4)}.gtal{margin:0 0 var(--s3);padding-left:var(--s4);font-family:var(--serif);color:var(--ink)}.gap h3{font-family:var(--serif);font-size:1.1875rem;margin:var(--s6) 0 var(--s3)}.gapnote{margin-top:var(--s5)}.linkb{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -837,13 +837,13 @@ c.reports.forEach(r=>{r.title=r.title.slice(0,120);['q','why'].forEach(k=>{if(ty
 if(Array.isArray(c.events))c.events=c.events.slice(-1000);return c};
 try{S=cleanS(JSON.parse(localStorage.getItem(KEY)||localStorage.getItem('tgieum.v2')))}catch(e){S=null} /* v2 기록은 지우지 않고 이어받음 */
 if(!S||!S.reports)S=SEED(); /* seedOff(지우기 뒤)면 reports:[]가 있어 여기 안 옴 */
-S=Object.assign(DEF(),S);
+S=Object.assign(DEF(),S);S.saved??=[];S.events??=[]; /* 지운 뒤(seedOff)에는 SEED가 채우던 목록이 없음 */
 if(!S.seedOff){const sd=SEED().reports;if(S.reports.some(r=>r.sample))sd.forEach(x=>{if(!S.reports.some(r=>r.id===x.id))S.reports.push(x)});S.reports.forEach(r=>{if(sd.some(x=>x.id===r.id&&x.title===r.title))r.sample=true});S.events?.forEach(e=>delete e.props?.unit)} /* v2에서 넘어온 예시 탐구에 예시 표시를 되살리고, 예전 로그에 남은 단원 글자를 지움 */
 S.sid='ses_'+Math.random().toString(36).slice(2,8);
 /* 저장이 막히면(사생활 보호 창·용량 초과 등) 조용히 넘기지 않고 한 번 알려 줌 */
 if(/KAKAOTALK/i.test(navigator.userAgent))$('#kakaoNote').hidden=false;
 let saveWarned=false;
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){if(!saveWarned){saveWarned=true;setTimeout(()=>toast('이 기기에 저장되지 않았습니다. 브라우저의 저장 공간이나 개인정보 보호 설정을 확인해 주십시오','warn'),0)}return false}};
+let wiping=false;const save=()=>{if(wiping)return true;try{ /* 지우는 중에는 메모리의 옛 S를 다시 쓰지 않음 */localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){if(!saveWarned){saveWarned=true;setTimeout(()=>toast('이 기기에 저장되지 않았습니다. 브라우저의 저장 공간이나 개인정보 보호 설정을 확인해 주십시오','warn'),0)}return false}};
 
 /* 이벤트 기록: Supabase로 옮길 때 같은 모양으로 insert 하면 됨 */
 const log=(name,props={})=>{if(S.events.length>=1000)S.events.splice(0,S.events.length-999);S.events.push({event_id:'ev_'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),ts:new Date().toISOString(),user_pid:S.pid,session_id:S.sid,name,props});save()};
@@ -1066,7 +1066,7 @@ cell('흐름 줄기',(stems.length?`<ul class="statu">${li(stems.slice(0,5).map(
 open.length?cell('이어 갈 수 있는 탐구',`<ul class="statu">${li(open.slice(0,6).map(r=>esc(r.title)))}${more(open,6)}</ul>`):''
 ].filter(Boolean).join('');
 const kn=(n,l)=>`<div><dd>${n}</dd><dt>${l}</dt></div>`;
-return `<div class="stat"><dl class="skey">${kn(done.length,'탐구')}${kn(ch.length,'가장 긴 흐름 단계')}${kn(subs.size,'다룬 과목')}${kn(open.length,'이어 갈 수 있는 탐구')}</dl><p class="small mute smeta">${rs.every(r=>r.sample)?'예시 탐구 기준입니다. ':''}대주제 ${esc(theme)}${rs.length>done.length?` · 시작 전 ${rs.length-done.length}개`:''} · 최근 활동 ${fmtD(last.created)} ${esc(last.title)}</p><details open><summary>흐름 요약 보기</summary><div class="sgrid">${sec}</div><p class="small mute" style="margin:var(--s3) 0 0">기록에 적힌 과목·학년·연결·글자만 세서 쓴 요약입니다. 평가가 아닙니다.</p></details></div>`};
+return `<div class="stat"><dl class="skey">${kn(done.length,'탐구')}${kn(ch.length,'가장 긴 흐름 단계')}${kn(subs.size,'다룬 과목')}${kn(open.length,'이어 갈 수 있는 탐구')}</dl><p class="small mute smeta">${rs.every(r=>r.sample)?'예시 탐구 기준입니다. ':''}대주제 ${esc(theme)}${rs.length>done.length?` · 시작 전 ${rs.length-done.length}개`:''} · 최근 활동 ${fmtD(last.created)} ${esc(last.title)}</p><div class="sgrid">${sec}</div><p class="small mute" style="margin:var(--s5) 0 0">기록에 적힌 과목·학년·연결·글자만 세서 쓴 요약입니다. 평가가 아닙니다.</p></div>`};
 const nodeHtml=r=>{const p=byId(r.parent),kids=S.reports.filter(x=>x.parent===r.id),open=r.id===sel;
 return `<li class="tl-i"><span class="tl-b${open?' on':''}" aria-hidden="true"></span><button type="button" class="node${open?' on':''}" data-node="${esc(r.id)}" aria-expanded="${open}"><span class="node-t">${esc(r.title)}</span><span class="node-g">${tg(r.subject)}${r.sample?tg('예시'):''}${r.status==='plan'?tg('시작 전'):''}</span></button>${open&&!isPhone()?'<div id="detail" class="node-body"></div>':''}</li>`};
 const hRow=(r,main)=>`<li><button type="button" class="hrow" data-open="${esc(r.id)}"><b>${esc(main)}</b><span class="small mute">${esc(r.title===main?r.subject:r.title)} · ${esc((r.acts||[])[0]||r.subject)} · 채운 칸 ${fillN(r)}/5</span><span class="small mute hdate">${esc(fmtD(r.created))}</span></button></li>`;
@@ -1361,7 +1361,7 @@ $('#snBody').innerHTML=`<h2>플로우</h2><ol class="flow">${ns.map(r=>`<li><spa
 <h2>스토리</h2>${storyLock(p)}<h2>선배의 평</h2><p class="card">${esc(p.review)}</p><p class="small mute">플로우, 스토리, 평은 모두 화면 예시로 지어낸 글입니다. 실제 선배의 기록이 아닙니다.</p>`;
 drawSenior();document.querySelectorAll('#snBody .nocopy').forEach(e=>{e.oncontextmenu=e.oncopy=ev=>ev.preventDefault()});const lk=$('#snLock');if(lk)lk.onclick=()=>payOpen(p,lk)};
 const meGet=()=>S.me||(S.me={fields:[],courses:[]});
-$('#wipeAll').onclick=e=>arm(e.currentTarget,'이 브라우저의 ENGRAM 기록을 모두 지웁니다. 되돌릴 수 없습니다. 서버에 저장된 기록은 지워지지 않습니다.','모두 지우기',()=>{try{[localStorage,sessionStorage].forEach(st=>Object.keys(st).filter(k=>/^tgieum\./.test(k)).forEach(k=>st.removeItem(k)));localStorage.setItem(KEY,JSON.stringify({reports:[],seedOff:true}));sessionStorage.setItem('engramWiped','1')}catch(e){}location.hash='';location.reload()}); /* 토큰(TOKK)도 tgieum.* 라 함께 지워짐 */
+$('#wipeAll').onclick=e=>arm(e.currentTarget,'이 브라우저의 ENGRAM 기록을 모두 지웁니다. 되돌릴 수 없습니다. 서버에 저장된 기록은 지워지지 않습니다.','모두 지우기',()=>{wiping=true;S=Object.assign(DEF(),{reports:[],seedOff:true});try{[localStorage,sessionStorage].forEach(st=>Object.keys(st).filter(k=>/^tgieum\./.test(k)).forEach(k=>st.removeItem(k)));localStorage.setItem(KEY,JSON.stringify({reports:[],seedOff:true}));sessionStorage.setItem('engramWiped','1')}catch(e){}location.replace(location.pathname)}); /* hash를 바꾸면 route→save가 돌아 옛 기록을 되씀: 바로 다시 불러옴 */ /* 토큰(TOKK)도 tgieum.* 라 함께 지워짐 */
 {let w=null;try{w=sessionStorage.getItem('engramWiped');sessionStorage.removeItem('engramWiped')}catch(e){}if(w){const ks=Object.keys(localStorage).filter(k=>/^tgieum\./.test(k));console.assert(ks.length===1&&ks[0]===KEY&&JSON.parse(localStorage.getItem(KEY)).reports.length===0,'지우기 뒤 남은 키',ks);console.assert(!localStorage.getItem(TOKK),'토큰 남음');setTimeout(()=>toast('이 브라우저의 ENGRAM 기록을 모두 지웠습니다.'),0)}}
 const renderProfile=()=>acctPaint();
 
