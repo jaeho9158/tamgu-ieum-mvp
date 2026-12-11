@@ -336,6 +336,17 @@ main p,main li{text-wrap:pretty}main p{margin-bottom:clamp(var(--s3),1.1vw,var(-
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
+<!-- TODO(수익 구조 v2, 구현 아님·참고용 / 확정 아님):
+ 1) 구독(월 정액) = 흐름 그래프·요약·갈래 제안 열람. 구독이 끝나면 선배 스토리 열람·갈래 제안은 불가.
+ 2) 내가 올린 탐구·내 그래프는 구독이 끝나도 열람·내려받기 가능(기록을 볼모로 잡지 않기).
+ 3) 세부 보고서 본문은 건당 구매(후보). 산 것은 구독이 끝나도 계속 열람. 열람만 허용하고 복사·내려받기는 막는 방안 검토.
+ 4) 작성자는 만 19세 이상 대학 재학생만. 구독 몫은 구독자 요금의 30%를 그 구독자가 읽은 작성자에게만(유효 열람 30초 이상, 글당 월 1회, 월 정산, 최소 1만원).
+ 5) 초기 작성자 약 20명은 고정 지급 또는 "6개월 두 배 몫" 약속으로 대체(자금 없음).
+ 6) 위험: 표절·대필(원본·작성 이력 검증, 지급 보류), 구매 본문 베껴 쓰기, 학생부 상업 이용 금지법(본문에 학교 기록 문구 금지). 유료화 전 교육청·법률 의견 필요.
+ 7) 논문 API는 OpenAlex·Crossref처럼 상업 이용 가능한 출처의 메타데이터만. 국내 학술 DB는 약관 확인 전 사용 금지.
+ 가격·구독료·자료 예산은 미정. 먼저 학생 5명에게 구독만으로 검증.
+-->
+
 <header><div class="bar">
 <a class="brand" href="#my" aria-label="ENGRAM 홈"><svg class="mark" xmlns="http://www.w3.org/2000/svg" viewBox="-120 -120 240 240" aria-hidden="true"><circle r="120" fill="#151412"/><circle r="108" fill="none" stroke="#b08d4a" stroke-width="8"/><g transform="scale(1.6) translate(-8 11)" fill="#b08d4a" stroke="#b08d4a" stroke-width="5" stroke-linecap="round"><path d="M-34 -8L-4 -30L22 -6" fill="none"/><path d="M22 -6L46 -40" fill="none" stroke-dasharray="1 8"/><path stroke="none" d="M22 -30Q26 -10 46 -6Q26 -2 22 18Q18 -2 -2 -6Q18 -10 22 -30Z"/><circle cx="22" cy="-6" r="5" fill="#151412" stroke="none"/><g stroke="none"><circle cx="-34" cy="-8" r="9"/><circle cx="-4" cy="-30" r="9"/></g><circle cx="46" cy="-40" r="7" fill="#151412" stroke-width="4"/></g></svg><span><b>ENGRAM</b></span></a>
 <a class="btn acc hup" href="#new">보고서 올리기</a></div></header>
