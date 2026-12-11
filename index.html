@@ -343,7 +343,7 @@ h1,h2,h3{font-weight:700;letter-spacing:-.02em}
 <a href="#my" class="backl">‹ 홈</a>
 <h1 tabindex="-1">탐구 흐름</h1>
 <div class="fig" id="myFig" aria-describedby="gLeg"><svg id="mySvg" role="group" aria-label="내 탐구가 이어진 흐름"></svg></div>
-<p class="glegend" id="gLeg"><span><i></i>이어받은 탐구</span><span><i class="d"></i>같은 개념을 다룬 탐구</span><span>이름을 누르면 확대, 한 번 더 누르면 자세히 보여요</span></p>
+<p class="glegend" id="gLeg"><span><i></i>이어받은 탐구</span><span><i class="d"></i>같은 개념을 다룬 탐구</span><span>이름을 누르면 그 탐구가 열려요</span></p>
 </section>
 
 <!-- 올리기 -->
@@ -851,8 +851,8 @@ let sel=null,fresh=null;
 const diag=r=>{const b=r.body||'';const items=[['탐구 질문이 있어요',!!r.q],['방법을 적었어요',/측정|쟀|실험|모델|조사|설문|분석/.test(b)],['결과를 숫자로 적었어요',/\d/.test(b)],['한계를 적었어요',/한계|부족|오차|적어/.test(b)],['다음 궁금증이 있어요',/궁금|다음|더 알고|추가/.test(b)],['이전 탐구와 이어져 있어요',!!r.parent]];return items};
 let showSample=false,myAuto=false,detTab='',detFor=null,focus=null,detFull=false;
 /* 노드를 한 번 누르면 그 노드로 확대하고 좌우 화살표(기초·심화 이름)를 띄움. 같은 노드를 한 번 더 누르거나 '자세히'를 누르면 전체 화면 */
-const gClick=id=>{if(focus===id||sel===id){sel=id}else{focus=id;sel=null}renderMy()};
-const setArrows=id=>{const r=byId(id),on=!!r&&!$('#v-graph').hidden&&!detFull;$('#stL').hidden=$('#stR').hidden=!on;$('#focusGo').hidden=!on||!!sel;if(!on)return;
+const gClick=id=>{focus=sel=id;renderMy()}; /* 한 번 누르면 그 노드로 확대하면서 바로 동그라미 창 */
+const setArrows=id=>{const r=byId(id),on=!!r&&!$('#v-graph').hidden&&!detFull;$('#stL').hidden=$('#stR').hidden=!on;$('#focusGo').hidden=true;if(!on)return;
 const arw=(q,list,ch,l)=>{const c=$(q);c.innerHTML=list.length?list.map(t=>`<button type="button" class="starrow" data-to="${esc(t.id)}" aria-label="${l}: ${esc(t.title)}"><span aria-hidden="true">${ch}</span><em>${esc(keyLabel(t).split(' ').slice(0,2).join(' '))}</em></button>`).join(''):'';
 c.querySelectorAll('[data-to]').forEach(b=>b.onclick=()=>{if(sel)sel=b.dataset.to;focus=b.dataset.to;renderMy();$(`${q} button`)?.focus()})};
 arw('#stL',basesOf(r),'‹','기초');arw('#stR',deepsOf(r),'›','심화');$('#focusGo').innerHTML=`<b>${esc(r.title)}</b><span>자세히 보기 ›</span>`};
@@ -919,7 +919,7 @@ $('#detail').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{sel=b.datas
 const ps=$('#pfSave');if(ps)ps.onclick=()=>{const nb=$('#addBase')?.value;if(nb){if(!r.parent)r.parent=nb;else r.bases=[...(r.bases||[]),nb];log('base_added',{report_id:r.id,base_id:nb})}const rel=$('#detail [name=pfRel]:checked')?.value,why=$('#pfWhy')?.value.trim(),next=$('#pfNext').value.trim(),qs=$('#pfQs').value.trim();
 if(rel)r.rel=rel;if(why!==undefined)r.why=why;r.pf={next,qs};log('portfolio_saved',{report_id:r.id,rel:r.rel||null,has_why:!!r.why,has_next:!!next,q_n:qs?qs.split('\n').filter(Boolean).length:0}); /* 적은 글은 로그에 남기지 않음 */
 renderMy();toast('메모를 저장했어요','ok')};
-if(isPhone())sheetOpen(r.title,host,$('#focusGo'),()=>{focus=r.id;sel=null;detFull=false;$('#sheet').classList.remove('full');renderMy()});
+if(isPhone())sheetOpen(r.title,host,$('#focusGo'),()=>{focus=null;sel=null;detFull=false;$('#sheet').classList.remove('full');renderMy()});
 attBtn($('#attR'),'r',r.id,'이 탐구를 자료로 붙이기'); /* renderMy를 다시 부르지 않음: 부르면 diagnosis_viewed가 또 남음 */
 $('#detail').querySelectorAll('[data-save]').forEach(b=>b.onclick=()=>{const id=b.dataset.save;if(!S.saved.includes(id)){S.saved.push(id);log('topic_saved',{report_id:r.id,topic_id:id,rank:+b.dataset.rank})}b.textContent='찜함';toast('찜했어요','ok')});
 $('#detail').querySelectorAll('[data-start]').forEach(b=>b.onclick=()=>{const t=LIB.find(x=>x.id===b.dataset.start);const nr={id:'r'+Date.now().toString(36),title:t.title,subject:t.subj,unit:'',term:r.term,tpl:'exp',q:'',body:'',acts:[],parent:r.id,created:new Date().toISOString(),status:'plan'};
