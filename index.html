@@ -356,6 +356,9 @@ main p,main li{text-wrap:pretty}main p{margin-bottom:clamp(var(--s3),1.1vw,var(-
 .dslots{list-style:none;margin:var(--s3) 0 0;padding:0;display:grid;gap:var(--s2)}.dslots b{font-weight:600}.dmiss{margin:var(--s3) 0 0}
 .dlab{display:grid;gap:var(--s1);margin:var(--s3) 0 0;font-size:.9375rem}.drow{display:flex;align-items:center;gap:var(--s2)}.drow input{flex:1}.dsaved{font-size:.8125rem;color:var(--mute);white-space:nowrap}
 .dmore{margin:var(--s3) 0 0}.dmore summary{font-size:.9375rem;color:var(--mute);cursor:pointer}#pfSave{margin-top:var(--s4)}
+.gap{margin:var(--s6) 0}.gap h3{font-family:var(--serif);font-size:1.1875rem;margin:var(--s6) 0 var(--s3)}.gap .btn{margin-top:var(--s5)}.gapnote{margin-top:var(--s5)}.linkb{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#printSheet{position:fixed;inset:0;z-index:60;overflow:auto;background:var(--bg);color:var(--ink);padding:var(--s6) max(var(--s4),calc((100% - 72ch)/2))}#printSheet h1{font-size:1.75rem}#printSheet h2{font-size:1.25rem;margin:var(--s6) 0 var(--s3)}.prow{display:flex;gap:var(--s3);margin-bottom:var(--s5)}
+@media print{body.printing>*:not(#printSheet){display:none!important}#printSheet{position:static;padding:0;overflow:visible;font-size:11pt}#printSheet .noprint{display:none}#printSheet h1{font-size:18pt;margin:0 0 6pt}#printSheet h2{font-size:13pt;margin:12pt 0 4pt}#printSheet h3{font-size:11pt;margin:8pt 0 3pt}@page{size:A4;margin:14mm}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -416,6 +419,7 @@ main p,main li{text-wrap:pretty}main p{margin-bottom:clamp(var(--s3),1.1vw,var(-
 <div id="unAc" class="unac" role="listbox" aria-label="검색 결과"></div>
 <details id="unBrowse"><summary class="small">지역에서 대학 고르기</summary><div class="chips unreg" id="unReg" role="radiogroup" aria-label="지역"></div><div id="unList" role="group" aria-label="대학·학과"></div></details>
 <div id="unCard"></div>
+<p class="small"><a href="#my/gap">목표 학과와 비교 보기</a></p>
 <p class="small mute" style="margin-top:10px">대학·학과 출처: 공공데이터포털 전국대학별학과정보표준데이터(한국대학교육협의회), 기준일 2026-03-18. 권장 과목은 대학이 공개한 원문을 확인한 학과(연세대·중앙대 일부)만 보여 줍니다. 바뀔 수 있으니 원문을 꼭 확인해 주십시오.</p>
 </div>
 <div class="card"><h2 style="margin-top:0">계정</h2><div class="row" id="acctRow"></div><p class="small mute" id="acctMsg" style="margin:var(--s3) 0 0"></p></div>
@@ -439,6 +443,7 @@ main p,main li{text-wrap:pretty}main p{margin-bottom:clamp(var(--s3),1.1vw,var(-
 <h1 tabindex="-1">흩어진 개념을 잇는 별자리, ENGRAM</h1>
 <p class="mute small" id="myHint"></p>
 <div id="myStat"></div>
+<div id="myGap" class="gap"></div>
 <div id="myHome" class="hgrid"></div>
 <h2>탐구 흐름</h2>
 <p class="glegend sublegend" id="gSub"></p>
@@ -1064,6 +1069,17 @@ return `<div class="stat"><dl class="skey">${kn(done.length,'탐구')}${kn(ch.le
 const nodeHtml=r=>{const p=byId(r.parent),kids=S.reports.filter(x=>x.parent===r.id),open=r.id===sel;
 return `<li class="tl-i"><span class="tl-b${open?' on':''}" aria-hidden="true"></span><button type="button" class="node${open?' on':''}" data-node="${esc(r.id)}" aria-expanded="${open}"><span class="node-t">${esc(r.title)}</span><span class="node-g">${tg(r.subject)}${r.sample?tg('예시'):''}${r.status==='plan'?tg('시작 전'):''}</span></button>${open&&!isPhone()?'<div id="detail" class="node-body"></div>':''}</li>`};
 const hRow=(r,main)=>`<li><button type="button" class="hrow" data-open="${esc(r.id)}"><b>${esc(main)}</b><span class="small mute">${esc(r.title===main?r.subject:r.title)} · ${esc((r.acts||[])[0]||r.subject)} · 채운 칸 ${fillN(r)}/5</span><span class="small mute hdate">${esc(fmtD(r.created))}</span></button></li>`;
+/* 목표 학과와 비교: 대학 원문(UNIV) 권장 과목을 내 탐구(예시 제외) 과목과 맞댐. 사실만 적고 판단은 쓰지 않음 */
+const recPool=item=>{const l=mentions(item);return l.length?l:/진로/.test(item)?CAREER:[]};
+const gapOf=rs=>{const mine=new Set(rs.map(r=>r.subject));return tgts().map((t,k)=>{const u=uData(t);if(!u)return {t,k,u:null};const rec=u.courses.recommended,rows=rec.map(item=>({...recGap(item,mine),reps:rs.filter(r=>recPool(item).includes(r.subject))})),came=rows.filter(x=>x.ok),not=rows.filter(x=>!x.ok);
+console.assert(came.length+not.length===rec.length,'나온 과목 + 안 나온 과목 = 권장 과목',t.dept);return {t,k,u,rec,came,not}})};
+const gapHtml=(rs,print)=>{const g=gapOf(rs);if(!g.length)return `<p>설정에서 목표 대학을 고르면 비교가 나타납니다. <a href="#settings">목표 대학 고르기</a></p>`;
+return g.map(({t,k,u,rec,came,not})=>`<h3>${k+1}지망 ${esc(t.univ)} ${esc(t.dept)}</h3>${!u?'<p class="small">이 학과는 대학 원문을 아직 확인하지 않았습니다.</p>':`<dl class="sdl"><div><dt>대학 권장 과목</dt><dd>${rec.map(esc).join(', ')}</dd></div><div><dt>내 탐구에 나온 과목</dt><dd>${came.length?came.map(x=>`${esc(x.item)}${x.note?` (${esc(x.note)})`:''}: ${x.reps.map(r=>print?esc(r.title):`<button type="button" class="linkb" data-open="${esc(r.id)}">${esc(r.title)}</button>`).join(', ')}`).join('<br>'):'없음'}</dd></div><div><dt>아직 나오지 않은 과목</dt><dd>${not.length?not.map(x=>esc(x.item)+(x.note&&x.note!=='내 탐구에 아직 없습니다'?` (${esc(x.note)})`:'')).join(', '):'없음'}</dd></div><div><dt>출처</dt><dd>${print?esc(u.source):`<a href="${safeUrl(u.source)}" target="_blank" rel="noopener">대학 원문</a>`}</dd></div></dl>`}`).join('')+'<p class="small mute gapnote">대학 공개 자료와 내 기록을 비교한 표입니다. 입학 결과와는 관계가 없습니다.</p>'};
+const renderGap=()=>{const rs=S.reports.filter(r=>!r.sample);$('#myGap').innerHTML=`<h2>목표 학과와 비교</h2>${gapHtml(rs)}${tgts().length?'<button type="button" class="btn ghost" id="gapPrint">보호자에게 보여 주기</button>':''}`;const b=$('#gapPrint');if(b)b.onclick=printOpen};
+const printOpen=()=>{const rs=S.reports.filter(r=>!r.sample),by={};rs.forEach(r=>{const k=/^[123]-[12]/.test(r.term||'')?`고${r.term[0]} ${r.term[2]}학기`:'학기 미정';(by[k]=by[k]||[]).push(r)});const p=$('#printSheet');
+p.innerHTML=`<div class="prow noprint"><button type="button" class="btn acc" id="prGo">인쇄</button><button type="button" class="btn ghost" id="prX">닫기</button></div><h1>ENGRAM 탐구 요약</h1><h2>목표 학과와 비교</h2>${gapHtml(rs,1)}<h2>학기별 탐구</h2>${Object.keys(by).length?`<dl class="sdl">${Object.keys(by).sort().map(k=>`<div><dt>${k}</dt><dd>${by[k].map(r=>`${esc(r.title)} (${esc(r.subject)})`).join('<br>')}</dd></div>`).join('')}</dl>`:'<p class="small">아직 탐구가 없습니다.</p>'}`;
+p.hidden=false;document.body.classList.add('printing');$('#prGo').onclick=()=>print();$('#prX').onclick=()=>{p.hidden=true;document.body.classList.remove('printing')};$('#prGo').focus()};
+$('#myGap').onclick=e=>{const b=e.target.closest('[data-open]');if(b)zoomOpen(b.dataset.open)};
 const myTarget=()=>{const t=tgts()[0];if(!t)return null;const u=uData(t);return u?{...u,univ:t.univ,dept:t.dept}:{univ:t.univ,dept:t.dept,summary:'',courses:{recommended:[]},nodata:true}};
 const homeSum=()=>{const mine=S.reports.filter(r=>!r.sample),recent=shown().slice().sort((a,b)=>a.created<b.created?1:-1),u=myTarget(),subs=new Set([...mine.map(r=>r.subject),...meGet().courses]),gaps=u?u.courses.recommended.map(x=>recGap(x,subs)).filter(g=>!g.ok):[];
 const acts=recent.slice(0,3).map(r=>[r.acts?.[0]||r.title,r]), /* 활동을 안 적은 보고서도 최근 활동에 남게 */qs=recent.filter(r=>r.q).slice(0,3),iq=mine.reduce((n,r)=>n+((r.pf?.qs||'').split('\n').filter(Boolean).length),0);
@@ -1093,7 +1109,7 @@ ${can.length?`<label class="dlab">기초 탐구 더 잇기<select id="addBase"><
 ${nc.length?`<section class="dsec"><h3>이어 갈 다음 탐구</h3>${nc.map((c,i)=>`<div class="nxr"><div><span class="small mute">${esc(c.x.subj)}</span><br><b class="small">${esc(c.x.title)}</b></div><div class="row" style="flex-wrap:nowrap"><button class="btn" data-start="${esc(c.x.id)}" data-rank="${i+1}">시작</button><button class="btn ghost" data-save="${esc(c.x.id)}" data-rank="${i+1}">${(S.saved||[]).includes(c.x.id)?'찜함':'찜'}</button></div></div>`).join('')}</section>`:''}`};
 const renderMy=()=>{const mine=S.reports.filter(r=>!r.sample);$('#myHome').innerHTML=homeSum();
 $('#myHint').textContent=mine.length?'기록은 이 브라우저에만 저장됩니다.':!S.reports.length?'아직 탐구가 없습니다. 오른쪽 위에서 보고서를 올리면 여기에 쌓입니다.':'지금은 예시를 보여 주고 있습니다. 오른쪽 위에서 보고서를 올리면 내 기록으로 바뀝니다.';
-$('#myStat').innerHTML=myStatus(shown());
+$('#myStat').innerHTML=myStatus(shown());renderGap();
 drawTree($('#mySvg'),shown(),{sel:sel||focus,fresh,bands:true,click:gClick});
 const r=byId(sel),host=$('#myDetailHost');host.innerHTML=r&&isPhone()?'<div id="detail"></div>':''; /* 휴대폰: 노드 펼침은 바텀 시트로 */
 setArrows(sel||focus);zoomTo(sel||focus);
@@ -1135,21 +1151,21 @@ const fillSubj=()=>{f.subject.innerHTML=subjOptions();if(SUBJECTS.includes(lastS
 let upSubj=null;fillSubj();upSubj=subjChips(f.subject,$('#upSubjBox'));
 f.subject.addEventListener('change',()=>{f.subject.dataset.picked='1';lastSubj=f.subject.value;try{localStorage.setItem('tgieum.lastSubj',lastSubj)}catch(e){}});
 $('#fillEx').onclick=()=>{f.title.value='온도와 pH에 따른 카탈레이스 반응 속도';f.subject.value='화학 반응의 세계';upSubj.sync();f.unit.value='반응 속도';f.q.value='카탈레이스는 어떤 조건에서 과산화수소를 가장 빨리 분해할까?';
-f.body.value='감자 추출액에 과산화수소를 넣고 1분 동안 생긴 기체 부피를 쟀다. 37℃, pH 7에서 가장 많았다. 반복이 2회뿐이라 오차가 크다. 기질 농도를 바꾸면 속도가 어떻게 달라지는지 궁금하다.';f.acts.value='화학 동아리 실험';upStep(2);if(fieldPick.source!=='user')runClassify()};
+f.body.value='감자 추출액에 과산화수소를 넣고 1분 동안 생긴 기체 부피를 쟀다. 37℃, pH 7에서 가장 많았다. 반복이 2회뿐이라 오차가 크다. 기질 농도를 바꾸면 속도가 어떻게 달라지는지 궁금하다.';f.acts.value='화학 동아리 실험';upStep(2)};
 let pending=null;
 /* 분야: 파일(기기 안에서 변환)·제목·질문·본문으로 자동 선택, 사용자가 빼거나 더함. 변환한 글은 분류에만 쓰고 저장하지 않음 */
 let fieldPick,convMd='',convSeq=0,bodyTimer,autoVals={}; /* autoVals: 지난번 파일에서 자동으로 채운 값 */
 const resetField=()=>{convMd='';autoVals={};$('#fileConv').hidden=true;$('#upFieldErr').hidden=true;fieldPick=TgClassify.picker($('#upField'),{name:'fields',onChange:v=>{if(v.length){$('#upFieldErr').hidden=true;upSubj?.setCat(v[0])}}})};
 resetField();
 let clsBusy=false,clsAgain=false;
-const runClassify=async()=>{if(clsBusy){clsAgain=true;return}clsBusy=true;try{do{clsAgain=false;await fieldPick.classify([f.title.value,f.q.value,f.body.value,convMd].join('\n\n'))}while(clsAgain)}finally{clsBusy=false}}; /* 늦게 끝난 옛 결과가 새 결과를 덮지 않게: 돌고 있으면 끝난 뒤 최신 글로 한 번 더 */
+/* 분야 자동 분류는 껐음(1위 적중 39개 중 14개). 학생이 분야를 직접 고름 */
 /* 파일 글에서 제목·질문·본문·과목을 뽑아 빈 칸만 채움(사용자가 적은 건 안 덮음). 결과는 사용자가 확인 단계에서 고침 */
 const autoFill=md=>{const ls=md.split('\n').filter(x=>!/^\s*#/.test(x)).map(x=>x.replace(/^[#>*\-\s]+|[*_`]/g,'').trim()).filter(Boolean),plain=ls.join(' ');
 const h=(md.match(/^#{1,2}\s+(.+)$/m)||[])[1],title=(h||ls[0]||'').replace(/[*_`]/g,'').trim().slice(0,80);
 const sent=ls.flatMap(x=>x.split(/(?<=[.?!。])\s+/)),q=sent.find(x=>/\?$/.test(x)&&x.length<=140)||sent.find(x=>/(궁금|알아보|확인하|목적)/.test(x)&&x.length<=140)||'';
 const set=(el,k,v)=>{const cur=el.value.trim();if(!cur||cur===(autoVals[k]||''))el.value=v;autoVals[k]=v};set(f.title,'title',title);set(f.q,'q',q);set(f.body,'body',plain.slice(0,1500)); /* 비었거나 지난번 자동값 그대로인 칸만 새 파일 값으로. 학생이 고친 칸은 둠 */
 f.q.placeholder=q?'무엇이 궁금했습니까?':'파일에서 질문 문장을 찾지 못했습니다. 무엇이 궁금했는지 직접 적어 주십시오.';
-if(!f.subject.dataset.picked){f.subject.value='';upSubj.sync()} /* 과목은 분류기가 고른 분야(setCat)로 좁히고 학생이 고름. 직접 고른 과목은 그대로 */
+if(!f.subject.dataset.picked){f.subject.value='';upSubj.sync()} /* 과목은 학생이 고름(학생이 고른 분야로만 좁힘). 직접 고른 과목은 그대로 */
 if(/모델|함수|수식/.test(plain))f.tpl.value='model';else if(/문헌|논문|자료 조사/.test(plain))f.tpl.value='lit';else if(/설문|데이터|통계/.test(plain))f.tpl.value='data'};
 const isRecord=n=>/생활기록부|학생부|생기부/.test(n);
 const normT=t=>String(t||'').normalize('NFC').replace(/[\u200B-\u200D\u2060\uFEFF]/g,'');
@@ -1160,7 +1176,7 @@ st.hidden=false;st.textContent='파일을 글자로 바꾸는 중입니다…';
 const r=await TgConvert.toMarkdown(file);if(seq!==convSeq)return;
 log('file_converted',{format:r.format,ok:r.ok,md_len:r.md.length});
 if(r.ok&&isRecordText(r.md)){st.textContent='학생부 서식이 보여서 이 파일은 읽지 않았습니다. 내가 쓴 보고서만 골라 주십시오.';f.file.value='';log('upload_blocked',{reason:'content_student_record'});return}
-if(r.ok){convMd=r.md;st.textContent=`파일에서 글자 ${r.md.length.toLocaleString()}자를 읽었습니다. ${r.warnings[r.warnings.length-1]||''}`;autoFill(r.md);upStep(2);$('#autoNote').hidden=false;f.title.focus();runClassify()}
+if(r.ok){convMd=r.md;st.textContent=`파일에서 글자 ${r.md.length.toLocaleString()}자를 읽었습니다. ${r.warnings[r.warnings.length-1]||''}`;autoFill(r.md);upStep(2);$('#autoNote').hidden=false;f.title.focus()}
 else st.textContent=r.error+' 본문 칸에 직접 적어도 됩니다.'};
 f.body.addEventListener('input',()=>{clearTimeout(bodyTimer);bodyTimer=setTimeout(runClassify,800)});
 f.onsubmit=e=>{e.preventDefault();const fd=new FormData(f);const file=f.file.files[0];
@@ -1460,7 +1476,7 @@ const route=()=>{if(!$('#sheet').hidden)sheetClose(true);zs=null;const [v00,sub]
 VIEWS.forEach(x=>$('#v-'+x).hidden=x!==v);if(v!==lastV&&!firstRoute)$('#v-'+v).animate(RM()?[{opacity:0},{opacity:1}]:[{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:160,easing:EO});document.querySelectorAll('#nav a,#tabbar a').forEach(a=>a.getAttribute('href')==='#'+(v==='new'?'':v==='profile'?'settings':v==='senior'?'find':v)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
 if(tab){TABS.forEach(t=>$('#ask-'+t).hidden=t!==tab);document.querySelectorAll('#askNav a').forEach(a=>a.getAttribute('href')==='#ask/'+tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
 zSave=null;focus=null;sel=null;$('#stL').hidden=$('#stR').hidden=$('#focusGo').hidden=true;if(v==='my'&&pendingFocus){focus=pendingFocus;pendingFocus=null}
-log('page_view',tab?{view:v,tab}:{view:v});if(v==='find')renderFind();if(v==='profile'){renderProfile();renderUniv()}if(v==='senior')renderSenior(sub);if(v==='my')renderMy();if(v==='ask')renderAsk(tab);if(v==='column')renderCr();
+log('page_view',tab?{view:v,tab}:{view:v});if(v==='find')renderFind();if(v==='profile'){renderProfile();renderUniv()}if(v==='senior')renderSenior(sub);if(v==='my'){renderMy();if(sub==='gap')requestAnimationFrame(()=>$('#myGap').scrollIntoView({block:'start'}))}if(v==='ask')renderAsk(tab);if(v==='column')renderCr();
 const sameView=v===lastV&&tab; /* 묻기 안에서 탭만 바뀌면 위로 올리지 않고 탭 제목으로 초점 */
 const hd=$(sameView?'#ask-'+tab+' h2':'#v-'+v+' h1');
 if(!sameView)window.scrollTo(0,0);else if(hd){const y=hd.getBoundingClientRect().top;if(y<80||y>innerHeight-60)hd.scrollIntoView({block:'start'})} /* 아래쪽 링크로 탭을 바꿨을 때만 탭 제목을 화면에 들임 */
@@ -1470,7 +1486,7 @@ $('#myFig').addEventListener('click',e=>{if(!e.target.closest('g[data-id]')&&foc
 const myRO=new ResizeObserver(()=>{if($('#v-my').hidden)return;drawTree($('#mySvg'),shown(),{sel:sel||focus,fresh,bands:true,click:gClick});zoomTo(sel||focus)});myRO.observe($('#myFig'));
 /* 올리기 단계: 1 기본 → 2 내용 → 3 잇기(step2) */
 const upStep=n=>{const k=n>=3?2:1;$('#upSteps').querySelectorAll('li').forEach((li,i)=>{li.classList.toggle('done',i<k-1);i===k-1?li.setAttribute('aria-current','step'):li.removeAttribute('aria-current')})}; /* 올리기는 한 화면: 파일·내용을 함께 보여 주고 단계는 적기→잇기 둘만 */
-$('#upNext').onclick=()=>{$('#autoNote').hidden=true;upStep(2);log('upload_step',{step:2});f.title.focus();if(fieldPick.source!=='user')runClassify()};
+$('#upNext').onclick=()=>{$('#autoNote').hidden=true;upStep(2);log('upload_step',{step:2});f.title.focus()};
 $('#upBack').onclick=()=>{upStep(1);f.file.focus()};
 f.addEventListener('reset',()=>upStep(1));
 /* 홈: 이어서 하기 카드 */
@@ -1484,5 +1500,6 @@ addEventListener('hashchange',route);route();
 $('#fav').href='data:image/svg+xml,'+encodeURIComponent($('.mark').outerHTML); /* 아이콘은 머리 로고를 그대로 씀 */
 }
 </script>
+<section id="printSheet" hidden aria-label="보호자에게 보여 주기"></section>
 </body>
 </html>
