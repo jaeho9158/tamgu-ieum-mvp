@@ -6,72 +6,69 @@
 <title>탐구이음 MVP</title>
 <meta name="description" content="고등학생이 자기 탐구보고서를 올리고 이전 탐구와 이어 심화해 가는 웹 앱의 첫 시제품.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600&family=IBM+Plex+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: 차분한 실험노트. 학생에게 말 거는 짧은 문장.
-   IDEA: 모눈 실험노트 + 계보도. 탐구 하나하나가 노트의 한 장이고, 선으로 이어진다.
-   PICTURE: 탐구 계보도(SVG) — 노드와 곡선 연결, 새로 이어진 선만 주황.
-   COLOUR and TYPE: 흰 모눈 바탕, 잉크 남색 #1d2a6e 주색, 연청 보조, 주황 #ff5a2c 강조 / IBM Plex Sans KR.
-   LAYOUT: 상단 탭 내비, 각 화면은 한 열 중심, 계보도는 전폭. 600px 아래 한 줄로 쌓기. */
+/* 지니어스 클럽 디자인 시스템 적용: 아이보리 종이(paper), 검정 로브(robe), 가는 금색 선(gold-ink).
+   제목 Noto Serif KR 700, 본문 IBM Plex Sans KR, 영문 대문자 라벨 Cinzel. 그라디언트·그림자 없음. 모서리 2px/4px. */
 :root{color-scheme:light dark;
---bg:light-dark(#ffffff,#0e1330);--ink:light-dark(#141a3a,#e9ecff);--mute:light-dark(#5b6385,#a3abd6);
---line:light-dark(#dfe4f5,#27305e);--grid:light-dark(#eef1fb,#151b40);--card:light-dark(#ffffff,#141a3d);
---navy:light-dark(#1d2a6e,#9fb0ff);--soft:light-dark(#eaf0ff,#1c2552);--acc:light-dark(#d6400f,#ff8a63);--onacc:light-dark(#fff,#0e1330);--ok:light-dark(#1f7a55,#6fd3a6)}
+--bg:light-dark(#f8f5ee,#131211);--ink:light-dark(#151412,#f2ecdf);--mute:light-dark(#5c564c,#a8a093);
+--line:light-dark(#ddd5c4,#35312b);--line-strong:light-dark(#8a8272,#7d7667);--card:light-dark(#ffffff,#1d1b18);
+--robe:light-dark(#151412,#0b0a09);--onrobe:#f2ecdf;--gold:#b08d4a;
+--navy:var(--ink);--soft:light-dark(#ece1c8,#332b1d);--acc:light-dark(#86662a,#c9a862);--onacc:var(--onrobe);
+--ok:light-dark(#2c6650,#7fc4a5);--danger:light-dark(#9c2f22,#eb9284);
+--serif:"Noto Serif KR",serif;--sans:"IBM Plex Sans KR",system-ui,sans-serif;--caps:"Cinzel","Noto Serif KR",serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{overflow-x:clip}h1[tabindex]:focus{outline:none}
-.err{color:var(--acc);font-size:14.5px;font-weight:500;margin:-6px 0 0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip;
-background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
-a{color:var(--navy)}
-header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.err{color:var(--danger);font-size:14.5px;font-weight:500;margin:-6px 0 0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 var(--sans);overflow-x:clip}
+a{color:var(--acc)}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
 .bar{max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;padding:8px max(4vw,14px)}
-.brand{font-weight:700;font-size:19px;color:var(--navy);text-decoration:none;margin-right:auto}
-.brand small{font-weight:400;font-size:13px;color:var(--mute);margin-left:6px}
+.brand{font-family:var(--serif);font-weight:700;font-size:20px;color:var(--ink);text-decoration:none;margin-right:auto}
+.brand small{font-family:var(--sans);font-weight:400;font-size:13px;color:var(--mute);margin-left:6px}
 nav{display:flex;flex-wrap:wrap;gap:2px}
-nav a{padding:10px 12px;border-radius:8px;text-decoration:none;color:var(--ink);font-size:15px;min-height:44px;display:inline-flex;align-items:center}
-nav a[aria-current]{background:var(--soft);color:var(--navy);font-weight:700}
+nav a{padding:10px 12px;border-radius:2px;text-decoration:none;color:var(--ink);font-size:15px;min-height:44px;display:inline-flex;align-items:center}
+nav a[aria-current]{background:var(--soft);color:var(--ink);font-weight:600}
 main{max-width:1240px;margin:auto;padding:clamp(20px,3vw,44px) max(4vw,14px) 80px}
-h1{font-size:clamp(32px,5vw,50px);line-height:1.08;margin:0 0 14px;text-wrap:balance;color:var(--navy)}
-h2{font-size:24px;line-height:1.25;margin:34px 0 12px}
-h3{font-size:17px;margin:0 0 6px}
+h1{font-family:var(--serif);font-weight:700;font-size:clamp(30px,4.6vw,48px);line-height:1.2;letter-spacing:-.01em;margin:0 0 16px;text-wrap:balance;color:var(--ink)}
+h2{font-family:var(--serif);font-weight:700;font-size:24px;line-height:1.4;margin:48px 0 16px}
+h3{font-family:var(--serif);font-weight:700;font-size:19px;line-height:1.45;margin:0 0 8px}
+.eyebrow{font-family:var(--caps);font-weight:600;font-size:12px;line-height:16px;letter-spacing:.2em;color:var(--acc);margin:0 0 12px}
 p{margin:0 0 12px;max-width:68ch}
 .mute{color:var(--mute)}.small{font-size:13.5px}
 .hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px;align-items:center}
-.fig{position:relative;min-height:340px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.fig{position:relative;min-height:340px;background:var(--card);border:1px solid var(--line);border-radius:4px}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
-.btn{font:inherit;font-size:16px;min-height:44px;padding:10px 18px;border-radius:10px;border:1px solid var(--navy);background:var(--navy);color:var(--bg);cursor:pointer;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
-.btn.ghost{background:transparent;color:var(--navy)}
-.btn.acc{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+.btn{font:inherit;font-size:16px;min-height:44px;padding:10px 18px;border-radius:2px;border:1px solid var(--line-strong);background:var(--card);color:var(--ink);cursor:pointer;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.acc{background:var(--robe);border-color:var(--gold);color:var(--onrobe)}
 svg g[role=button]{outline:none}svg g[role=button]:focus-visible>rect:nth-of-type(2){stroke:var(--acc);stroke-width:3.5}
-.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,nav a:focus-visible,.cand:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,nav a:focus-visible,.cand:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
-.tag{display:inline-block;font-size:13px;padding:2px 9px;border-radius:99px;background:var(--soft);color:var(--navy);margin:0 4px 4px 0;white-space:nowrap}
-.note{border-left:3px solid var(--acc);padding:8px 12px;background:color-mix(in srgb,var(--acc) 7%,var(--card));border-radius:0 10px 10px 0;font-size:14.5px;margin:12px 0}
-.guess{font-size:13px;color:var(--acc);font-weight:500}
+.card{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:24px}
+.tag{display:inline-block;font-size:13px;padding:2px 9px;border-radius:999px;background:var(--soft);color:var(--ink);margin:0 4px 4px 0;white-space:nowrap}
+.note{padding:12px 16px;background:var(--soft);color:var(--ink);border-radius:4px;font-size:15px;margin:16px 0}
 form{display:grid;gap:14px;max-width:760px}
 label{font-weight:500;display:grid;gap:6px}
-input,select,textarea{font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-height:44px;width:100%}
+input,select,textarea{font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line-strong);border-radius:2px;background:var(--card);color:var(--ink);min-height:44px;width:100%}
 textarea{min-height:130px;resize:vertical}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
-.cand{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:start;text-align:left;width:100%;font:inherit;color:inherit;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:16px;cursor:pointer;margin-bottom:10px}
-.cand[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 22%,transparent)}
-.rank{width:32px;height:32px;border-radius:50%;background:var(--soft);color:var(--navy);display:grid;place-items:center;font-weight:700}
+.cand{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:start;text-align:left;width:100%;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line-strong);border-radius:4px;padding:16px;cursor:pointer;margin-bottom:8px}
+.cand[aria-pressed=true]{border-color:var(--acc);background:var(--soft);outline:1px solid var(--acc);outline-offset:-4px}
+.rank{width:32px;height:32px;border-radius:50%;border:1px solid var(--acc);color:var(--ink);font-family:var(--serif);display:grid;place-items:center;font-weight:700}
 .score{font-size:13px;color:var(--mute);white-space:nowrap}
-.stat{font-size:clamp(44px,7vw,72px);font-weight:700;line-height:1;color:var(--acc)}
 .list{display:grid;gap:10px}
 .item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;cursor:pointer}
-.item[aria-current]{border-color:var(--navy)}
-.meter{height:8px;border-radius:9px;background:var(--soft);overflow:hidden}.meter i{display:block;height:100%;background:var(--navy)}
+.item[aria-current]{border-color:var(--acc);background:var(--soft)}
+.meter{height:4px;background:var(--line);overflow:hidden}.meter i{display:block;height:100%;background:var(--acc)}
 .chk{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;margin:6px 0;font-size:15px}
-.chk b{color:var(--ok)}.chk s{color:var(--acc);text-decoration:none;font-weight:700}
-.price{font-size:clamp(36px,5vw,52px);font-weight:700;color:var(--navy);white-space:nowrap}
+.chk b{color:var(--ok)}.chk s{color:var(--mute);text-decoration:none;font-weight:700}
 table{border-collapse:collapse;width:100%;font-size:14px;background:var(--card)}
 th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
 pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-size:13px}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--navy);color:var(--bg);padding:10px 18px;border-radius:10px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--robe);color:var(--onrobe);border:1px solid var(--gold);padding:10px 18px;border-radius:2px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9}
 .toast.on{opacity:1}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}.edge-new{animation:none!important}}
@@ -84,7 +81,7 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-size:13px}
 </head>
 <body>
 <header><div class="bar">
-<a class="brand" href="#home">탐구이음<small>가칭 · MVP 시제품</small></a>
+<a class="brand" href="#home">탐구이음<small>지니어스 클럽 · 시제품</small></a>
 <nav id="nav">
 <a href="#home">소개</a><a href="#find">주제 찾기</a><a href="#my">내 탐구</a><a href="#new">탐구 올리기</a><a href="#creators">크리에이터</a><a href="#plan">베타 안내</a>
 </nav></div></header>
@@ -94,7 +91,8 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-size:13px}
 <section id="v-home" hidden>
 <div class="hero">
 <div>
-<h1>지난 탐구에서, 다음 탐구로.</h1>
+<p class="eyebrow">GENIUS CLUB</p>
+<h1 tabindex="-1">지난 탐구에서, 다음 탐구로.</h1>
 <p>올린 보고서가 없어도 괜찮아요. 과목을 고르면 수업 개념에서 시작하는 탐구 주제를 먼저 보여 주고, 탐구를 하나씩 올릴수록 다음 질문으로 이어 줘요. 글은 처음부터 끝까지 내가 씁니다.</p>
 <div class="row" style="margin-top:18px"><a class="btn acc" href="#find">다음 탐구 주제 찾기</a><a class="btn ghost" href="#new">내 탐구 올리기</a></div>
 <p class="small mute" style="margin-top:12px">탐구를 올리려면 보호자(부모님) 동의가 필요해요.</p>
@@ -115,7 +113,7 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-size:13px}
 <p>과목을 고르면 수업 개념에서 출발하는 탐구 주제를 보여 줘요. 마음에 드는 주제는 저장하거나 바로 내 탐구로 시작할 수 있어요.</p>
 <label style="max-width:320px">과목<select id="findSubj"></select></label>
 <div id="findList" style="margin-top:16px"></div>
-<p class="small mute">주제 목록은 생명과학·화학·약학 쪽 초안이에요. 전공자 검토 전이라 그대로 따라 하기보다 질문을 키우는 출발점으로 써 주세요.</p>
+<p class="small mute">과목은 2022 개정 교육과정 기준이에요. 주제 목록은 생명과학·화학·약학 쪽 초안이에요. 전공자 검토 전이라 그대로 따라 하기보다 질문을 키우는 출발점으로 써 주세요.</p>
 </section>
 
 <!-- 내 탐구 -->
@@ -186,10 +184,18 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-size:13px}
 {
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const KEY='tgieum.v1';
+const KEY='tgieum.v2';
 
-/* 과목 이름만 둔다. 단원은 학생이 교과서에 적힌 대로 직접 입력 (추정 단원 목록 제거) */
-const SUBJECTS=['생명과학','화학','미적분','통합과학','확률과 통계'];
+/* 2022 개정 교육과정 고등학교 과학·수학 과목. 단원은 학생이 교과서에 적힌 대로 직접 입력 */
+const SUBJ_GROUPS=[['공통 과목',['통합과학1','통합과학2','과학탐구실험1','과학탐구실험2','공통수학1','공통수학2']],
+['과학 일반 선택',['물리학','화학','생명과학','지구과학']],
+['과학 진로 선택',['역학과 에너지','전자기와 양자','물질과 에너지','화학 반응의 세계','세포와 물질대사','생물의 유전','지구시스템과학','행성우주과학']],
+['과학 융합 선택',['과학의 역사와 문화','기후변화와 환경생태','융합과학 탐구']],
+['수학 일반 선택',['대수','미적분Ⅰ','확률과 통계']],
+['수학 진로 선택',['기하','미적분Ⅱ','경제 수학','인공지능 수학','직무 수학']],
+['수학 융합 선택',['수학과 문화','실용 통계','수학과제 탐구']]];
+const SUBJECTS=SUBJ_GROUPS.flatMap(g=>g[1]);
+const subjOptions=()=>SUBJ_GROUPS.map(([g,l])=>`<optgroup label="${g}">${l.map(x=>`<option>${x}</option>`).join('')}</optgroup>`).join('');
 
 /* 태그 사전: 본문에서 찾아 연결 점수에 씀 */
 const LEX={'카페인':['카페인','커피'],'심박수':['심박','맥박'],'약물동태':['반감기','혈중','농도','투여','약물'],'효소':['효소','아밀레이스','카탈레이스'],
@@ -199,23 +205,23 @@ const tagsOf=t=>Object.keys(LEX).filter(k=>LEX[k].some(w=>t.includes(w)));
 
 /* 다음 탐구 라이브러리 (팀 바이오 전공자 검토 전 초안) */
 const LIB=[
-{id:'t01',title:'카페인 반감기를 지수함수로 모델링하기',subj:'미적분',tags:['카페인','약물동태','지수함수'],why:'측정한 변화를 시간에 따른 농도 곡선으로 옮겨 봐요.'},
+{id:'t01',title:'카페인 반감기를 지수함수로 모델링하기',subj:'대수',tags:['카페인','약물동태','지수함수'],why:'측정한 변화를 시간에 따른 농도 곡선으로 옮겨 봐요.'},
 {id:'t02',title:'아데노신 수용체 차단으로 카페인 각성 효과 설명하기',subj:'생명과학',tags:['카페인','신경전달','항상성'],why:'현상에서 기전으로 한 단계 내려가요.'},
 {id:'t03',title:'카페인 섭취 시각과 수면 질 설문 분석',subj:'확률과 통계',tags:['카페인','수면','통계'],why:'한 사람 실험을 여러 사람 자료로 넓혀요.'},
-{id:'t04',title:'효소 반응 초기 속도와 기질 농도: 미카엘리스-멘텐 맞추기',subj:'화학',tags:['효소','반응속도','지수함수'],why:'정성 비교를 수식 파라미터로 바꿔요.'},
-{id:'t05',title:'pH가 카탈레이스 활성에 주는 영향',subj:'생명과학',tags:['효소','pH'],why:'변인을 온도에서 pH로 바꿔 같은 설계를 재사용해요.'},
+{id:'t04',title:'효소 반응 초기 속도와 기질 농도: 미카엘리스-멘텐 맞추기',subj:'화학 반응의 세계',tags:['효소','반응속도','지수함수'],why:'정성 비교를 수식 파라미터로 바꿔요.'},
+{id:'t05',title:'pH가 카탈레이스 활성에 주는 영향',subj:'세포와 물질대사',tags:['효소','pH'],why:'변인을 온도에서 pH로 바꿔 같은 설계를 재사용해요.'},
 {id:'t06',title:'제산제의 중화 능력 적정으로 비교하기',subj:'화학',tags:['pH','약물동태'],why:'산·염기 단원을 실제 의약품에 붙여요.'},
-{id:'t07',title:'분할 투여와 단일 투여의 유효 농도 지속시간 비교',subj:'미적분',tags:['약물동태','지수함수'],why:'반감기 모델에 투여 전략을 얹어요.'},
+{id:'t07',title:'분할 투여와 단일 투여의 유효 농도 지속시간 비교',subj:'대수',tags:['약물동태','지수함수'],why:'반감기 모델에 투여 전략을 얹어요.'},
 {id:'t08',title:'운동 후 심박수 회복 곡선의 개인차',subj:'생명과학',tags:['심박수','항상성','통계'],why:'측정 지표는 그대로, 질문을 회복 과정으로 옮겨요.'},
-{id:'t09',title:'온도 계수 Q10으로 효소 반응 온도 의존성 정리하기',subj:'화학',tags:['효소','온도','반응속도'],why:'결과를 하나의 계수로 요약해 다른 실험과 비교해요.'},
-{id:'t10',title:'에너지 음료 라벨의 카페인 함량과 1일 권고량 비교',subj:'통합과학',tags:['카페인','약물동태'],why:'실험 결과를 생활 속 자료와 맞대 봐요.'}];
+{id:'t09',title:'온도 계수 Q10으로 효소 반응 온도 의존성 정리하기',subj:'화학 반응의 세계',tags:['효소','온도','반응속도'],why:'결과를 하나의 계수로 요약해 다른 실험과 비교해요.'},
+{id:'t10',title:'에너지 음료 라벨의 카페인 함량과 1일 권고량 비교',subj:'통합과학1',tags:['카페인','약물동태'],why:'실험 결과를 생활 속 자료와 맞대 봐요.'}];
 
 const SEED=()=>{const d=new Date();const ago=n=>new Date(d-n*864e5).toISOString();
 return {pid:'stu_'+Math.random().toString(36).slice(2,10),sid:null,
 reports:[
-{id:'r1',title:'카페인 섭취량에 따른 심박수 변화',subject:'생명과학',unit:'항상성과 몸의 기능',term:'1-2',tpl:'exp',q:'카페인을 마시면 심박수가 얼마나, 언제 오를까?',body:'커피 섭취 전후 30분 간격으로 맥박을 쟀다. 평균 8회/분 증가했고 60분 무렵 가장 높았다. 표본이 3명이라 한계가 있고, 혈중 농도가 언제 줄어드는지 궁금해졌다.',acts:['생명과학 수행평가 실험'],parent:null,created:ago(120),status:'done',sample:true},
-{id:'r2',title:'온도에 따른 아밀레이스 활성 변화',subject:'생명과학',unit:'세포와 물질대사',term:'2-1',tpl:'exp',q:'아밀레이스는 몇 °C에서 가장 잘 일할까?',body:'20, 30, 37, 50, 70℃에서 아이오딘 반응이 사라지는 시간을 쟀다. 37℃에서 가장 빨랐다. 반응 속도를 수치로 비교하지 못한 점이 한계다.',acts:['동아리 효소 실험 설계'],parent:null,created:ago(40),status:'done',sample:true},
-{id:'r3',title:'카페인 반감기를 지수함수로 모델링하기',subject:'미적분',unit:'미분법',term:'2-1',tpl:'model',q:'마신 카페인은 몇 시간 뒤 절반이 될까?',body:'문헌의 반감기 값을 써서 혈중 농도를 지수 감소로 모델링하고, 심박수 실험의 60분 정점과 비교했다.',acts:['수학 탐구 발표'],parent:'r1',created:ago(20),status:'done',sample:true}],
+{id:'r1',title:'카페인 섭취량에 따른 심박수 변화',subject:'통합과학2',unit:'',term:'1-2',tpl:'exp',q:'카페인을 마시면 심박수가 얼마나, 언제 오를까?',body:'커피 섭취 전후 30분 간격으로 맥박을 쟀다. 평균 8회/분 증가했고 60분 무렵 가장 높았다. 표본이 3명이라 한계가 있고, 혈중 농도가 언제 줄어드는지 궁금해졌다.',acts:['생명과학 수행평가 실험'],parent:null,created:ago(120),status:'done',sample:true},
+{id:'r2',title:'온도에 따른 아밀레이스 활성 변화',subject:'세포와 물질대사',unit:'',term:'2-1',tpl:'exp',q:'아밀레이스는 몇 °C에서 가장 잘 일할까?',body:'20, 30, 37, 50, 70℃에서 아이오딘 반응이 사라지는 시간을 쟀다. 37℃에서 가장 빨랐다. 반응 속도를 수치로 비교하지 못한 점이 한계다.',acts:['동아리 효소 실험 설계'],parent:null,created:ago(40),status:'done',sample:true},
+{id:'r3',title:'카페인 반감기를 지수함수로 모델링하기',subject:'대수',unit:'',term:'2-1',tpl:'model',q:'마신 카페인은 몇 시간 뒤 절반이 될까?',body:'문헌의 반감기 값을 써서 혈중 농도를 지수 감소로 모델링하고, 심박수 실험의 60분 정점과 비교했다.',acts:['수학 탐구 발표'],parent:'r1',created:ago(20),status:'done',sample:true}],
 saved:[],events:[]}};
 
 let S;
@@ -249,15 +255,15 @@ const maxD=Math.max(0,...Object.keys(cols).map(Number));const pad=W<520?14:28;co
 const pos={};Object.entries(cols).forEach(([d,arr])=>arr.forEach((r,i)=>{const x=pad+d*((W-pad*2-nw)/Math.max(1,maxD));const y=(H/(arr.length+1))*(i+1)-nh/2;pos[r.id]={x:maxD?x:(W-nw)/2,y}}));
 let e='',n='';
 reports.forEach(r=>{if(r.parent&&pos[r.parent]){const a=pos[r.parent],b=pos[r.id];const x1=a.x+nw,y1=a.y+nh/2,x2=b.x,y2=b.y+nh/2,mx=(x1+x2)/2;
-const isNew=r.id===opts.fresh;e+=`<path d="M${x1} ${y1}C${mx} ${y1} ${mx} ${y2} ${x2} ${y2}" fill="none" stroke="${isNew?'#ff5a2c':'var(--navy)'}" stroke-width="${isNew?3:2}" ${isNew?'class="edge-new"':''}/>`;}});
+const isNew=r.id===opts.fresh;e+=`<path d="M${x1} ${y1}C${mx} ${y1} ${mx} ${y2} ${x2} ${y2}" fill="none" stroke="${isNew?'var(--acc)':'var(--navy)'}" stroke-width="${isNew?3:2}" ${isNew?'class="edge-new"':''}/>`;}});
 reports.forEach(r=>{const p=pos[r.id];const plan=r.status==='plan';const sel=r.id===opts.sel;const lim=W<520?11:15;const t=r.title.length>lim?r.title.slice(0,lim)+'…':r.title;
-n+=`<g data-id="${esc(r.id)}" style="cursor:${opts.click?'pointer':'default'}"${opts.click?` tabindex="0" role="button" aria-label="${esc(r.title)} 열기"`:''}><rect x="${p.x+3}" y="${p.y+4}" width="${nw}" height="${nh}" rx="10" fill="var(--line)"/><rect x="${p.x}" y="${p.y}" width="${nw}" height="${nh}" rx="10" fill="var(--card)" stroke="${sel?'#ff5a2c':'var(--navy)'}" stroke-width="${sel?2.5:1.5}" ${plan?'stroke-dasharray="5 4"':''}/>
-<text x="${p.x+12}" y="${p.y+22}" font-size="${W<520?11:13}" fill="var(--mute)">${esc(r.subject)} · ${esc(r.term)}${plan?' · 시작 전':''}</text><text x="${p.x+12}" y="${p.y+42}" font-size="${W<520?12:14.5}" font-weight="700" fill="var(--ink)">${esc(t)}</text></g>`});
+n+=`<g data-id="${esc(r.id)}" style="cursor:${opts.click?'pointer':'default'}"${opts.click?` tabindex="0" role="button" aria-label="${esc(r.title)} 열기"`:''}><rect x="${p.x+3}" y="${p.y+4}" width="${nw}" height="${nh}" rx="3" fill="var(--line)"/><rect x="${p.x}" y="${p.y}" width="${nw}" height="${nh}" rx="3" fill="var(--card)" stroke="${sel?'var(--acc)':'var(--navy)'}" stroke-width="${sel?2.5:1.5}" ${plan?'stroke-dasharray="5 4"':''}/>
+<text x="${p.x+12}" y="${p.y+22}" font-size="${W<520?11:13}" fill="var(--mute)">${esc(r.subject)} · ${esc(r.term)}${plan?' · 시작 전':''}</text><text x="${p.x+12}" y="${p.y+42}" font-size="${W<520?12:14.5}" font-weight="600" fill="var(--ink)">${esc(t)}</text></g>`});
 svg.innerHTML=e+n;
 if(opts.click)svg.querySelectorAll('g[data-id]').forEach(g=>{g.onclick=()=>opts.click(g.dataset.id);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();opts.click(g.dataset.id)}}});};
 const byIdIn=(arr,id)=>arr.find(r=>r.id===id);
 
-const HERO=[{id:'h1',title:'카페인과 심박수',subject:'생명과학',term:'1-2',parent:null},{id:'h2',title:'카페인 반감기 모델',subject:'미적분',term:'2-1',parent:'h1'},{id:'h3',title:'아데노신 수용체 기전',subject:'생명과학',term:'2-1',parent:'h1'},{id:'h4',title:'분할 투여 지속시간',subject:'미적분',term:'2-2',parent:'h2'},{id:'h5',title:'수면 설문 분석',subject:'확률과 통계',term:'3-1',parent:'h4'}];
+const HERO=[{id:'h1',title:'카페인과 심박수',subject:'생명과학',term:'1-2',parent:null},{id:'h2',title:'카페인 반감기 모델',subject:'대수',term:'2-1',parent:'h1'},{id:'h3',title:'아데노신 수용체 기전',subject:'생명과학',term:'2-1',parent:'h1'},{id:'h4',title:'분할 투여 지속시간',subject:'대수',term:'2-2',parent:'h2'},{id:'h5',title:'수면 설문 분석',subject:'확률과 통계',term:'3-1',parent:'h4'}];
 const heroRO=new ResizeObserver(()=>drawTree($('#heroSvg'),HERO,{fresh:'h4'}));heroRO.observe($('#heroFig'));
 
 /* 내 탐구 */
@@ -284,9 +290,9 @@ S.reports.push(nr);log('topic_started',{from_report_id:r.id,topic_id:t.id,rank:+
 
 /* 올리기 */
 const f=$('#f');
-const fillSubj=()=>{f.subject.innerHTML=SUBJECTS.map(s=>`<option>${s}</option>`).join('')};
+const fillSubj=()=>{f.subject.innerHTML=subjOptions()};
 fillSubj();
-$('#fillEx').onclick=()=>{f.title.value='온도와 pH에 따른 카탈레이스 반응 속도';f.subject.value='화학';f.unit.value='반응 속도';f.q.value='카탈레이스는 어떤 조건에서 과산화수소를 가장 빨리 분해할까?';
+$('#fillEx').onclick=()=>{f.title.value='온도와 pH에 따른 카탈레이스 반응 속도';f.subject.value='화학 반응의 세계';f.unit.value='반응 속도';f.q.value='카탈레이스는 어떤 조건에서 과산화수소를 가장 빨리 분해할까?';
 f.body.value='감자 추출액에 과산화수소를 넣고 1분 동안 생긴 기체 부피를 쟀다. 37℃, pH 7에서 가장 많았다. 반복이 2회뿐이라 오차가 크다. 기질 농도를 바꾸면 속도가 어떻게 달라지는지 궁금하다.';f.acts.value='화학 동아리 실험';f.own.checked=true};
 let pending=null;
 f.file.onchange=()=>{$('#fileErr').hidden=true;f.file.removeAttribute('aria-invalid')};
@@ -313,7 +319,7 @@ S.reports.push(pending);fresh=pick>=0?pending.id:null;sel=pending.id;pending=nul
 
 /* 크리에이터 (견본) */
 const CR=[{id:'c1',who:'뇌신경과학 전공 작가 (견본)',title:'카페인 한 잔에서 아데노신 수용체까지',tags:['생명과학','신경전달'],steps:['심박수 측정에서 시작한 질문','왜 졸음이 사라질까: 수용체 차단 가설','문헌에서 수용체 결합 자료 찾기','남은 질문: 내성은 왜 생길까']},
-{id:'c2',who:'약학 전공 작가 (견본)',title:'반감기 하나로 복용 간격 설명하기',tags:['미적분','약물동태'],steps:['지수 감소 모델 세우기','분할 투여와 단일 투여 비교','유효 농도 구간을 넘는 시간 계산','남은 질문: 흡수 속도를 넣으면?']},
+{id:'c2',who:'약학 전공 작가 (견본)',title:'반감기 하나로 복용 간격 설명하기',tags:['대수','약물동태'],steps:['지수 감소 모델 세우기','분할 투여와 단일 투여 비교','유효 농도 구간을 넘는 시간 계산','남은 질문: 흡수 속도를 넣으면?']},
 {id:'c3',who:'화학 전공 작가 (견본)',title:'효소 실험을 수식으로 바꾸는 법',tags:['화학','반응속도'],steps:['초기 속도 측정 설계','미카엘리스-멘텐 식 맞추기','Km 값의 의미 해석','남은 질문: 억제제를 넣으면?']}];
 const renderCr=()=>{$('#crList').innerHTML=CR.map(c=>`<div class="card"><div>${c.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div><h3 style="margin-top:6px">${esc(c.title)}</h3><p class="small mute">${esc(c.who)}</p><button class="btn ghost" data-cr="${c.id}">읽기</button></div>`).join('');
 $('#crList').querySelectorAll('[data-cr]').forEach(b=>b.onclick=()=>{const c=CR.find(x=>x.id===b.dataset.cr);log('creator_report_opened',{creator_report_id:c.id});
@@ -321,7 +327,7 @@ $('#crDetail').innerHTML=`<div class="card" style="margin-top:16px"><h2 style="m
 renderCr();
 
 /* 주제 찾기: 보고서가 없어도 주제부터 (입구 뒤집기) */
-const fs=$('#findSubj');fs.innerHTML='<option value="">전체 과목</option>'+SUBJECTS.map(s=>`<option>${s}</option>`).join('');
+const fs=$('#findSubj');fs.innerHTML='<option value="">전체 과목</option>'+subjOptions();
 const renderFind=()=>{const v=fs.value;const items=LIB.filter(x=>!v||x.subj===v);
 $('#findList').innerHTML=items.length?items.map(x=>`<div class="card" style="margin-bottom:10px"><span class="tag">${esc(x.subj)}</span><h3 style="margin-top:6px">${esc(x.title)}</h3><p class="small">${esc(x.why)}</p>
 <div class="row"><button class="btn" data-fstart="${x.id}">내 탐구로 시작</button><button class="btn ghost" data-fsave="${x.id}">${S.saved.includes(x.id)?'저장됨':'흐름 저장'}</button></div></div>`).join(''):'<div class="card"><p class="mute">이 과목은 아직 주제를 준비하고 있어요. 다른 과목을 골라 보세요.</p></div>';
