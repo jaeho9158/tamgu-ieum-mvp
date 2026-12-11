@@ -97,6 +97,8 @@ body{word-break:keep-all;overflow-wrap:anywhere}
 .node{display:grid;gap:4px;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line-strong);border-radius:3px;padding:10px 12px;cursor:pointer;min-height:44px}
 .node.on{border:2px solid var(--acc);padding:9px 11px}.node:focus-visible{outline:2px solid var(--acc);outline-offset:2px}.node-t{font-weight:600;line-height:1.45}.node-g .tag{margin-bottom:0}
 .node-body{border:1px solid var(--line);border-top:0;border-radius:0 0 3px 3px;padding:12px;background:var(--card);margin-top:-2px}
+.nbr{display:flex;align-items:center;justify-content:space-between;gap:8px}.nbr .btn{min-width:72px;justify-content:center}.nbr .btn[disabled]{opacity:.35}
+.myhead{display:flex;align-items:center;justify-content:space-between;gap:12px}.myhead h1{margin:0}.myhead .btn{flex:none}.stat-1{margin:0 0 4px;font-size:1.0625rem}
 .statl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px;margin:0}.statl dt{font-size:13px;color:var(--mute)}.statl dd{margin:0;font-weight:600}
 .seg{display:flex;gap:4px;flex-wrap:wrap}.seg label{border:1px solid var(--line-strong);border-radius:3px;padding:0 12px}.seg label:has(input:checked){background:var(--soft);border-color:var(--acc)}
 @media(min-width:900px){.statl{grid-template-columns:repeat(4,minmax(0,1fr))}}
@@ -113,7 +115,7 @@ body{word-break:keep-all;overflow-wrap:anywhere}
 @media(max-width:820px){.hero,.mygrid{grid-template-columns:minmax(0,1fr)}}
 /* 휴대폰: 하단 탭 5개(홈·찾기·올리기·내 탐구·묻기), 위쪽엔 크리에이터·베타 안내만 */
 @media(max-width:760px){
-#nav a:not([href="#creators"]):not([href="#plan"]){display:none}
+#nav a:not([href="#creators"]):not([href="#plan"]):not([href="#intro"]){display:none}
 #nav a{font-size:13px;padding:8px}.brand small{display:none}
 #tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:6;background:color-mix(in srgb,var(--card) 72%,transparent);-webkit-backdrop-filter:saturate(1.6) blur(18px);backdrop-filter:saturate(1.6) blur(18px);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
 #tabbar a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;font-size:11px;color:var(--mute);text-decoration:none}
@@ -181,7 +183,7 @@ h1{font-size:1.625rem;line-height:1.25}
 input[type=file]{padding:22px 16px;border:1.5px dashed var(--line-strong);background:var(--card);cursor:pointer;font-size:.875rem;color:var(--mute)}
 input[type=file]::file-selector-button{border:0;border-radius:999px;background:var(--robe);color:var(--onrobe);padding:10px 16px;margin-right:12px;font:inherit;font-weight:600;cursor:pointer}
 .statl dd{font-size:1.125rem}.statl>div:last-child{grid-column:1/-1}.statl>div:last-child dd{font-size:1rem;font-weight:500}
-.stat>p.small:first-of-type{background:var(--soft);border-radius:var(--r-ctl);padding:12px 14px;line-height:1.65}
+.stat details>p.small:first-of-type{background:var(--soft);border-radius:var(--r-ctl);padding:12px 14px;line-height:1.65}
 .zone-h{border-bottom:0;font-size:1.125rem}
 @media(max-width:760px){h2{font-size:1.25rem}#myEmpty .row .btn{flex:1 1 100%;justify-content:center}}
 .btn:not(.ghost):not(.acc){border-color:var(--line-strong)}
@@ -193,14 +195,20 @@ h1,h2,h3{font-weight:700;letter-spacing:-.02em}
 #tabbar .plus svg{border:0}
 .tag{background:var(--soft);color:var(--acc);font-weight:600}
 #sheetX{flex:none;white-space:nowrap;min-height:44px;padding:8px 14px}
+.sbar{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:999px;padding:0 6px 0 14px;margin:0 0 16px;max-width:820px}
+.sbar svg{width:18px;height:18px;flex:none;fill:none;stroke:var(--mute);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sbar input{border:0;background:transparent;min-height:44px;padding:0;font-size:1rem}.sbar input:focus-visible{outline:none}.sbar:focus-within{outline:2px solid var(--acc);outline-offset:1px}
+#findClear{flex:none;white-space:nowrap;border:0;background:none;color:var(--mute);font:inherit;font-size:.875rem;min-height:44px;padding:0 10px;cursor:pointer}
+.pwhy{color:var(--acc);font-weight:600;margin:0 0 4px}
+.backl{display:inline-flex;align-items:center;min-height:44px;color:var(--mute);text-decoration:none;font-weight:600}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 <header><div class="bar">
-<a class="brand" href="#home">탐구이음<small>시제품</small></a>
+<a class="brand" href="#my">탐구이음<small>시제품</small></a>
 <nav id="nav" aria-label="주 메뉴">
-<a href="#home">소개</a><a href="#find">주제 찾기</a><a href="#my">내 탐구</a><a href="#new">탐구 올리기</a><a href="#creators">크리에이터</a><a href="#plan">베타 안내</a>
+<a href="#my">홈</a><a href="#find">찾기</a><a href="#intro">소개</a><a href="#creators">크리에이터</a><a href="#plan">베타 안내</a>
 </nav></div></header>
 
 <main>
@@ -227,12 +235,11 @@ h1,h2,h3{font-weight:700;letter-spacing:-.02em}
 
 <!-- 주제 찾기 -->
 <section id="v-find" hidden>
-<h1 tabindex="-1">다음 탐구 주제 찾기</h1>
-<p>과목을 고르면 수업 개념에서 출발하는 탐구 주제를 보여 줘요. 마음에 드는 주제는 저장하거나 바로 내 탐구로 시작할 수 있어요.</p>
+<form role="search" id="findForm" class="sbar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input type="search" id="findQ" maxlength="30" placeholder="주제·개념 검색" aria-label="주제·개념 검색"><button type="button" id="findClear" aria-label="검색 지우기">지우기</button></form>
+<h1 tabindex="-1">나에게 맞춘 주제</h1>
 <!-- feature: REGULON: 검색 › 개념 바로 찾기 -->
 <div id="findSubjBox" aria-label="과목"></div><select id="findSubj" hidden aria-hidden="true"></select>
-<form role="search" id="findForm"><label>검색<input type="search" id="findQ" maxlength="30" placeholder="예: 카페인, 효소, 통계" aria-describedby="findHelp"></label><div class="row"><button class="btn acc">찾기</button><button type="button" class="btn ghost" id="findClear">검색 지우기</button></div></form>
-<p class="small mute" id="findHelp" style="margin-top:10px">낱말을 적으면 연관 개념이 떠요. 개념을 누르면 그 개념에서 시작하는 주제가 바로 열려요. 올린 보고서가 없어도 돼요. 검색어는 저장하지 않고, 어떤 개념으로 찾았는지만 남겨요.</p>
+
 <div class="row" id="findChips" role="group" aria-label="연관 개념"></div><p class="small mute" role="status" id="chipStatus" style="margin:6px 0 0"></p>
 <p role="status" id="findStatus" class="small" style="margin-top:10px"></p>
 <div id="findNote" tabindex="-1"></div>
@@ -250,10 +257,10 @@ h1,h2,h3{font-weight:700;letter-spacing:-.02em}
 
 <!-- 내 탐구 -->
 <section id="v-my" hidden>
-<h1 tabindex="-1">내 탐구 이어가기</h1><p class="mute small">기록은 이 브라우저에만 저장돼요.</p>
-<div class="chips" style="margin-top:4px"><a class="btn ghost" href="#univ">목표 대학 설정</a><a class="btn ghost" href="#seniors">선배 탐구 경로 (견본)</a></div>
+<div class="myhead"><h1 tabindex="-1">내 탐구</h1><a class="btn acc" href="#new">+ 올리기</a></div><p class="mute small">기록은 이 브라우저에만 저장돼요.</p>
+<div class="chips" style="margin-top:4px"><a class="btn ghost" href="#univ">목표 대학</a><a class="btn ghost" href="#seniors">선배 탐구 경로 (견본)</a></div>
 <div id="myEmpty"></div>
-<div class="fig" id="myFig" style="margin-top:16px;min-height:360px"><svg id="mySvg" role="group" aria-label="내 탐구가 이어진 흐름"></svg></div>
+<div class="fig" id="myFig" style="margin-top:16px;min-height:360px;display:none"><svg id="mySvg" role="group" aria-label="내 탐구가 이어진 흐름"></svg></div>
 <div id="myStat"></div>
 <div id="myTree"></div>
 <div id="myDetailHost"></div>
@@ -263,6 +270,7 @@ h1,h2,h3{font-weight:700;letter-spacing:-.02em}
 <section id="v-new" hidden>
 <ol class="steps" id="upSteps" aria-label="올리기 단계"><li aria-current="step">1 적기</li><li>2 잇기</li></ol>
 <div id="step1">
+<a href="#my" class="backl">‹ 내 탐구</a>
 <h1 tabindex="-1">탐구 올리기</h1>
 <p>내가 쓴 보고서 파일만 올리면 제목·질문·본문·분야를 알아서 채워요. 확인만 하고 이전 탐구와 이으면 끝이에요.</p>
 <div class="note"><b>학생부는 올리지 마세요.</b> 학생부 PDF, 사진, 캡처, 사본은 받지 않아요. 활동은 내 말로 짧게 적어 주세요.</div>
@@ -471,10 +479,8 @@ h1,h2,h3{font-weight:700;letter-spacing:-.02em}
 </section>
 </main>
 <nav id="tabbar" aria-label="하단 메뉴"><!-- 아이콘: Lucide (https://lucide.dev), ISC License. path 그대로, 색은 currentColor -->
-<a href="#home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>홈</a>
+<a href="#my"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>홈</a>
 <a href="#find"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>찾기</a>
-<a href="#new" class="plus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>올리기</a>
-<a href="#my"><svg viewBox="0 0 24 24" aria-hidden="true"><line x1="6" x2="6" y1="3" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg>내 탐구</a>
 </nav>
 <div id="toasts" role="status" aria-live="polite"></div>
 <div id="sheetBack" hidden></div>
@@ -732,7 +738,7 @@ const heroRO=new ResizeObserver(()=>drawTree($('#heroSvg'),HERO,{fresh:'h4'}));h
 /* 내 탐구 */
 let sel=null,fresh=null;
 const diag=r=>{const b=r.body||'';const items=[['탐구 질문이 있어요',!!r.q],['방법을 적었어요',/측정|쟀|실험|모델|조사|설문|분석/.test(b)],['결과를 숫자로 적었어요',/\d/.test(b)],['한계를 적었어요',/한계|부족|오차|적어/.test(b)],['다음 궁금증이 있어요',/궁금|다음|더 알고|추가/.test(b)],['이전 탐구와 이어져 있어요',!!r.parent]];return items};
-let showSample=false,myAuto=true;
+let showSample=false,myAuto=false;
 /* 내 탐구 트리(기획서 A~E): 학년 구역 안에 탐구를 시간순 타임라인으로 두고(GitHub Primer Timeline 모양),
    노드는 제목·과목·관계·연결 이유만(React Flow 기본 노드 모양). 누르면 그 자리에서 펼침 */
 const REL={deep:'심화',wide:'확장',fuse:'융합'};
@@ -747,12 +753,11 @@ const say=[gs.length>1?`${gs[0]}에서 시작해 ${gs[gs.length-1]}까지 이어
 ch.length>=3?`가장 긴 흐름은 ${ch.length}단계예요.`:ch.length===2?'두 탐구가 이어져 있어요.':'아직 이어진 탐구가 없어요. 다음 탐구를 하나 이어 보세요.',
 links.length?`심화 ${rc('deep')}번, 확장 ${rc('wide')}번, 융합 ${rc('fuse')}번으로 이었어요.${!rc('fuse')?' 다른 과목과 융합해 이은 탐구는 아직 없어요.':''}${noWhy?` 이유를 고르지 않은 연결이 ${noWhy}개 있어요.`:''}`:'',
 `과목 ${subs.size}개를 다뤘어요.`,rs.every(r=>r.sample)?'예시 탐구 기준이에요.':''].filter(Boolean).join(' ');
-return `<div class="card stat"><dl class="statl"><div><dt>대주제</dt><dd>${esc(theme)}</dd></div><div><dt>탐구 수</dt><dd>${done.length}개${rs.length>done.length?` (시작 전 ${rs.length-done.length}개)`:''}</dd></div><div><dt>가장 긴 흐름</dt><dd>${ch.length}단계</dd></div><div><dt>최근 활동</dt><dd>${fmtD(last.created)} ${esc(last.title)}</dd></div></dl><p class="small" style="margin:10px 0 0">${say}</p><p class="small mute" style="margin:4px 0 0">기록에 적힌 과목·학년·연결만 세서 쓴 요약이에요. 평가가 아니에요.</p></div>`};
+return `<div class="card stat"><p class="stat-1">탐구 <b>${done.length}개</b>, 가장 긴 흐름 <b>${ch.length}단계</b></p><details><summary>흐름 요약 보기</summary><dl class="statl"><div><dt>대주제</dt><dd>${esc(theme)}</dd></div><div><dt>탐구 수</dt><dd>${done.length}개${rs.length>done.length?` (시작 전 ${rs.length-done.length}개)`:''}</dd></div><div><dt>가장 긴 흐름</dt><dd>${ch.length}단계</dd></div><div><dt>최근 활동</dt><dd>${fmtD(last.created)} ${esc(last.title)}</dd></div></dl><p class="small" style="margin:10px 0 0">${say}</p><p class="small mute" style="margin:4px 0 0">기록에 적힌 과목·학년·연결만 세서 쓴 요약이에요. 평가가 아니에요.</p></details></div>`};
 const nodeHtml=r=>{const p=byId(r.parent),kids=S.reports.filter(x=>x.parent===r.id),open=r.id===sel;
-return `<li class="tl-i"><span class="tl-b${open?' on':''}" aria-hidden="true"></span><button type="button" class="node${open?' on':''}" data-node="${esc(r.id)}" aria-expanded="${open}"><span class="node-t">${esc(r.title)}</span><span class="node-g">${tg(r.subject)}${r.rel?tg(REL[r.rel]):''}${r.sample?tg('예시'):''}${r.status==='plan'?tg('시작 전'):''}</span>
-<span class="small mute node-w">${p?`이전: ${esc(p.title)}${r.rel?` (${REL[r.rel]}${r.why?', '+esc(r.why):''})`:' (이유 없음)'}`:'출발 탐구'}${kids.length?`<br>다음 탐구 ${kids.length}개`:''}</span></button>${open&&!isPhone()?'<div id="detail" class="node-body"></div>':''}</li>`};
+return `<li class="tl-i"><span class="tl-b${open?' on':''}" aria-hidden="true"></span><button type="button" class="node${open?' on':''}" data-node="${esc(r.id)}" aria-expanded="${open}"><span class="node-t">${esc(r.title)}</span><span class="node-g">${tg(r.subject)}${r.sample?tg('예시'):''}${r.status==='plan'?tg('시작 전'):''}</span></button>${open&&!isPhone()?'<div id="detail" class="node-body"></div>':''}</li>`};
 const renderMy=()=>{const mine=S.reports.filter(r=>!r.sample),hide=!mine.length&&!showSample; /* 내 기록이 없으면 빈 상태: 시작 버튼 하나, 예시는 접어 둠 */
-$('#myEmpty').innerHTML=mine.length?'':`<div class="card"><h2 style="margin-top:0">아직 내 탐구가 없어요</h2><p>주제 하나를 골라 시작하거나, 내가 쓴 보고서를 올려 보세요.</p><div class="row"><a class="btn acc" href="#find">주제 하나 골라 시작</a><button type="button" class="btn ghost" id="sampleTog" aria-expanded="${showSample}">${showSample?'예시 접기':'예시 탐구 보기'}</button></div></div>`;
+$('#myEmpty').innerHTML=mine.length?'':`<div class="card"><h2 style="margin-top:0">아직 내 탐구가 없어요</h2><p>내가 쓴 보고서를 올리거나, 주제 하나를 골라 시작해 보세요.</p><div class="row"><a class="btn acc" href="#new">보고서 올리기</a><a class="btn ghost" href="#find">주제 하나 골라 시작</a><button type="button" class="btn ghost" id="sampleTog" aria-expanded="${showSample}">${showSample?'예시 접기':'예시 탐구 보기'}</button></div></div>`;
 $('#myFig').hidden=$('#myTree').hidden=$('#myStat').hidden=hide;if($('#sampleTog'))$('#sampleTog').onclick=()=>{showSample=!showSample;renderMy()};if(hide)return;
 if(myAuto&&!byId(sel)&&S.reports.length)sel=S.reports.reduce((m,r)=>r.created>m.created?r:m).id;myAuto=false; /* 처음 한 번만 최근 탐구를 펼쳐 둠. 접으면 접힌 채로 */
 $('#myStat').innerHTML=myStatus(S.reports);
@@ -765,9 +770,11 @@ if(!r){if(sheetHost===host)sheetClose();return}
 const d=diag(r);const ok=d.filter(x=>x[1]).length;
 let nc=r.status==='done'?nextCands(r):[];
 log('diagnosis_viewed',{report_id:r.id,passed:ok,total:d.length});
-const pf=r.pf||{};
-$('#detail').innerHTML=`${(()=>{const p=byId(r.parent),kids=S.reports.filter(x=>x.parent===r.id),L=(h,a)=>a.length?`<p class="small" style="margin:0 0 6px"><span class="mute">${h}</span> ${a.map(x=>`<button class="btn ghost" data-go="${esc(x.id)}" style="padding:4px 10px;font-size:13px">${esc(x.title)}</button>`).join(' ')}</p>`:'';return L('이어받은 탐구',p?[p]:[])+L('여기서 나온 탐구',kids)})()}
-${r.q?`<p><b>질문</b> ${esc(r.q)}</p>`:''}${r.body?`<p class="small">${esc(r.body)}</p>`:''}
+const pf=r.pf||{},order=zones.flatMap(z=>z[1]),oi=order.indexOf(r),pv=order[oi-1],nx=order[oi+1],pr=byId(r.parent);
+$('#detail').innerHTML=`<div class="nbr"><button type="button" class="btn ghost" ${pv?`data-go="${esc(pv.id)}" aria-label="앞 탐구: ${esc(pv.title)}"`:'disabled'}>‹ 앞</button><span class="small mute">${GRADE(r)} ${oi+1}/${order.length}</span><button type="button" class="btn ghost" ${nx?`data-go="${esc(nx.id)}" aria-label="뒤 탐구: ${esc(nx.title)}"`:'disabled'}>뒤 ›</button></div>
+<p class="small mute" style="margin:8px 0">${pr?`${r.rel?REL[r.rel]+'(으)로 ':''}이어진 탐구${r.why?`: ${esc(r.why)}`:''}`:'출발 탐구'}</p>
+${(()=>{const p=byId(r.parent),kids=S.reports.filter(x=>x.parent===r.id),L=(h,a)=>a.length?`<p class="small" style="margin:0 0 6px"><span class="mute">${h}</span> ${a.map(x=>`<button class="btn ghost" data-go="${esc(x.id)}" style="padding:4px 10px;font-size:13px">${esc(x.title)}</button>`).join(' ')}</p>`:'';return L('이어받은 탐구',p?[p]:[])+L('여기서 나온 탐구',kids)})()}
+${r.q?`<p><b>질문</b> ${esc(r.q)}</p>`:''}${r.body?`<details><summary>보고서 내용</summary><p class="small">${esc(r.body)}</p></details>`:''}
 ${r.acts?.length?`<p class="small mute">${r.sample?'예시 활동':'내가 적은 활동'}: ${r.acts.map(esc).join(', ')}</p>`:''}${r.file?`<p class="small mute">파일: ${esc(r.file)}</p>`:''}
 <details><summary>체크리스트 ${ok}/${d.length}</summary><div class="meter"><i style="width:${ok/d.length*100}%"></i></div>${d.map(x=>chk(...x)).join('')}<p class="small mute">글에 들어간 낱말만 보고 표시해요. 점수나 평가가 아니에요.</p></details>
 ${r.sample?'':`<details class="pf" ${pf.next||pf.qs||r.why?'':''}><summary>포트폴리오 메모</summary><p class="small mute">면접을 준비하며 내가 직접 적는 칸이에요. 답을 대신 써 주지 않고, 이 브라우저에만 저장돼요.</p>
@@ -776,9 +783,9 @@ ${byId(r.parent)?`<fieldset><legend>이전 탐구와의 관계</legend><div clas
 <label>면접 예상 질문 (한 줄에 하나)<textarea id="pfQs" style="min-height:80px" placeholder="예: 반감기 값을 어디서 가져왔나요?">${esc(pf.qs||'')}</textarea></label>
 <div class="row"><button type="button" class="btn" id="pfSave">메모 저장</button></div></details>`}
 ${r.body?`<div class="row"><button class="btn ghost" id="attR" aria-pressed="${isAtt('r',r.id)}">${isAtt('r',r.id)?'자료로 붙였어요':'이 탐구를 자료로 붙이기'}</button></div>`:''}
-${nc.length?`<h3 style="margin-top:18px">이어 갈 다음 탐구</h3>${nc.map((c,i)=>`<div class="card" style="margin-bottom:10px"><div class="row" style="justify-content:space-between"><span class="tag">${esc(c.x.subj)}</span><span class="score">추천 ${i+1}순위</span></div><h3>${esc(c.x.title)}</h3>${critHtml(CRIT(c.x))}<p class="small">${esc(c.x.why)}${c.sh.length?' 겹치는 개념: '+c.sh.map(esc).join(', '):''}</p>
-<div class="row"><button class="btn" data-start="${c.x.id}" data-rank="${i+1}">내 탐구 시작</button><button class="btn ghost" data-save="${c.x.id}" data-rank="${i+1}">${S.saved.includes(c.x.id)?'찜함':'찜하기'}</button></div></div>`).join('')}<div class="note"><b>1:1 탐구 흐름 설계</b> 사람이 내 탐구 흐름을 함께 설계해요. 지금은 대기 신청을 받고 있어요. <a class="btn acc" href="#plan" id="applyWait" style="margin-top:8px">대기 신청하기</a></div>`:''}`;
-$('#detail').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{sel=b.dataset.go;renderMy();$(`[data-node="${CSS.escape(sel)}"]`)?.focus()});
+${nc.length?`<details><summary>이어 갈 다음 탐구 ${nc.length}개</summary>${nc.map((c,i)=>`<div class="card" style="margin-bottom:10px"><div class="row" style="justify-content:space-between"><span class="tag">${esc(c.x.subj)}</span><span class="score">추천 ${i+1}순위</span></div><h3>${esc(c.x.title)}</h3>${critHtml(CRIT(c.x))}<p class="small">${esc(c.x.why)}${c.sh.length?' 겹치는 개념: '+c.sh.map(esc).join(', '):''}</p>
+<div class="row"><button class="btn" data-start="${c.x.id}" data-rank="${i+1}">내 탐구 시작</button><button class="btn ghost" data-save="${c.x.id}" data-rank="${i+1}">${S.saved.includes(c.x.id)?'찜함':'찜하기'}</button></div></div>`).join('')}</details><div class="note"><b>1:1 탐구 흐름 설계</b> 사람이 내 탐구 흐름을 함께 설계해요. 지금은 대기 신청을 받고 있어요. <a class="btn acc" href="#plan" id="applyWait" style="margin-top:8px">대기 신청하기</a></div>`:''}`;
+$('#detail').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{sel=b.dataset.go;renderMy();if(isPhone())$('#sheetT').focus();else $(`[data-node="${CSS.escape(sel)}"]`)?.focus()});
 const ps=$('#pfSave');if(ps)ps.onclick=()=>{const rel=$('#detail [name=pfRel]:checked')?.value,why=$('#pfWhy')?.value.trim(),next=$('#pfNext').value.trim(),qs=$('#pfQs').value.trim();
 if(rel)r.rel=rel;if(why!==undefined)r.why=why;r.pf={next,qs};log('portfolio_saved',{report_id:r.id,rel:r.rel||null,has_why:!!r.why,has_next:!!next,q_n:qs?qs.split('\n').filter(Boolean).length:0}); /* 적은 글은 로그에 남기지 않음 */
 renderMy();$('#detail details.pf')?.setAttribute('open','');toast('메모를 저장했어요','ok')};
@@ -915,7 +922,12 @@ let chipT;$('#findQ').addEventListener('input',()=>{clearTimeout(chipT);chipT=se
 const syncQ=()=>$('#findQ').value=fq; /* 검색칸은 fq가 칸 밖에서 바뀔 때만 맞춤. 다시 그릴 때마다 맞추면 적다 만 낱말이 지워짐 */
 const goFind=k=>{fc=fq=k;fs.value='';fsUI.sync();location.hash='find'}; /* 다른 화면에서 개념을 들고 넘어올 때. 주소에 검색어를 싣지 않음 */
 let fShow=5,fKey='';
-const findItems=()=>{const v=fs.value;return rankAll(S.reports,'link').filter(c=>(!v||c.x.subj===v)&&(fc?c.x.tags.includes(fc)||c.x.title.includes(fq)||c.x.subj.includes(fq):(!fq||c.x.title.includes(fq)||c.x.subj.includes(fq))))};
+const personal=c=>{const own=S.reports.filter(r=>!r.sample),last=own.reduce((m,r)=>!m||r.created>m.created?r:m,null),cat=last&&catOf(last.subject),
+u=S.target&&UNIV.find(x=>x.univ===S.target.univ&&x.dept===S.target.dept),tsub=new Set(u?u.courses.recommended.flatMap(mentions):[]),mineHas=S.reports.some(r=>r.title===c.x.title);
+const ps=c.score+(tsub.has(c.x.subj)?.25:0)+(cat&&catOf(c.x.subj)===cat?.1:0)+(S.saved.includes(c.x.id)?.05:0)-(mineHas?1:0);
+const pwhy=mineHas?'이미 내 탐구에 있어요':c.shared.length?`내 탐구와 겹치는 개념: ${c.shared.slice(0,2).join(', ')}`:tsub.has(c.x.subj)?`목표 학과 권장 과목: ${c.x.subj}`:cat&&catOf(c.x.subj)===cat?`최근 다룬 ${cat} 쪽 주제`:'새로 넓혀 볼 주제';
+return {...c,ps,pwhy}};
+const findItems=()=>{const v=fs.value;return rankAll(S.reports,'link').map(personal).sort((a,b)=>b.ps-a.ps).filter(c=>(!v||c.x.subj===v)&&(fc?c.x.tags.includes(fc)||c.x.title.includes(fq)||c.x.subj.includes(fq):(!fq||c.x.title.includes(fq)||c.x.subj.includes(fq))))};
 /* <!-- feature: REGULON: 근거 논문과 선별 이유 › 근거 자료와 고른 이유 --> 논문·저자·학술지 필드 없음. 내 탐구와 견본 노트만 */
 const evHtml=c=>{const x=c.x,now=Date.now();
 const rows=c.ev.map(r=>{const sh=rTags(r).filter(g=>x.tags.includes(g)),ws=sh.flatMap(g=>LEX[g]),qt=sents(r.body).find(s=>ws.some(w=>s.includes(w)));
@@ -968,8 +980,8 @@ renderChips();
 const lr=rankAll(S.reports,'link').map(c=>c.x.id);
 cur=findItems();const fk=[v,fq,fc].join('|');if(fk!==fKey){fKey=fk;fShow=5}const total=cur.length;cur=cur.slice(0,fShow);
 const more=renderMore(),done=S.reports.filter(r=>r.status==='done'),sm=done.filter(r=>r.sample).length;
-$('#findNote').innerHTML=`<p class="small mute">${!done.length?'올린 탐구가 없어서 준비된 순서대로 보여 줘요.':sm===done.length?`예시 탐구 ${sm}개 기준이에요. 내 탐구를 올리면 순서가 바뀌어요.`:sm?`예시 탐구 ${sm}개도 함께 세고 있어요.`:''}</p>`;
-$('#findList').innerHTML=(cur.length?cur.map((c,n)=>{const x=c.x,own=S.reports.find(r=>r.title===x.title);return `<div class="card"><div class="row"><span class="rank">${n+1}</span><span class="tag">${esc(x.subj)}</span>${own?'<span class="small mute">내 탐구에 있음</span>':''}</div><h3 id="ft-${x.id}">${esc(x.title)}</h3><p class="small">${esc(x.why)}</p><details class="critd"><summary>7가지 기준으로 보기</summary>${critHtml(CRIT(x))}
+$('#findNote').innerHTML=done.length>sm?`<p class="small mute">내 탐구 ${done.length-sm}개${S.target?`와 목표 학과`:''}를 바탕으로 골랐어요.</p>`:`<div class="card up-nudge"><p style="margin:0 0 10px"><b>내 보고서를 올리면 나에게 맞춘 순서로 바뀌어요.</b><br><span class="small mute">지금은 예시 탐구 기준이에요.</span></p><a class="btn acc" href="#new">보고서 올리기</a></div>`;
+$('#findList').innerHTML=(cur.length?cur.map((c,n)=>{const x=c.x,own=S.reports.find(r=>r.title===x.title);return `<div class="card"><div class="row"><span class="rank">${n+1}</span><span class="tag">${esc(x.subj)}</span>${own?'<span class="small mute">내 탐구에 있음</span>':''}</div><h3 id="ft-${x.id}">${esc(x.title)}</h3><p class="small pwhy">${esc(c.pwhy)}</p><p class="small">${esc(x.why)}</p><details class="critd"><summary>7가지 기준으로 보기</summary>${critHtml(CRIT(x))}
 <p class="small">겹치는 개념 ${c.shared.length}개${c.shared.length?': '+esc(c.shared.join(', ')):''}<br>새 개념 ${c.fresh.length}개${c.fresh.length?': '+esc(c.fresh.join(', ')):''}<br>내 탐구 근거 ${c.ev.length}건${c.ev.some(r=>r.sample)?' (예시 포함)':''}</p></details>
 <div class="row">${own?`<button class="btn" data-open="${esc(own.id)}" aria-describedby="ft-${x.id}">내 탐구에서 열기</button>`:`<button class="btn" data-fstart="${x.id}" aria-describedby="ft-${x.id}">내 탐구로 시작</button>`}<button class="btn ghost" data-fsave="${x.id}" aria-describedby="ft-${x.id}">${S.saved.includes(x.id)?'찜함':'찜하기'}</button></div>
 <details data-ev="${x.id}"><summary>근거 자료 보기</summary>${evHtml(c)}</details><details data-calc="${x.id}"><summary>계산 보기</summary>${calcHtml(c,lr.indexOf(x.id)+1)}</details></div>`}).join('')+(total>fShow?`<button type="button" class="btn ghost" id="fMore" style="width:100%;justify-content:center;margin-top:12px">주제 더 보기 (${total-fShow}개 남음)</button>`:'')
@@ -1119,8 +1131,9 @@ $('#resetAll').onclick=e=>arm(e.currentTarget,'지금 기록이 모두 지워져
 const VIEWS=['home','find','my','new','creators','plan','log','seniors','univ']; /* 묻기(#ask)는 사용자 결정으로 뺌: 메뉴·탭·라우트에서 제외, 코드는 남겨 둠 */
 const TABS=['mine','open','ticket','mentor','notice']; /* 묻기 하위 메뉴: #ask/mine 처럼 씀 */
 let firstRoute=true,lastV=null;
-const route=()=>{const [v0,sub]=location.hash.slice(1).split('/');const v=VIEWS.includes(v0)?v0:'home';const tab=v==='ask'?(TABS.includes(sub)?sub:'mine'):null;
-VIEWS.forEach(x=>$('#v-'+x).hidden=x!==v);document.querySelectorAll('#nav a,#tabbar a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+const ALIAS={'':'my',home:'my',intro:'home'}; /* 홈은 내 탐구. 예전 소개 화면은 #intro */
+const route=()=>{const [v00,sub]=location.hash.slice(1).split('/');const v0=ALIAS[v00]??v00,v=VIEWS.includes(v0)?v0:'my';const tab=v==='ask'?(TABS.includes(sub)?sub:'mine'):null;
+VIEWS.forEach(x=>$('#v-'+x).hidden=x!==v);document.querySelectorAll('#nav a,#tabbar a').forEach(a=>a.getAttribute('href')==='#'+(v==='new'||v==='univ'||v==='seniors'?'my':v)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
 if(tab){TABS.forEach(t=>$('#ask-'+t).hidden=t!==tab);document.querySelectorAll('#askNav a').forEach(a=>a.getAttribute('href')==='#ask/'+tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
 log('page_view',tab?{view:v,tab}:{view:v});if(v==='find'){syncQ();renderFind()}if(v==='my')renderMy();if(v==='log')renderLog();if(v==='ask')renderAsk(tab);if(v==='creators')renderCr();if(v==='univ')renderUniv();if(v==='seniors')renderSeniors();if(v==='home'){drawTree($('#heroSvg'),HERO,{fresh:'h4'});renderHome()}
 const sameView=v===lastV&&tab; /* 묻기 안에서 탭만 바뀌면 위로 올리지 않고 탭 제목으로 초점 */
