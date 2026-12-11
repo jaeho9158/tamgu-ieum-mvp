@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>탐구이음 MVP</title>
 <meta name="description" content="고등학생이 자기 탐구보고서를 올리고 이전 탐구와 이어 심화해 가는 웹 앱의 첫 시제품.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet">
 <style>
 /* 휴대폰 앱 톤: 연회색 바탕 위 흰 카드, 파란 포인트 하나, 기기 기본 고딕. 웹 글꼴을 내려받지 않아 첫 화면이 빠름 */
 :root{color-scheme:light; /* 라이트 고정(사용자 결정). data-theme=dark로만 어둡게 */
@@ -13,7 +15,7 @@
 --robe:light-dark(#151412,#0b0a09);--onrobe:#f2ecdf;--gold:#b08d4a;
 --soft:light-dark(#ece1c8,#332b1d);--acc:light-dark(#86662a,#c9a862);
 --ok:light-dark(#2c6650,#7fc4a5);--danger:light-dark(#9c2f22,#eb9284);
---serif:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic",system-ui,sans-serif;--sans:var(--serif);--caps:var(--serif)}
+--sans:"IBM Plex Sans KR",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;--serif:"Noto Serif KR","Apple SD Gothic Neo",serif;--caps:var(--serif)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{overflow-x:clip;scroll-padding-top:76px}h1[tabindex]:focus,[tabindex="-1"]:focus{outline:none}
@@ -273,6 +275,12 @@ h1,h2,h3{font-weight:700;letter-spacing:-.02em}
 #sheet.full #sheetBody{padding:14px 16px 32px!important;overflow-y:auto!important}#sheet.full #sheetBody p{font-size:.9375rem}
 #sheet.full .fnav{display:flex}#sheet.full #detail>p.small.mute{font-size:.8125rem!important}#sheet.full #detail .clamp2{-webkit-line-clamp:unset;display:block;font-size:1rem!important}
 .dsec{margin-top:18px;padding-top:14px;border-top:1px solid var(--line);display:grid;gap:8px}.dsec h3{font-size:1rem;margin:0}.dsec .chk{font-size:.9375rem}
+/* 글꼴: 제목은 지니어스 클럽식 명조(Noto Serif KR), 본문·버튼·그래프 이름은 IBM Plex Sans KR. 숫자는 같은 폭 */
+body{font-family:var(--sans);font-feature-settings:"tnum" 1;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;word-break:keep-all}
+h1,h2,h3,.sheet-h h2,.zone-h{font-family:var(--serif);font-weight:700;letter-spacing:-.02em}
+.btn,input,select,textarea,#tabbar a,.tag,.small,#mySvg text,.starrow em,#focusGo{font-family:var(--sans)}
+.btn{font-weight:600;letter-spacing:-.005em}.small{letter-spacing:0}
+#mySvg text{font-weight:600}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
