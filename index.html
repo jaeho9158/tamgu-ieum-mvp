@@ -126,7 +126,7 @@ body{word-break:keep-all;overflow-wrap:anywhere}
 body{padding-bottom:84px}#toasts{bottom:calc(76px + env(safe-area-inset-bottom))}
 main{padding-top:20px}h1{font-size:28px}h2{margin-top:36px;font-size:21px}.card{padding:18px}
 .hero .row .btn{flex:1 1 auto;justify-content:center}#heroFig{min-height:320px}
-#myFig{display:none}
+
 /* 피드형 정리: 상자 대신 구분선 한 줄, 글자 3단계(15·13·11), 아이콘만 있는 탭, 떠 있는 올리기 버튼 */
 body{font-size:15px;line-height:1.6}
 #upGo{position:sticky;bottom:calc(var(--tabh,60px) + env(safe-area-inset-bottom));z-index:4;background:var(--bg);margin:0 -14px;padding:10px 14px;border-top:1px solid var(--line)} /* 긴 올리기 화면에서 저장 버튼을 늘 보이게 */
@@ -201,6 +201,9 @@ h1,h2,h3{font-weight:700;letter-spacing:-.02em}
 #findClear{flex:none;white-space:nowrap;border:0;background:none;color:var(--mute);font:inherit;font-size:.875rem;min-height:44px;padding:0 10px;cursor:pointer}
 .pwhy{color:var(--acc);font-weight:600;margin:0 0 4px}
 .backl{display:inline-flex;align-items:center;min-height:44px;color:var(--mute);text-decoration:none;font-weight:600}
+#myFig{margin-top:14px;min-height:420px}@media(max-width:760px){#myFig{min-height:min(70vh,520px);margin:12px 0 0}}
+.treed{margin-top:12px}.treed>summary{font-size:.9375rem;color:var(--mute)}
+.glegend{display:flex;gap:14px;flex-wrap:wrap;font-size:.8125rem;color:var(--mute);margin:8px 2px 0}.glegend i{display:inline-block;width:18px;height:0;border-top:2px solid var(--mute);vertical-align:middle;margin-right:6px}.glegend i.d{border-top:1px dashed var(--line-strong)}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -260,9 +263,10 @@ h1,h2,h3{font-weight:700;letter-spacing:-.02em}
 <div class="myhead"><h1 tabindex="-1">내 탐구</h1><a class="btn acc" href="#new">+ 올리기</a></div><p class="mute small">기록은 이 브라우저에만 저장돼요.</p>
 <div class="chips" style="margin-top:4px"><a class="btn ghost" href="#univ">목표 대학</a><a class="btn ghost" href="#seniors">선배 탐구 경로 (견본)</a></div>
 <div id="myEmpty"></div>
-<div class="fig" id="myFig" style="margin-top:16px;min-height:360px;display:none"><svg id="mySvg" role="group" aria-label="내 탐구가 이어진 흐름"></svg></div>
+<div class="fig" id="myFig" aria-describedby="gLeg"><svg id="mySvg" role="group" aria-label="내 탐구가 이어진 흐름"></svg></div>
+<p class="glegend" id="gLeg"><span><i></i>이어받은 탐구</span><span><i class="d"></i>같은 개념을 다룬 탐구</span><span>점을 누르면 자세히 보여요</span></p>
 <div id="myStat"></div>
-<div id="myTree"></div>
+<details class="treed"><summary>학년별 목록으로 보기</summary><div id="myTree"></div></details>
 <div id="myDetailHost"></div>
 </section>
 
@@ -709,21 +713,25 @@ quotes=quotes.slice(0,6);return {state:quotes.length?'ok':'miss',quotes}};
 const drawTree=(svg,reports,opts={})=>{const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
 /* 그래프 뷰(옵시디언식): 탐구는 점, 이어짐은 선. 많이 이어진 탐구일수록 점이 커짐. 매번 같은 자리에 놓이도록 무작위 없이 힘 배치 */
 const ids=new Set(reports.map(r=>r.id)),E=reports.filter(r=>r.parent&&ids.has(r.parent)).map(r=>[r.parent,r.id]);
-const deg={};E.forEach(([a,b])=>{deg[a]=(deg[a]||0)+1;deg[b]=(deg[b]||0)+1});const rad=id=>Math.min(22,7+4*(deg[id]||0));
+const tg2=Object.fromEntries(reports.map(r=>[r.id,new Set(rTags(r))])),E2=[];reports.forEach((a,i)=>reports.slice(i+1).forEach(b=>{if(a.parent===b.id||b.parent===a.id)return;if([...tg2[a.id]].some(g=>tg2[b.id].has(g)))E2.push([a.id,b.id])}));
+const deg={};[...E,...E2].forEach(([a,b])=>{deg[a]=(deg[a]||0)+1;deg[b]=(deg[b]||0)+1});const rad=id=>Math.min(22,7+4*(deg[id]||0));
 const fs2=W<520?12:13.5,lh=fs2*1.3,lim=W<520?7:10; /* 한글 한 글자 ≈ 글자 크기 폭: 이름표를 lim 글자씩 줄바꿈 */
 const wrap=s=>s.split(' ').reduce((L,w)=>{for(;w.length>lim;w=w.slice(lim))L.push(w.slice(0,lim));const k=L.length-1;if(k>=0&&(L[k]+' '+w).length<=lim)L[k]+=' '+w;else if(w)L.push(w);return L},[]);
 const lines={};reports.forEach(r=>lines[r.id]=wrap(r.title));
 const padX=lim*fs2/2+4,padT=28,padB=Math.max(1,...Object.values(lines).map(l=>l.length))*lh+28;
 const depth={};const dep=r=>depth[r.id]??(depth[r.id]=r.parent&&ids.has(r.parent)?dep(byIdIn(reports,r.parent))+1:0);reports.forEach(dep);
 const maxD=Math.max(1,...Object.values(depth)),cnt={};
-const P=reports.map(r=>{const d=depth[r.id],i=cnt[d]=(cnt[d]||0)+1;return {id:r.id,x:padX+(W-2*padX)*d/maxD,y:padT+(H-padT-padB)*(i%2?.35+.1*i:.65-.05*i)}});
-const at=Object.fromEntries(P.map(p=>[p.id,p])),L=Math.min(170,W/(maxD+.6)),rep=(lim*fs2*1.2)**2;
+const tall=H>W*1.1; /* 세로로 긴 휴대폰 화면: 깊이를 위→아래로 펼침 */
+const P=reports.map(r=>{const d=depth[r.id],i=cnt[d]=(cnt[d]||0)+1,a=i%2?.3+.12*i:.7-.08*i;return tall?{id:r.id,x:padX+(W-2*padX)*Math.min(.9,Math.max(.1,a)),y:padT+(H-padT-padB)*d/maxD}:{id:r.id,x:padX+(W-2*padX)*d/maxD,y:padT+(H-padT-padB)*a}});
+const at=Object.fromEntries(P.map(p=>[p.id,p])),L=tall?Math.min(190,(H-padT-padB)/(maxD+.3)):Math.min(170,W/(maxD+.6)),rep=(lim*fs2*1.2)**2;
 for(let t=0;t<220;t++){const k=1-t/220;
 P.forEach(a=>P.forEach(b=>{if(a===b)return;let dx=a.x-b.x,dy=a.y-b.y,d2=dx*dx+dy*dy||1;const f=Math.min(14,rep/d2)*k;a.x+=dx*f/Math.sqrt(d2);a.y+=dy*f/Math.sqrt(d2)}));
+E2.forEach(([s,c])=>{const a=at[s],b=at[c],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1,f=(d-L*1.3)/d*.025*k;a.x+=dx*f;a.y+=dy*f;b.x-=dx*f;b.y-=dy*f});
 E.forEach(([s,c])=>{const a=at[s],b=at[c],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1,f=(d-L)/d*.08*k;a.x+=dx*f;a.y+=dy*f;b.x-=dx*f;b.y-=dy*f});
 P.forEach(p=>{p.x+=(W/2-p.x)*.004;p.y+=((padT+H-padB)/2-p.y)*.01;p.x=Math.max(padX,Math.min(W-padX,p.x));p.y=Math.max(padT,Math.min(H-padB,p.y))})}
 let e='',n='';
-E.forEach(([s,c])=>{const a=at[s],b=at[c],isNew=c===opts.fresh;e+=`<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${isNew?'var(--acc)':'var(--line-strong)'}" stroke-width="${isNew?2.5:1.5}" ${isNew?'class="edge-new"':''}/>`});
+E2.forEach(([s,c])=>{const a=at[s],b=at[c];e+=`<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="var(--line-strong)" stroke-width="1" stroke-dasharray="3 4" opacity=".7"/>`});
+E.forEach(([s,c])=>{const a=at[s],b=at[c],isNew=c===opts.fresh;e+=`<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${isNew?'var(--acc)':'var(--mute)'}" stroke-width="${isNew?2.5:2}" ${isNew?'class="edge-new"':''}/>`});
 reports.forEach(r=>{const p=at[r.id],R=rad(r.id),plan=r.status==='plan',sel=r.id===opts.sel,hub=(deg[r.id]||0)>=2;
 const t=lines[r.id].map((s,i)=>`<tspan x="${p.x}" dy="${i?lh:0}">${esc(s)}</tspan>`).join('');
 n+=`<g data-id="${esc(r.id)}" style="cursor:${opts.click?'pointer':'default'}"${opts.click?` tabindex="0" role="button" aria-label="${esc(r.title)} 열기"`:''}><circle cx="${p.x}" cy="${p.y}" r="${R}" fill="${hub?'var(--gold)':'var(--card)'}" stroke="${sel?'var(--acc)':'var(--line-strong)'}" stroke-width="${sel?3:1.5}" ${plan?'stroke-dasharray="4 3"':''}/>
@@ -758,7 +766,7 @@ const nodeHtml=r=>{const p=byId(r.parent),kids=S.reports.filter(x=>x.parent===r.
 return `<li class="tl-i"><span class="tl-b${open?' on':''}" aria-hidden="true"></span><button type="button" class="node${open?' on':''}" data-node="${esc(r.id)}" aria-expanded="${open}"><span class="node-t">${esc(r.title)}</span><span class="node-g">${tg(r.subject)}${r.sample?tg('예시'):''}${r.status==='plan'?tg('시작 전'):''}</span></button>${open&&!isPhone()?'<div id="detail" class="node-body"></div>':''}</li>`};
 const renderMy=()=>{const mine=S.reports.filter(r=>!r.sample),hide=!mine.length&&!showSample; /* 내 기록이 없으면 빈 상태: 시작 버튼 하나, 예시는 접어 둠 */
 $('#myEmpty').innerHTML=mine.length?'':`<div class="card"><h2 style="margin-top:0">아직 내 탐구가 없어요</h2><p>내가 쓴 보고서를 올리거나, 주제 하나를 골라 시작해 보세요.</p><div class="row"><a class="btn acc" href="#new">보고서 올리기</a><a class="btn ghost" href="#find">주제 하나 골라 시작</a><button type="button" class="btn ghost" id="sampleTog" aria-expanded="${showSample}">${showSample?'예시 접기':'예시 탐구 보기'}</button></div></div>`;
-$('#myFig').hidden=$('#myTree').hidden=$('#myStat').hidden=hide;if($('#sampleTog'))$('#sampleTog').onclick=()=>{showSample=!showSample;renderMy()};if(hide)return;
+$('#myFig').hidden=$('#gLeg').hidden=$('.treed').hidden=$('#myStat').hidden=hide;if($('#sampleTog'))$('#sampleTog').onclick=()=>{showSample=!showSample;renderMy()};if(hide)return;
 if(myAuto&&!byId(sel)&&S.reports.length)sel=S.reports.reduce((m,r)=>r.created>m.created?r:m).id;myAuto=false; /* 처음 한 번만 최근 탐구를 펼쳐 둠. 접으면 접힌 채로 */
 $('#myStat').innerHTML=myStatus(S.reports);
 drawTree($('#mySvg'),S.reports,{sel,fresh,click:id=>{sel=id;renderMy();$('#detail')?.scrollIntoView({behavior:'smooth',block:'nearest'})}});
