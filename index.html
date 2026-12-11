@@ -345,7 +345,8 @@ main p,main li{text-wrap:pretty}main p{margin-bottom:clamp(var(--s3),1.1vw,var(-
 .sdist dd{display:flex;align-items:center;gap:var(--s2)}.sdist .sbar{flex:1;width:auto;margin:0}.sdist .sn{flex:none;min-width:3em}
 @media(min-width:768px){.sgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.sc.w2{grid-column:span 2}}
 @media(min-width:1280px){.sgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}.sbar span{display:block;height:4px;background:var(--acc)}.sarr{color:var(--gold)}.statu{margin:0;padding-left:var(--s5)}.statu li{margin:0 0 var(--s1)}
-.paycol{display:flex;flex-direction:column;gap:var(--s1);align-items:center}.paycol [aria-disabled="true"]{color:var(--mute)}.lockl{display:flex;align-items:center;gap:var(--s1);color:var(--mute);margin:0 0 var(--s2)}#snLock{gap:var(--s1)}
+.paycol{display:flex;flex-direction:column;gap:var(--s1);align-items:center}.paycol [aria-disabled="true"]{color:var(--mute)}/* 열람 화면 복사·우클릭 저장 막기. 개발자 도구·화면 캡처까지는 못 막음(완전한 보호 아님) */
+.nocopy{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.lockl{display:flex;align-items:center;gap:var(--s1);color:var(--mute);margin:0 0 var(--s2)}#snLock{gap:var(--s1)}
 .findf{margin:var(--s3) 0 var(--s2);max-width:none}.findf input{width:100%;max-width:none}#findChips{gap:var(--s2);margin-top:var(--s2)}#findChips:empty{display:none}.fh{font-size:1.0625rem;margin:var(--s5) 0 var(--s2)}
 /* 자세히 재구성: 머리줄은 '‹ 뒤로'만, 본문 h1·메타·흐름·질문 인용 */
 #sheet.full .sheet-h h2{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -1160,7 +1161,7 @@ let mlpW=null,mlpSeq=0;const mlpAsk=md=>new Promise((ok,no)=>{try{mlpW??=new Wor
 const mlpSuggest=async md=>{const box=$('#mlpBox');box.hidden=false;box.innerHTML='<p class="small mute">분야 후보를 준비하는 중입니다. 처음 한 번만 1분 정도 걸립니다.</p><progress aria-label="분야 후보 준비"></progress>';const my=mlpSeq+1;
 try{const top=await mlpAsk(md);if(my!==mlpSeq)return;
 box.innerHTML=`<p class="small mute">이 글의 분야 후보입니다. 맞으면 눌러서 고르십시오.</p><div class="row">${top.map(x=>`<button type="button" class="btn ghost" data-mf="${esc(x.field)}" aria-pressed="${fieldPick.value.includes(x.field)}">${esc(x.field)}</button>`).join('')}</div>`;
-box.querySelectorAll('[data-mf]').forEach(b=>b.onclick=()=>{const f=b.dataset.mf,v=fieldPick.value;fieldPick.set(v.includes(f)?v.filter(x=>x!==f):[...v,f]);box.querySelectorAll('[data-mf]').forEach(c=>c.setAttribute('aria-pressed',fieldPick.value.includes(c.dataset.mf)))});log('field_mlp_shown',{fields:top.map(x=>x.field)})}
+box.querySelectorAll('[data-mf]').forEach(b=>b.onclick=()=>{const f=b.dataset.mf,v=fieldPick.value;if(!v.includes(f))log('field_mlp_pick',{field:f});fieldPick.set(v.includes(f)?v.filter(x=>x!==f):[...v,f]);box.querySelectorAll('[data-mf]').forEach(c=>c.setAttribute('aria-pressed',fieldPick.value.includes(c.dataset.mf)))});}
 catch(e){if(my===mlpSeq){box.hidden=true;box.innerHTML=''}}}; /* 실패하면 직접 고르기만 남김 */
 const resetField=()=>{convMd='';autoVals={};mlpSeq++;$('#mlpBox').hidden=true;$('#mlpBox').innerHTML='';$('#fileConv').hidden=true;$('#upFieldErr').hidden=true;fieldPick=TgClassify.picker($('#upField'),{name:'fields',onChange:v=>{if(v.length){$('#upFieldErr').hidden=true;upSubj?.setCat(v[0])}}});{const hp=$('#upField p');if(hp)hp.textContent='분야를 직접 골라 주십시오. 파일을 올리면 후보 두 개를 아래에 보여 드립니다.'}};
 resetField();
@@ -1279,20 +1280,21 @@ umLoad();
 let unT;$('#unQ').addEventListener('input',()=>{clearTimeout(unT);unT=setTimeout(renderUniv,200)});
 /* 선배 탐구: 실제 데이터가 없어 화면 예시로 지어낸 견본. 대학 이름은 ○○ 꼴, 실제 인물이나 후기가 아님.
    n의 한 줄: [주제 id, 학년, 앞 탐구 순번들, 이어진 이유] */
+const SENIOR_SAMPLE=true; /* 지금 선배 데이터는 모두 견본. 실제 원문이 들어오면 false로 두고 consent로만 판단 */
 const SENIOR=[
-{id:'s1',univ:'○○대학교',dept:'약학과',no:'24학번',kw:['카페인','약물동태','분할 투여'],
+{id:'s1',univ:'○○대학교',dept:'약학과',grade:'3학년',consent:{ok:false,date:''},kw:['카페인','약물동태','분할 투여'],
 n:[['t10',1,[],'마시던 음료의 라벨이 궁금해서 시작했습니다.'],['t08',1,[],'몸의 반응을 직접 재 보고 싶었습니다.'],['t01',2,[0],'라벨의 함량이 몸에 얼마나 남는지 식으로 옮겼습니다.'],['t02',2,[0,1],'심박이 왜 달라지는지 작용 기전으로 내려갔습니다.'],['t07',3,[2,3],'반감기 모델과 기전을 합쳐 나눠 마시는 경우를 비교했습니다.']],
 story:'처음에는 매일 마시던 음료의 라벨을 읽는 것에서 시작했습니다. 숫자 하나가 몸에서 어떻게 바뀌는지 따라가다 보니 수학 모델이 필요해졌고, 모델이 설명하지 못하는 부분은 생명과학으로 다시 봤습니다.',
 review:'처음 주제는 작아도 괜찮았습니다. 같은 소재에 방법만 바꿔 이어 가니 다음에 할 질문을 정하기 쉬웠습니다.'},
-{id:'s2',univ:'△△대학교',dept:'화학과',no:'23학번',kw:['효소','반응속도','pH'],
+{id:'s2',univ:'△△대학교',dept:'화학과',grade:'4학년',consent:{ok:false,date:''},kw:['효소','반응속도','pH'],
 n:[['t05',1,[],'감자즙 실험에서 거품 양이 달라지는 게 신기했습니다.'],['t04',2,[0],'많고 적음을 넘어 속도를 숫자로 비교하고 싶었습니다.'],['t06',2,[0],'pH를 다루는 방법을 다른 소재에 써 봤습니다.'],['t09',3,[1],'같은 효소 자료를 온도 축으로 다시 정리했습니다.']],
 story:'눈으로 본 차이를 숫자로 바꾸는 데 시간이 가장 오래 걸렸습니다. 한 번 식을 세우고 나니 pH에서 온도로 질문을 옮기는 일은 훨씬 쉬웠습니다.',
 review:'실패한 측정도 남겨 두길 권합니다. 왜 흔들렸는지가 다음 탐구의 출발점이 되었습니다.'},
-{id:'s3',univ:'□□대학교',dept:'생명과학부',no:'24학번',kw:['심박수','신경전달','수면'],
+{id:'s3',univ:'□□대학교',dept:'생명과학부',grade:'3학년',consent:{ok:false,date:''},kw:['심박수','신경전달','수면'],
 n:[['t08',1,[],'체육 시간에 잰 맥박이 사람마다 달라서 시작했습니다.'],['t02',2,[0],'회복 속도를 신호 전달 쪽에서 설명해 보려 했습니다.'],['t03',2,[0],'생활 습관과의 관계를 설문으로 살폈습니다.'],['t01',3,[1,2],'밤에도 남는 카페인 양을 반감기로 계산해 두 결과를 이었습니다.']],
 story:'내 몸에서 잰 숫자가 출발점이었습니다. 실험만으로는 이유를 설명할 수 없어서 문헌을 읽었고, 친구들 설문을 더해 사람마다 차이가 있는지 봤습니다.',
 review:'표본이 작다는 한계를 먼저 적어 두었습니다. 한계 칸에 적은 내용이 다음 탐구 질문이 되었습니다.'},
-{id:'s4',univ:'◇◇대학교',dept:'통계학과',no:'25학번',kw:['설문','통계','카페인'],
+{id:'s4',univ:'◇◇대학교',dept:'통계학과',grade:'2학년',consent:{ok:false,date:''},kw:['설문','통계','카페인'],
 n:[['t03',1,[],'늦게 마시면 잠이 안 온다는 말이 맞는지 궁금했습니다.'],['t08',2,[0],'설문에서 본 차이를 직접 잰 자료로도 보고 싶었습니다.'],['t10',2,[0],'섭취량을 조사 항목에 넣으려고 라벨 자료를 모았습니다.'],['t01',3,[1,2],'모은 자료를 시간에 따른 모델로 묶었습니다.']],
 story:'설문 문항을 한 번 잘못 만들어서 처음부터 다시 했습니다. 그 뒤로는 무엇을 재는지 먼저 정하고 자료를 모았습니다.',
 review:'주제보다 자료를 어떻게 모았는지 적어 두는 게 나중에 더 도움이 되었습니다.'}];
@@ -1327,7 +1329,7 @@ h.innerHTML=`<div class="gpop"><span class="dicon">${subjIcon(t.subj,40)}</span>
 sheetOpen(t.title,h,trig,()=>{h.innerHTML=''});$('#tStart').onclick=()=>{const nr={id:'r'+Date.now().toString(36),title:t.title,subject:t.subj,unit:'',term:'',tpl:'exp',q:'',body:'',acts:[],parent:null,created:new Date().toISOString(),status:'plan'};
 S.reports.push(nr);log('topic_started',{topic_id:t.id,from:'find',new_report_id:nr.id});save();sheetClose(true);location.hash='my';toast('새 탐구를 시작했습니다','ok')}};
 const renderSeniors=(keep=null)=>{const mine=new Set(S.reports.filter(r=>!r.sample).flatMap(rTags)),me=meGet(),dep=(S.targets||[]).map(t=>t.dept),score=p=>snNodes(p).flatMap(r=>r.tags).filter(g=>mine.has(g)).length+snNodes(p).filter(r=>me.fields.includes(catOf(r.subject))||me.courses.includes(r.subject)).length+(dep.some(d=>d.includes(p.dept.replace(/(학과|학부|과)$/,'')))?5:0);
-$('#snList').innerHTML=SENIOR.filter(p=>!keep||keep(p)).sort((a,b)=>score(b)-score(a)).map(p=>`<a class="card sncard" href="#senior/${esc(p.id)}"><span class="sninfo"><b>${esc(p.univ)} ${esc(p.dept)}</b><span class="small mute">${esc(p.no)}</span><span>${p.kw.map(tg).join('')}</span></span>${miniMap(p)}</a>`).join('')};
+$('#snList').innerHTML=SENIOR.filter(p=>!keep||keep(p)).sort((a,b)=>score(b)-score(a)).map(p=>`<a class="card sncard" href="#senior/${esc(p.id)}"><span class="sninfo"><b>${esc(p.univ)} ${esc(p.dept)}</b><span class="small mute">${esc(p.grade)}</span><span>${p.kw.map(tg).join('')}</span></span>${miniMap(p)}</a>`).join('')};
 let snId=null,snSel=null;
 const drawSenior=()=>{const p=SENIOR.find(x=>x.id===snId);if(p&&!$('#v-senior').hidden)drawTree($('#snSvg'),snNodes(p),{bands:true,fit:true,bandNames:['고1','고2','고3'],grade:r=>r._g,sel:snSel,click:snOpen})};
 const snOpen=id=>{const ns=snNodes(SENIOR.find(x=>x.id===snId)),r=ns.find(x=>x.id===id),svg=$('#snSvg'),h=$('#gPopHost');snSel=id;drawSenior();zoomTo(id,svg);
@@ -1344,7 +1346,9 @@ const tokSync=async()=>{/* TODO(서버): API.tokens() → {balance, unlocked:[�
 const tokUnlock=async id=>{/* TODO(서버): API.unlock(id)가 잔액 확인·차감·열람 기록을 서버에서 처리하고 새 잔액을 돌려줌. 클라이언트는 결과만 반영 */throw new Error('server')};
 const tokPaint=()=>{const l=$('#tokLine');if(l)l.innerHTML=`<b>토큰 ${TOK.balance}개</b> <span class="small mute">이용권이 열리면 서버에서 받은 잔액이 여기에 보입니다.</span>`};
 const LOCK_IC='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
-const storyLock=p=>{if(TOK.unlocked.has(p.id))return `<p>${esc(p.story)}</p><p class="small mute">열람함</p>`;const ss=String(p.story).split(/(?<=[.!?])\s+/),head=ss.slice(0,2).join(' '),cut=ss.length>2;return `<p>${esc(head)}${cut?' …':''}</p>${cut?`<p class="small lockl">${LOCK_IC} 원문의 나머지는 잠겨 있습니다.</p>`:''}<button type="button" class="btn ghost" id="snLock">${LOCK_IC} 토큰 ${TOKEN_COST}개로 원문 열기</button>`};
+/* 원문 열람: 선배 동의(consent.ok, consent.date)가 있는 원문만 버튼을 보임. 견본은 화면 흐름 확인용으로만 보임 */
+const canOpen=p=>p.consent&&p.consent.ok||/^s\d+$/.test(p.id)&&SENIOR_SAMPLE;
+const storyLock=p=>{if(TOK.unlocked.has(p.id))return `<div class="nocopy"><p>${esc(p.story)}</p></div><p class="small mute">열람함</p>`;const ss=String(p.story).split(/(?<=[.!?])\s+/),head=ss.slice(0,2).join(' '),cut=ss.length>2;return `<p>${esc(head)}${cut?' …':''}</p>${cut?`<p class="small lockl">${LOCK_IC} 원문의 나머지는 잠겨 있습니다.</p>`:''}${canOpen(p)?`<button type="button" class="btn ghost" id="snLock">${LOCK_IC} 토큰 ${TOKEN_COST}개로 원문 열기</button>`:''}`};
 const payOpen=(p,trig)=>{log('token_unlock_attempt',{senior_id:p.id});if(TOK.balance>=TOKEN_COST){tokUnlock(p.id).catch(()=>toast('원문 열기는 준비 중입니다'));return}
 const h=$('#gPopHost');h.innerHTML=`<div class="gpop"><p class="small" style="margin:0 0 var(--s2)">토큰이 모자랍니다. 지금 ${TOK.balance}개, 필요 ${TOKEN_COST}개</p><div class="paycol"><button type="button" class="linkb small" aria-disabled="true" id="paySub">연 이용권 (이용 기간 동안 매달 토큰 지급) · 준비 중</button><button type="button" class="linkb small" aria-disabled="true" id="payBuy">토큰 추가 구매 · 준비 중</button><button type="button" class="btn acc" id="payNotify">출시 알림 받기</button></div></div>`;
 sheetOpen('원문 보고서 열기',h,trig,()=>{h.innerHTML=''});
@@ -1352,10 +1356,10 @@ $('#paySub').onclick=()=>{log('subscribe_interest',{});toast('연 이용권은 �
 $('#payNotify').onclick=e=>{log('paywall_interest',{senior_id:p.id});const b=e.currentTarget;b.disabled=true;b.textContent='알림 신청을 기록했습니다';toast('알림 신청을 기록했습니다','ok')}};
 const renderSenior=id=>{const p=SENIOR.find(x=>x.id===id);if(!p){location.hash='find';return}snId=p.id;snSel=null;
 const ns=snNodes(p),short=a=>keyLabel(ns.find(x=>x.id===a)).split(' ').slice(0,2).join(' ');
-$('#snHead').innerHTML=`<h1 tabindex="-1">${esc(p.univ)} ${esc(p.dept)}</h1><p class="small mute">${esc(p.no)} ${tg('견본')}</p><p style="margin:0">${p.kw.map(tg).join('')}</p>`;
+$('#snHead').innerHTML=`<h1 tabindex="-1">${esc(p.univ)} ${esc(p.dept)}</h1><p class="small mute">${esc(p.grade)} ${tg('견본')}</p><p style="margin:0">${p.kw.map(tg).join('')}</p>`;
 $('#snBody').innerHTML=`<h2>플로우</h2><ol class="flow">${ns.map(r=>`<li><span class="small mute">${r._g} ${esc(r.subject)}</span><b>${esc(r.title)}</b>${r.parent?`<span class="small mute">앞 탐구: ${esc([r.parent,...r.bases].map(short).join(', '))}</span>`:''}<span class="small">${esc(r.why)}</span></li>`).join('')}</ol>
 <h2>스토리</h2>${storyLock(p)}<h2>선배의 평</h2><p class="card">${esc(p.review)}</p><p class="small mute">플로우, 스토리, 평은 모두 화면 예시로 지어낸 글입니다. 실제 선배의 기록이 아닙니다.</p>`;
-drawSenior();const lk=$('#snLock');if(lk)lk.onclick=()=>payOpen(p,lk)};
+drawSenior();document.querySelectorAll('#snBody .nocopy').forEach(e=>{e.oncontextmenu=e.oncopy=ev=>ev.preventDefault()});const lk=$('#snLock');if(lk)lk.onclick=()=>payOpen(p,lk)};
 const meGet=()=>S.me||(S.me={fields:[],courses:[]});
 $('#wipeAll').onclick=e=>arm(e.currentTarget,'이 브라우저의 ENGRAM 기록을 모두 지웁니다. 되돌릴 수 없습니다. 서버에 저장된 기록은 지워지지 않습니다.','모두 지우기',()=>{try{[localStorage,sessionStorage].forEach(st=>Object.keys(st).filter(k=>/^tgieum\./.test(k)).forEach(k=>st.removeItem(k)));localStorage.setItem(KEY,JSON.stringify({reports:[],seedOff:true}));sessionStorage.setItem('engramWiped','1')}catch(e){}location.hash='';location.reload()}); /* 토큰(TOKK)도 tgieum.* 라 함께 지워짐 */
 {let w=null;try{w=sessionStorage.getItem('engramWiped');sessionStorage.removeItem('engramWiped')}catch(e){}if(w){const ks=Object.keys(localStorage).filter(k=>/^tgieum\./.test(k));console.assert(ks.length===1&&ks[0]===KEY&&JSON.parse(localStorage.getItem(KEY)).reports.length===0,'지우기 뒤 남은 키',ks);console.assert(!localStorage.getItem(TOKK),'토큰 남음');setTimeout(()=>toast('이 브라우저의 ENGRAM 기록을 모두 지웠습니다.'),0)}}
