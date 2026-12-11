@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://genius-club.org https://huggingface.co https://*.cdn.hf.co https://cdn.jsdelivr.net; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://genius-club.org; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <title>ENGRAM : Every Note Grows into a Research Atlas of Mind</title>
 <link rel="icon" type="image/svg+xml" id="fav">
 <meta name="description" content="고등학생이 자기 탐구보고서를 올리고 이전 탐구와 이어 심화해 가는 웹 앱. ENGRAM : Every Note Grows into a Research Atlas of Mind.">
@@ -625,7 +625,6 @@ main p,main li{text-wrap:pretty}main p{margin-bottom:clamp(var(--s3),1.1vw,var(-
 <div class="stcol" id="stL" hidden role="group" aria-label="기초 단계"></div><div class="stcol" id="stR" hidden role="group" aria-label="심화 단계"></div>
 <div id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetT" hidden><div class="grab" aria-hidden="true"><span></span></div><div class="sheet-h"><h2 id="sheetT" tabindex="-1"></h2><button type="button" class="btn ghost" id="sheetX">그래프</button></div><div id="sheetBody"></div></div>
 
-<script type="importmap">{"imports":{"@huggingface/transformers":"https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js"},"integrity":{"https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js":"sha384-xFDNfwR3J/vPYzGjMr1VSM8LHIcA+ii2Ha4x+6WAuISKpT9I0dxgF/mVQW+I0kSd"}}</script>
 <script src="convert.js"></script>
 <script src="classify.js"></script>
 <script>
@@ -1157,9 +1156,9 @@ let pending=null;
 /* 분야: 파일(기기 안에서 변환)·제목·질문·본문으로 자동 선택, 사용자가 빼거나 더함. 변환한 글은 분류에만 쓰고 저장하지 않음 */
 let fieldPick,convMd='',convSeq=0,bodyTimer,autoVals={}; /* autoVals: 지난번 파일에서 자동으로 채운 값 */
 /* 분야 후보(MLP): 파일을 올릴 때만 모델을 받음. 학생 글은 브라우저 안에서만 쓰고, 밖으로 나가는 요청은 모델·wasm 파일뿐 */
-let mlpP=null,mlpSeq=0;const mlpLoad=()=>mlpP||(mlpP=Promise.all([import('./engram.mjs'),fetch('models/field-mlp-v2.json').then(r=>{if(!r.ok)throw 0;return r.json()})]).catch(e=>{mlpP=null;throw e}));
-const mlpSuggest=async md=>{const box=$('#mlpBox'),my=++mlpSeq;box.hidden=false;box.innerHTML='<p class="small mute">분야 후보를 준비하는 중입니다. 처음 한 번만 1분 정도 걸립니다.</p><progress aria-label="분야 후보 준비"></progress>';
-try{const [m,model]=await mlpLoad(),top=(await m.classifyField(model,md)).slice(0,2);if(my!==mlpSeq)return;
+let mlpW=null,mlpSeq=0;const mlpAsk=md=>new Promise((ok,no)=>{try{mlpW??=new Worker('mlp-worker.js',{type:'module'})}catch(e){return no(e)}const id=++mlpSeq,f=e=>{if(e.data.id!==id)return;mlpW.removeEventListener('message',f);e.data.error?no(e.data.error):ok(e.data.top)};mlpW.addEventListener('message',f);mlpW.onerror=e=>{mlpW=null;no(e)};mlpW.postMessage({id,md})}); /* 계산은 워커에서(화면 안 멈춤). 요약은 연결하지 않음 */
+const mlpSuggest=async md=>{const box=$('#mlpBox');box.hidden=false;box.innerHTML='<p class="small mute">분야 후보를 준비하는 중입니다. 처음 한 번만 1분 정도 걸립니다.</p><progress aria-label="분야 후보 준비"></progress>';const my=mlpSeq+1;
+try{const top=await mlpAsk(md);if(my!==mlpSeq)return;
 box.innerHTML=`<p class="small mute">이 글의 분야 후보입니다. 맞으면 눌러서 고르십시오.</p><div class="row">${top.map(x=>`<button type="button" class="btn ghost" data-mf="${esc(x.field)}" aria-pressed="${fieldPick.value.includes(x.field)}">${esc(x.field)}</button>`).join('')}</div>`;
 box.querySelectorAll('[data-mf]').forEach(b=>b.onclick=()=>{const f=b.dataset.mf,v=fieldPick.value;fieldPick.set(v.includes(f)?v.filter(x=>x!==f):[...v,f]);box.querySelectorAll('[data-mf]').forEach(c=>c.setAttribute('aria-pressed',fieldPick.value.includes(c.dataset.mf)))});log('field_mlp_shown',{fields:top.map(x=>x.field)})}
 catch(e){if(my===mlpSeq){box.hidden=true;box.innerHTML=''}}}; /* 실패하면 직접 고르기만 남김 */
