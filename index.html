@@ -242,13 +242,7 @@ h1,h2,h3{font-weight:700;letter-spacing:-.02em}
 #sheet{padding:13% 12%}.sheet-h h2{-webkit-line-clamp:2}
 .dtabs{grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}.dtabs .btn{background:transparent!important;font-size:.6875rem;min-height:44px;padding:0 1px;color:var(--acc);white-space:normal;line-height:1.2}
 #mySvg g[data-id]{cursor:pointer}#mySvg g[data-id]:focus-visible text:first-of-type{text-decoration:underline}
-/* 상세는 전체 화면 */
-#sheet{inset:0!important;margin:0!important;width:100%!important;height:100%!important;max-height:none!important;border-radius:0!important;border:0!important;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)!important;text-align:left!important;justify-content:flex-start!important;background:var(--bg)}
-#sheet .sheet-h{flex-direction:row;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line)}#sheet .sheet-h h2{font-size:1.0625rem;-webkit-line-clamp:2}
-#sheetX{position:static!important;width:auto!important;height:auto!important;min-height:44px!important;min-width:0!important;clip-path:none!important;padding:0 4px!important;font-size:.9375rem!important;color:var(--acc)!important;order:-1;flex:none}#sheetX::before{content:"‹ "!important;font-size:1.125rem}
-#sheetBody{padding:14px 16px 32px!important;overflow-y:auto!important}#sheetBody p{font-size:.9375rem}
-.fnav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.fnav .btn{min-height:44px;font-size:.8125rem;padding:6px 12px;text-align:left}
-.dtabs{grid-template-columns:repeat(4,minmax(0,1fr))}.dtabs .btn{font-size:.8125rem!important}
+.fnav{display:none}
 #focusGo{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom));z-index:17;display:flex;flex-direction:column;align-items:center;gap:2px;max-width:min(80vw,420px);padding:10px 18px;border:1px solid var(--gold);border-radius:16px;background:var(--robe);color:var(--onrobe);font:inherit;cursor:pointer;touch-action:manipulation}#focusGo b{font-size:.875rem;text-align:center}#focusGo span{font-size:.75rem;color:var(--gold)}
 .starrow em{color:var(--ink)!important}.stcol .starrow{background:color-mix(in srgb,var(--bg) 80%,transparent)!important;border-radius:12px!important}
 .hgrid{display:grid;gap:12px;margin-top:12px}@media(min-width:900px){.hgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -717,7 +711,7 @@ t.onpointerup=t.onpointercancel=e=>{if(x0===null)return;const dx=e.clientX-x0;x0
 let sheetHost=null,sheetPh=null,sheetTrig=null,sheetOnClose=null;
 const sheetOpen=(title,el,trig,onClose)=>{const sh=$('#sheet'),bk=$('#sheetBack');if(sheetHost&&sheetHost!==el)sheetClose(true);
 $('#sheetT').textContent=title;if(sheetHost!==el){sheetPh=document.createComment('sheet');el.before(sheetPh);$('#sheetBody').append(el);sheetHost=el}sheetTrig=trig;sheetOnClose=onClose;
-$('#stL').hidden=$('#stR').hidden=$('#focusGo').hidden=true;
+$('#focusGo').hidden=true;
 if(!sh.hidden)return;sh.hidden=bk.hidden=false;document.body.style.overflow='hidden';
 const r=trig?.getBoundingClientRect();if(r)sh.style.transformOrigin=`${r.left+r.width/2}px 100%`; /* 누른 자리 쪽에서 올라오고 같은 길로 내려감 */
 sh.style.transform=RM()?'scale(1)':'scale(.94)';sh.style.opacity=0;bk.style.opacity=0;anim(sh,{transform:'scale(1)',opacity:1},RM()?120:260);anim(bk,{opacity:1},300);$('#sheetT').focus()};
@@ -840,9 +834,9 @@ const diag=r=>{const b=r.body||'';const items=[['탐구 질문이 있어요',!!r
 let showSample=false,myAuto=false,detTab='',detFor=null,focus=null;
 /* 노드를 한 번 누르면 그 노드로 확대하고 좌우 화살표(기초·심화 이름)를 띄움. 같은 노드를 한 번 더 누르거나 '자세히'를 누르면 전체 화면 */
 const gClick=id=>{if(focus===id||sel===id){sel=id}else{focus=id;sel=null}renderMy()};
-const setArrows=id=>{const r=byId(id),on=!!r&&!sel&&!$('#v-graph').hidden;$('#stL').hidden=$('#stR').hidden=$('#focusGo').hidden=!on;if(!on)return;
+const setArrows=id=>{const r=byId(id),on=!!r&&!$('#v-graph').hidden;$('#stL').hidden=$('#stR').hidden=!on;$('#focusGo').hidden=!on||!!sel;if(!on)return;
 const arw=(q,list,ch,l)=>{const c=$(q);c.innerHTML=list.length?list.map(t=>`<button type="button" class="starrow" data-to="${esc(t.id)}" aria-label="${l}: ${esc(t.title)}"><span aria-hidden="true">${ch}</span><em>${esc(t.title)}</em></button>`).join(''):'';
-c.querySelectorAll('[data-to]').forEach(b=>b.onclick=()=>{focus=b.dataset.to;renderMy();$(`${q} button`)?.focus()})};
+c.querySelectorAll('[data-to]').forEach(b=>b.onclick=()=>{if(sel)sel=b.dataset.to;focus=b.dataset.to;renderMy();$(`${q} button`)?.focus()})};
 arw('#stL',basesOf(r),'‹','기초');arw('#stR',deepsOf(r),'›','심화');$('#focusGo').innerHTML=`<b>${esc(r.title)}</b><span>자세히 보기 ›</span>`};
 /* 그래프 확대: 고른 노드가 보이는 칸 가운데로 오도록 옮기며 키움. 현재 값에서 시작해 중간에 바꿔도 이어짐 */
 const zoomTo=id=>{const svg=$('#mySvg'),fig=$('#myFig'),c=id&&svg.querySelector(`g[data-id="${CSS.escape(id)}"]`);svg.style.transformOrigin='0 0';
@@ -881,7 +875,7 @@ if(myAuto&&!byId(sel)&&S.reports.length)sel=S.reports.reduce((m,r)=>r.created>m.
 $('#myStat').innerHTML=myStatus(S.reports);
 drawTree($('#mySvg'),S.reports,{sel:sel||focus,fresh,bands:true,click:gClick});
 const r=byId(sel),host=$('#myDetailHost');host.innerHTML=r&&isPhone()?'<div id="detail"></div>':''; /* 휴대폰: 노드 펼침은 바텀 시트로 */
-setArrows(sel?null:focus);zoomTo(sel||focus);
+setArrows(sel||focus);zoomTo(sel||focus);
 if(!r){if(sheetHost===host)sheetClose();return}
 const d=diag(r);const ok=d.filter(x=>x[1]).length;
 let nc=r.status==='done'?nextCands(r):[];
