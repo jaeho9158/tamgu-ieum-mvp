@@ -308,6 +308,8 @@ main p,main li{text-wrap:pretty}main p{margin-bottom:clamp(10px,1.1vw,16px)}
 #v-new .note,#step1>p{max-width:760px}#upSubjBox .chips{flex-wrap:wrap;overflow:visible}
 @media(min-width:1100px){#v-new,#v-profile,#v-column{margin-inline:0}}
 /* 칼럼 피드 */
+.ftabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:8px 0 0;max-width:600px}.ftabs button{flex:1;min-height:44px;background:none;border:0;border-bottom:2px solid transparent;font:inherit;font-size:.875rem;color:var(--mute);cursor:pointer}.ftabs button[aria-pressed=true]{color:var(--ink);font-weight:700;border-bottom-color:var(--acc)}
+.post summary{list-style:none;cursor:pointer}.post summary::-webkit-details-marker{display:none}.plead{display:block;color:var(--mute);font-size:.9375rem}.post details[open] .plead{display:none}.post details[open] summary{margin-bottom:6px}.psave{margin-top:6px;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:none;font:inherit;font-size:.8125rem;color:var(--mute);cursor:pointer}.psave[aria-pressed=true]{color:var(--acc);border-color:var(--acc)}.feed{margin-top:0}.post:first-child{border-radius:0}
 .feed{max-width:600px;display:grid}.post{background:var(--card);border-bottom:1px solid var(--line);padding:18px 18px 16px}.post:first-child{border-radius:16px 16px 0 0}.post:last-child{border-radius:0 0 16px 16px;border-bottom:0}.post header{display:flex;gap:10px;align-items:center;margin-bottom:10px}.post header>span:last-child{display:grid;line-height:1.3}.av{width:36px;height:36px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--robe);color:var(--gold);font-family:var(--serif);font-weight:700}.post h3{margin:0 0 6px;font-size:1.0625rem;line-height:1.45}.post p{margin:0 0 8px}.psteps{margin:0 0 8px;padding-left:20px}.psteps li{margin:2px 0}.ptags{color:var(--acc);margin:0}
 @media(max-width:420px){.unslots{grid-template-columns:1fr}.unslot{min-height:0}.unslot.empty{padding:10px}}
 .sncard{display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none;margin:0 0 12px;background:var(--card);border-radius:16px;padding:18px}.sninfo{display:grid;gap:4px;flex:1;min-width:0}.sncard .tag{margin-bottom:0}
@@ -377,11 +379,12 @@ main p,main li{text-wrap:pretty}main p{margin-bottom:clamp(10px,1.1vw,16px)}
 </section>
 
 <!-- 칼럼 -->
-<!-- TODO(UX): 칼럼을 트위터 같은 피드형으로. 상단 탭(전체·막힐 때·이어 가기·저장), 글은 한 줄로 흐르고 제자리에서 펼침, 좋아요·팔로워 수는 없음, 글쓰기는 운영자만. 먼저 채울 랩노트 4개: 표본이 3개일 때 결론 쓰기 / 한계 칸(무엇이→영향→다음엔) / 2주 실험 일정 / 출처 적기. -->
 <section id="v-column" hidden>
 <h1 tabindex="-1">칼럼</h1>
 <p class="small mute">모든 글은 화면 예시로 만든 견본이에요. 실제 작가나 통계가 아니에요.</p>
+<nav class="ftabs" id="feedTabs" aria-label="칼럼 분류"><button type="button" data-f="all">전체</button><button type="button" data-f="stuck">막힐 때</button><button type="button" data-f="next">이어 가기</button><button type="button" data-f="saved">저장</button></nav>
 <div id="feed" class="feed"></div>
+<p class="small mute">글은 운영자만 써요.</p>
 </section>
 
 <!-- 내 탐구 -->
@@ -667,7 +670,7 @@ const LIB=[
    이름·학교·가격·별점·논문 인용 필드는 일부러 두지 않음 */
 const LABNOTES=[
 {id:'l1',title:'표본이 3명일 때 결론 쓰는 법',lex:['통계'],kind:'method',steps:['결론의 범위를 잰 사람 수로 좁혀 적기','평균과 함께 가장 큰 값과 작은 값 적기','한계 칸에 표본 수 적기','다음 탐구에서 늘릴 인원 정하기']},
-{id:'l2',title:'한계 칸에 무엇을 적을까',lex:['온도','반응속도'],kind:'method',steps:['잰 횟수와 도구 적기','통제하지 못한 조건 한 가지 적기','그 조건이 결과를 어느 쪽으로 바꿨을지 적기','남은 궁금증 한 줄로 잇기']},
+{id:'l2',title:'한계 칸: 무엇이 → 영향 → 다음엔',lex:['온도','반응속도'],kind:'method',steps:['잰 횟수와 도구 적기','통제하지 못한 조건 한 가지 적기','그 조건이 결과를 어느 쪽으로 바꿨을지 적기','남은 궁금증 한 줄로 잇기']},
 {id:'l3',title:'2주 안에 끝내는 실험 일정',lex:['효소'],kind:'method',steps:['첫 3일: 질문과 변인 정하기','4~8일: 예비 실험 한 번, 본 실험 두 번','9~12일: 표와 그래프 만들기','마지막 이틀: 한계와 다음 질문 적기']},
 {id:'l4',title:'가져온 값의 출처 적는 법',lex:['약물동태','지수함수'],kind:'method',steps:['자료 이름과 쪽수 적기','값이 자료마다 다르면 범위로 적기','내가 잰 값과 가져온 값을 표에서 구분하기']}];
 const QNA=[
@@ -1080,9 +1083,15 @@ const CR=[{id:'c1',who:'뇌신경과학 전공 작가 (견본)',title:'카페인
 {id:'c3',who:'화학 전공 작가 (견본)',title:'효소 실험을 수식으로 바꾸는 법',tags:['화학','반응속도'],lex:['효소','반응속도'],kind:'method',steps:['초기 속도 측정 설계','미카엘리스-멘텐 식 맞추기','Km 값의 의미 해석','남은 질문: 억제제를 넣으면?']}];
 /* 칼럼: SNS 피드처럼 글쓴이·본문·태그를 한 줄로 이어 보여 줌. 모두 견본 */
 const COLS=[{"t":"탐구는 보통 어떤 순서로 깊어질까","b":"현상을 측정하는 탐구에서 시작해, 그 현상을 설명하는 기전으로 내려가고, 마지막에 수식이나 모델로 정리하는 흐름을 자주 볼 수 있어요. 이 순서가 정답은 아니에요. 내 질문이 어느 단계에 있는지 보는 데만 써 주세요."},{"t":"다른 과목과 이어 볼 때","b":"한 과목에서 나온 질문을 다른 과목의 도구로 풀어 보면 탐구가 넓어져요. 예를 들어 생명과학 실험에서 나온 변화를 수학의 함수로 옮겨 보는 식이에요. 억지로 섞기보다 질문이 자연스럽게 요구할 때 이어 주세요."}];
-const post=(who,kind,title,body,tags)=>`<article class="post"><header><span class="av" aria-hidden="true">${esc(who[0])}</span><span><b>${esc(who)}</b><span class="small mute">${kind} · 견본</span></span></header><h3>${esc(title)}</h3>${body}${tags.length?`<p class="small ptags">${tags.map(t=>'#'+esc(t)).join(' ')}</p>`:''}</article>`;
+/* 칼럼 피드(트위터식): 위 탭으로 거르고, 글은 한 줄로 흐르며 누르면 제자리에서 펼침. 좋아요·팔로워 수 없음 */
+let feedF='all';
+const POSTS=()=>[...LABNOTES.map(c=>({id:c.id,f:'stuck',who:'랩노트',kind:'막힐 때',title:c.title,lead:c.steps[0],body:steps(c.steps),tags:c.lex})),...COLS.map((c,i)=>({id:'d'+i,f:'next',who:'운영자',kind:'이어 가기',title:c.t,lead:c.b.split('. ')[0]+'.',body:`<p>${esc(c.b)}</p>`,tags:[]})),...CR.map(c=>({id:c.id,f:'next',who:c.who.replace(/ \(견본\)$/,''),kind:'이어 가기',title:c.title,lead:c.steps[0],body:steps(c.steps),tags:c.tags}))];
+const post=p=>{const sv=(S.savedPosts||[]).includes(p.id);return `<article class="post"><header><span class="av" aria-hidden="true">${esc(p.who[0])}</span><span><b>${esc(p.who)}</b><span class="small mute">${p.kind} · 견본</span></span></header><details><summary><h3>${esc(p.title)}</h3><span class="plead">${esc(p.lead)}</span></summary>${p.body}</details>${p.tags.length?`<p class="small ptags">${p.tags.map(t=>'#'+esc(t)).join(' ')}</p>`:''}<button type="button" class="psave" data-sv="${p.id}" aria-pressed="${sv}">${sv?'저장함':'저장'}</button></article>`};
 const steps=a=>`<ol class="psteps">${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`;
-const renderCr=()=>{$('#feed').innerHTML=[...COLS.map(c=>post('운영자','데이터 칼럼',c.t,`<p>${esc(c.b)}</p>`,[])),...CR.map(c=>post(c.who.replace(/ \(견본\)$/,''),'크리에이터 노트',c.title,steps(c.steps),c.tags)),...LABNOTES.map(c=>post('랩노트','탐구 실전 노트',c.title,steps(c.steps),c.lex))].join('');log('column_viewed',{})};
+const renderCr=()=>{const sv=S.savedPosts||[],ps=POSTS().filter(p=>feedF==='all'||(feedF==='saved'?sv.includes(p.id):p.f===feedF));
+document.querySelectorAll('#feedTabs [data-f]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.f===feedF);b.onclick=()=>{feedF=b.dataset.f;renderCr()}});
+$('#feed').innerHTML=ps.map(post).join('')||'<p class="mute" style="padding:18px">저장한 글이 없어요. 글 아래 저장을 누르면 여기에 모여요.</p>';
+$('#feed').querySelectorAll('[data-sv]').forEach(b=>b.onclick=()=>{const id=b.dataset.sv,l=S.savedPosts=S.savedPosts||[],k=l.indexOf(id);k<0?l.push(id):l.splice(k,1);log('column_saved',{post_id:id,on:k<0});save();renderCr()})};
 const NOTES=[...CR,...LABNOTES];
 renderCr();
 
