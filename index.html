@@ -340,6 +340,19 @@ main p,main li{text-wrap:pretty}main p{margin-bottom:clamp(var(--s3),1.1vw,var(-
 .stat h3{font-size:1rem;margin:var(--s5) 0 var(--s2)}.statu{margin:0;padding-left:var(--s5)}.statu li{margin:0 0 var(--s1)}
 .lockl{display:flex;align-items:center;gap:var(--s1);color:var(--mute);margin:0 0 var(--s2)}#snLock{gap:var(--s1)}
 .findf{margin:var(--s3) 0 var(--s2);max-width:none}.findf input{width:100%;max-width:none}#findChips{gap:var(--s2);margin-top:var(--s2)}#findChips:empty{display:none}.fh{font-size:1.0625rem;margin:var(--s5) 0 var(--s2)}
+/* 자세히 재구성: 머리줄은 '‹ 뒤로'만, 본문 h1·메타·흐름·질문 인용 */
+#sheet.full .sheet-h h2{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#sheet.full .dicon{display:none}#sheet.full #sheetX::before{content:none!important}#sheet.full #sheetX{font-size:.9375rem!important;color:var(--ink);transform:none!important}
+.dh1{font:700 clamp(1.5rem,3.2vw,2.125rem)/1.25 var(--serif);letter-spacing:-.02em;margin:var(--s2) 0 var(--s2);text-wrap:balance}
+.dmeta{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s1);font-size:.9375rem;color:var(--mute);margin:0 0 var(--s3)}.dmeta .sicon{color:var(--acc)}
+.dflow{font-size:.9375rem;margin:0 0 var(--s2);color:var(--ink)}.dlink{font:inherit;color:var(--acc);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px;min-height:auto}.dnext{color:var(--mute)}
+.dprevq{font-size:.875rem;color:var(--mute);margin:0 0 var(--s4)}
+.dq{font:600 clamp(1.25rem,2.4vw,1.5rem)/1.45 var(--serif);margin:var(--s4) 0 var(--s4);padding:0;color:var(--ink)}
+.dbody{font-size:1rem;line-height:1.8;margin:0 0 var(--s3);white-space:pre-line}
+#sheet.full .dsec h3+*{margin-top:var(--s3)}#sheet.full .dsec{gap:0}
+.dslots{list-style:none;margin:var(--s3) 0 0;padding:0;display:grid;gap:var(--s2)}.dslots b{font-weight:600}.dmiss{margin:var(--s3) 0 0}
+.dlab{display:grid;gap:var(--s1);margin:var(--s3) 0 0;font-size:.9375rem}.drow{display:flex;align-items:center;gap:var(--s2)}.drow input{flex:1}.dsaved{font-size:.8125rem;color:var(--mute);white-space:nowrap}
+.dmore{margin:var(--s3) 0 0}.dmore summary{font-size:.9375rem;color:var(--mute);cursor:pointer}#pfSave{margin-top:var(--s4)}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -798,7 +811,7 @@ sh.style.transform=RM()?'scale(1)':'scale(.94)';sh.style.opacity=0;bk.style.opac
 const sheetClose=(now=false)=>{const sh=$('#sheet'),bk=$('#sheetBack');if(sh.hidden||sh.dataset.closing)return;const done=()=>{if(!now&&!sh.dataset.closing)return;delete sh.dataset.closing;sh.hidden=bk.hidden=true;$('#stL').hidden=$('#stR').hidden=true;document.body.style.overflow='';if(sheetPh){sheetPh.replaceWith(sheetHost);sheetPh=null}const h=sheetHost;sheetHost=null;const cb=sheetOnClose;sheetOnClose=null;cb&&cb(h);sheetTrig?.isConnected&&sheetTrig.focus()};
 if(now)return done();sh.dataset.closing=1;anim(bk,{opacity:0},220);anim(sh,RM()?{transform:'scale(1)',opacity:0}:{transform:'scale(.94)',opacity:0},RM()?120:200).finished.then(done,()=>{})};
 {const sh=$('#sheet'),bk=$('#sheetBack');let y0=null,yl=0,tl=0,v=0,dragging=false;
-$('#sheetX').onclick=()=>{if($('#sheet').classList.contains('full')){detFull=false;renderMy()}else sheetClose()};bk.onclick=()=>sheetClose();
+$('#sheetX').onclick=()=>{if($('#sheet').classList.contains('full')){if(history.state?.det)history.back();else{detFull=false;renderMy()}}else sheetClose()};bk.onclick=()=>sheetClose();
 document.addEventListener('keydown',e=>{if(sh.hidden)return;if(e.key==='Escape'){e.preventDefault();sheetClose()}if(e.key==='Tab'){const f=[...document.querySelectorAll('#stL:not([hidden]) button,#stR:not([hidden]) button'),...sh.querySelectorAll('a[href],button:not([disabled]),input,select,textarea,summary,[tabindex="0"]')].filter(x=>x.offsetParent);if(!f.length)return;const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}});
 sh.addEventListener('pointerdown',e=>{return; /* 가운데 창이라 끌어 닫기는 쓰지 않음(바깥 누르기·Esc·닫기로 닫음) */const body=$('#sheetBody');if(!e.target.closest('.grab,.sheet-h')&&body.scrollTop>0)return;if(e.target.closest('input,textarea,select,button,a,summary'))return;sh.getAnimations().forEach(a=>{a.commitStyles?.();a.cancel()});
 const m=new DOMMatrix(curT(sh));y0=e.clientY-m.m42;yl=e.clientY;tl=e.timeStamp;v=0;dragging=true;sh.setPointerCapture(e.pointerId)});
@@ -935,7 +948,7 @@ let zSave=null,pendingFocus=null;
 const zoomOpen=id=>{if(!zSave){zSave={y:scrollY,el:document.activeElement};history.pushState({z:1},'')}focus=sel=id;fresh=null;renderMy()};
 const zoomEnd=()=>{if(!zSave&&!focus&&!sel)return;const z=zSave;zSave=null;focus=null;sel=null;detFull=false;$('#sheet').classList.remove('full');renderMy();if(z){scrollTo(0,z.y);z.el?.focus?.({preventScroll:true})}};
 const zoomClose=()=>{if(history.state?.z)history.back();else zoomEnd()};
-addEventListener('popstate',()=>{if(zSave||focus)zoomEnd()});
+addEventListener('popstate',()=>{if(detFull&&!history.state?.det){detFull=false;renderMy();$('#sheetT').focus();return}if(history.state?.z)return;if(zSave||focus)zoomEnd()}); /* 자세히에서 뒤로 = 동그라미 창 */
 const gClick=id=>zoomOpen(id); /* 한 번 누르면 그 노드로 확대하면서 바로 동그라미 창 */
 const sideArrows=(bases,deeps,go)=>{const arw=(q,list,ch,l)=>{const c=$(q);c.hidden=false;c.innerHTML=list.map(t=>`<button type="button" class="starrow" data-to="${esc(t.id)}" aria-label="${l}: ${esc(t.title)}"><span aria-hidden="true">${ch}</span><em>${esc(keyLabel(t).split(' ').slice(0,2).join(' '))}</em></button>`).join('');
 c.querySelectorAll('[data-to]').forEach(b=>b.onclick=()=>{go(b.dataset.to);$(`${q} button`)?.focus()})};
@@ -1002,6 +1015,27 @@ const acts=recent.slice(0,3).map(r=>[r.acts?.[0]||r.title,r]), /* 활동을 안 
 return `${tgts().length?`<div class="card hcard"><h2>목표 대학</h2><ol class="tglist">${tgts().map((t,k)=>`<li><span class="tag">${k+1}지망</span> <b>${esc(t.univ)}</b> ${esc(t.dept)}</li>`).join('')}</ol>${u&&!u.nodata&&mine.length?`<p class="small" style="margin:6px 0 0"><span class="mute">1지망 기준 아직 안 다룬 권장 과목</span> ${gaps.length?gaps.map(g=>esc(g.item)).join(', '):'없습니다'}</p>`:''}<a class="small" href="#settings">목표 바꾸기 ›</a></div>`:''}
 ${recent.length?`<div class="card hcard"><h2>최근 탐구</h2><ul class="hl">${recent.slice(0,4).map(r=>hRow(r,r.q||r.title)).join('')}</ul>${iq?`<p class="small mute" style="margin:6px 0 0">면접 예상 질문 ${iq}개를 메모에 적어 두었습니다.</p>`:''}</div>`:''}`};
 $('#myHome').onclick=e=>{const b=e.target.closest('[data-open]');if(!b)return;zoomOpen(b.dataset.open)};
+/* 자세히(전체 화면): 상자 없이 크기·여백·글꼴로만. 칸 판정 문장은 diag와 같은 규칙으로 본문에서 찾은 것만 인용 */
+const SLOT_RE={가설:/가설|예상|것이다|것 같다|라고 생각/,방법:/측정|쟀|실험|모델|조사|설문|분석|비교/,결과:/\d|결과|나타났|높았|낮았|많았/,성찰:/한계|부족|오차|궁금|다음|아쉬/};
+let memoSaved=null;
+const cutS=(t,n=46)=>t.length>n?t.slice(0,n-1)+'…':t;
+const detPage=(r,d,nc,pf,pr)=>{const ss=sents(r.body||''),meta=[GRADE(r),r.subject,r.unit,fmtD(r.created)].filter(Boolean),qq=r.q||ss.find(x=>/[?？]$/.test(x))||'',nextT=(pf.next||'').trim();
+const used=new Set(),found=d.filter(x=>x[1]).map(([k])=>{const t=k==='질문'?r.q||'':ss.find(x=>SLOT_RE[k]?.test(x)&&!used.has(x))||ss.find(x=>SLOT_RE[k]?.test(x))||'';used.add(t);return [k,t]}),miss=d.filter(x=>!x[1]).map(x=>x[0]);
+const can=r.sample?[]:shown().filter(x=>x.id!==r.id&&!basesOf(r).includes(x)&&!deepsOf(r).includes(x)),sv=memoSaved&&memoSaved.id===r.id&&Date.now()-memoSaved.t<60000;
+return `<h1 class="dh1" tabindex="-1">${esc(r.title)}</h1>
+<p class="dmeta">${subjIcon(r.subject,16)} ${meta.map(esc).join(' · ')}</p>
+<p class="dflow">${pr?`<button type="button" class="dlink" data-go="${esc(pr.id)}">${esc(pr.title)}</button> <span aria-hidden="true">←</span> `:''}<b>지금</b> <span aria-hidden="true">→</span> <button type="button" class="dlink dnext" id="dNext">${esc(nextT||'다음 탐구 이어 올리기')}</button></p>
+${pr&&pr.q?`<p class="dprevq">${esc(GRADE(pr))} 때 이렇게 물었습니다: ‘${esc(pr.q)}’</p>`:''}
+${qq?`<blockquote class="dq">${esc(qq)}</blockquote>`:''}
+${r.body?`<p class="dbody">${esc(r.body)}</p>`:''}${r.acts?.length?`<p class="small mute">${r.sample?'예시 활동':'내가 적은 활동'}: ${r.acts.map(esc).join(', ')}</p>`:''}${r.file?`<p class="small mute">올린 파일: ${esc(r.file)} 파일</p>`:''}
+<section class="dsec"><h3>채운 칸</h3>${found.length?`<ul class="dslots">${found.map(([k,t])=>`<li><b>${k}</b>${t?` — ‘${esc(cutS(t))}’`:''}</li>`).join('')}</ul>`:''}${miss.length?`<p class="dmiss">아직 글에 없는 칸: ${miss.join(', ')}</p>`:''}<p class="small mute" style="margin:var(--s1) 0 0">글에 들어간 낱말만 보고 표시합니다. 평가가 아닙니다.</p></section>
+${r.sample?'':`<section class="dsec"><h3>포트폴리오 메모</h3><p class="dmeta" style="margin:0">내가 직접 적는 칸입니다. 이 브라우저에만 저장됩니다.</p>
+<label class="dlab">다음에 궁금한 것<span class="drow"><input id="pfNext" maxlength="60" value="${esc(pf.next||'')}">${sv?'<span class="dsaved" role="status">저장됨 · 방금</span>':''}</span></label>
+<details class="dmore"><summary>더 적기</summary>${pr?`<div class="seg" role="radiogroup" aria-label="이전 탐구와의 관계">${Object.entries(REL).map(([k,l])=>`<label class="row"><input type="radio" name="pfRel" value="${k}" ${r.rel===k?'checked':''}> ${l}</label>`).join('')}</div><label class="dlab">연결 이유<input id="pfWhy" maxlength="60" value="${esc(r.why||'')}"></label>`:''}
+<label class="dlab">면접 예상 질문 (한 줄에 하나)<textarea id="pfQs" style="min-height:64px">${esc(pf.qs||'')}</textarea></label>
+${can.length?`<label class="dlab">기초 탐구 더 잇기<select id="addBase"><option value="">고르지 않음</option>${can.map(x=>`<option value="${esc(x.id)}">${esc(x.title)}</option>`).join('')}</select></label>`:''}</details>
+<button type="button" class="btn acc" id="pfSave">메모 저장</button></section>`}
+${nc.length?`<section class="dsec"><h3>이어 갈 다음 탐구</h3>${nc.map((c,i)=>`<div class="nxr"><div><span class="small mute">${esc(c.x.subj)}</span><br><b class="small">${esc(c.x.title)}</b></div><div class="row" style="flex-wrap:nowrap"><button class="btn" data-start="${esc(c.x.id)}" data-rank="${i+1}">시작</button><button class="btn ghost" data-save="${esc(c.x.id)}" data-rank="${i+1}">${(S.saved||[]).includes(c.x.id)?'찜함':'찜'}</button></div></div>`).join('')}</section>`:''}`};
 const renderMy=()=>{const mine=S.reports.filter(r=>!r.sample);$('#myHome').innerHTML=homeSum();
 $('#myHint').textContent=mine.length?'기록은 이 브라우저에만 저장됩니다.':'지금은 예시를 보여 주고 있습니다. 오른쪽 위에서 보고서를 올리면 내 기록으로 바뀝니다.';
 $('#myStat').innerHTML=myStatus(shown());
@@ -1023,16 +1057,17 @@ memo:()=>`${byId(r.parent)?`<div class="seg" role="radiogroup" aria-label="이�
 ${(()=>{const can=shown().filter(x=>x.id!==r.id&&!basesOf(r).includes(x)&&!deepsOf(r).includes(x));return can.length?`<label>기초 탐구 더 잇기 (여러 탐구에서 나왔다면)<span class="row" style="flex-wrap:nowrap"><select id="addBase"><option value="">고르지 않음</option>${can.map(x=>`<option value="${esc(x.id)}">${esc(x.title)}</option>`).join('')}</select></span></label>`:''})()}
 <button type="button" class="btn acc" id="pfSave" style="width:100%;justify-content:center">메모 저장</button><p class="small mute" style="margin:4px 0 0">내가 직접 적는 칸입니다. 이 브라우저에만 저장됩니다.</p>`,
 next:()=>`${nc.map((c,i)=>`<div class="nxr"><div><span class="small mute">${esc(c.x.subj)}</span><br><b class="small">${esc(c.x.title)}</b></div><div class="row" style="flex-wrap:nowrap"><button class="btn" data-start="${esc(c.x.id)}" data-rank="${i+1}">시작</button><button class="btn ghost" data-save="${esc(c.x.id)}" data-rank="${i+1}">${S.saved.includes(c.x.id)?'찜함':'찜'}</button></div></div>`).join('')}`};
-$('#detail').innerHTML=`<span class="dicon">${subjIcon(r.subject,40)}</span><p class="small mute" style="margin:0">${GRADE(r)} ${esc(r.subject)}${r.rel?`, ${esc(REL[r.rel])}`:''} · 채운 칸 ${ok}/${d.length}</p>
+$('#detail').innerHTML=detFull?detPage(r,d,nc,pf,pr):`<span class="dicon">${subjIcon(r.subject,40)}</span><p class="small mute" style="margin:0">${GRADE(r)} ${esc(r.subject)}${r.rel?`, ${esc(REL[r.rel])}`:''} · 채운 칸 ${ok}/${d.length}</p>
 ${r.q?`<p class="clamp2" style="margin:6px 0 0">${esc(r.q)}</p>`:''}
 ${detFull?`${TABS2.map(([k,l])=>`<section class="dsec"><h3>${k==='body'?'보고서':k==='chk'?`채운 칸 ${ok}/${d.length}`:k==='memo'?'포트폴리오 메모':'이어 갈 다음 탐구'}</h3>${panel[k]()}</section>`).join('')}`:`<button type="button" class="btn acc" id="dGo">자세히 보기</button>`}
 <div class="fnav">${basesOf(r).map(t=>`<button type="button" class="btn ghost" data-go="${esc(t.id)}">‹ 기초: ${esc(t.title)}</button>`).join('')}${deepsOf(r).map(t=>`<button type="button" class="btn ghost" data-go="${esc(t.id)}">심화: ${esc(t.title)} ›</button>`).join('')}</div>`;
-const dg=$('#dGo');if(dg)dg.onclick=()=>{detFull=true;renderMy();$('#sheetT').focus()}; /* 동그라미 창 → 전체 화면 자세히(보고서·체크·메모·다음 탐구를 한 번에) */
-$('#sheet').classList.toggle('full',detFull);$('#sheetX').textContent=detFull?'동그라미로':'닫기';setArrows(sel||focus);
+const dg=$('#dGo');if(dg)dg.onclick=()=>{detFull=true;history.pushState({...(history.state||{}),det:1},'');renderMy();$('.dh1')?.focus()};
+const dn=$('#dNext');if(dn)dn.onclick=()=>{const t=(r.pf?.next||'').trim();detFull=false;sheetClose(true);zSave=null;focus=sel=null;location.hash='new';setTimeout(()=>{if(t&&f.q){f.q.value=t;f.q.focus()}},60)}; /* 다음 자리 → 올리기, '다음에 궁금한 것'을 질문 칸에 */ /* 동그라미 창 → 전체 화면 자세히(보고서·체크·메모·다음 탐구를 한 번에) */
+$('#sheet').classList.toggle('full',detFull);$('#sheetX').textContent=detFull?'‹ 뒤로':'닫기';$('#sheetX').setAttribute('aria-label',detFull?'뒤로':'닫기');setArrows(sel||focus);
 $('#detail').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{sel=b.dataset.go;renderMy();if(isPhone())$('#sheetT').focus();else $(`[data-node="${CSS.escape(sel)}"]`)?.focus()});
-const ps=$('#pfSave');if(ps)ps.onclick=()=>{const nb=$('#addBase')?.value;if(nb){if(!r.parent)r.parent=nb;else r.bases=[...(r.bases||[]),nb];log('base_added',{report_id:r.id,base_id:nb})}const rel=$('#detail [name=pfRel]:checked')?.value,why=$('#pfWhy')?.value.trim(),next=$('#pfNext').value.trim(),qs=$('#pfQs').value.trim();
+const ps=$('#pfSave');if(ps)ps.onclick=()=>{const nb=$('#addBase')?.value;if(nb){if(!r.parent)r.parent=nb;else r.bases=[...(r.bases||[]),nb];log('base_added',{report_id:r.id,base_id:nb})}const rel=$('#detail [name=pfRel]:checked')?.value,why=$('#pfWhy')?.value.trim(),next=$('#pfNext').value.trim(),qs=($('#pfQs')?.value||'').trim();
 if(rel)r.rel=rel;if(why!==undefined)r.why=why;r.pf={next,qs};log('portfolio_saved',{report_id:r.id,rel:r.rel||null,has_why:!!r.why,has_next:!!next,q_n:qs?qs.split('\n').filter(Boolean).length:0}); /* 적은 글은 로그에 남기지 않음 */
-renderMy();toast('메모를 저장했습니다','ok')};
+const okSave=save();memoSaved=okSave?{id:r.id,t:Date.now()}:null;renderMy();if(okSave)$('#pfNext')?.focus()}; /* 실패 때는 save()의 기존 실패 토스트 */
 if(isPhone())sheetOpen(r.title,host,$('#focusGo'),zoomClose);
 $('#detail').querySelectorAll('[data-save]').forEach(b=>b.onclick=()=>{const id=b.dataset.save;if(!S.saved.includes(id)){S.saved.push(id);log('topic_saved',{report_id:r.id,topic_id:id,rank:+b.dataset.rank})}b.textContent='찜함';toast('찜했습니다','ok')});
 $('#detail').querySelectorAll('[data-start]').forEach(b=>b.onclick=()=>{const t=LIB.find(x=>x.id===b.dataset.start);const nr={id:'r'+Date.now().toString(36),title:t.title,subject:t.subj,unit:'',term:r.term,tpl:'exp',q:'',body:'',acts:[],parent:r.id,created:new Date().toISOString(),status:'plan'};
