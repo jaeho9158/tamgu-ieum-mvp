@@ -627,7 +627,7 @@ const $=s=>document.querySelector(s);
 const safeUrl=u=>/^https:\/\//.test(String(u))?String(u):'#';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* 지니어스 클럽 서버 API 자리 (기획-상세 6-1). 앱은 Supabase 키를 갖지 않고 이 서버만 부름.
-   shortcut: API_BASE가 비어 있으면 모두 null을 돌려주고 localStorage만 씀. 서버가 생기면 주소를 넣고 CSP connect-src에 그 주소를 추가 */
+   API_BASE를 비우면 모든 요청이 null을 돌려주고 localStorage만 씀. 주소를 바꾸면 CSP connect-src도 같이 바꿀 것 */
 const API_BASE='https://genius-club.org/api';
 /* 로그인 방식 B: 엔그램 전용 토큰. 연결 화면에서 #engram_token=…&state=…&expires=… 로 돌아옴. state가 맞을 때만 받고 #은 바로 지움 */
 const TOKK='tgieum.engramToken',STK='tgieum.engramState'; /* tgieum.* 라서 '이 기기 기록 모두 지우기'에 같이 지워짐 */
@@ -636,7 +636,7 @@ if(st&&h.get('state')===st&&/^[A-Za-z0-9_-]{32,256}$/.test(t))localStorage.setIt
 const tokDel=()=>{try{localStorage.removeItem(TOKK)}catch(e){}};
 const tokGet=()=>{try{const o=JSON.parse(localStorage.getItem(TOKK)||'null');if(o&&o.t&&Date.parse(o.exp)>Date.now())return o.t;localStorage.removeItem(TOKK)}catch(e){}return null};
 /* 같은 탭에서 이동(새 탭 금지). 가입은 가입 → 로그인 → 연결 화면 순으로 돌아옴 */ const engramConnect=(signup=false)=>{const st=crypto.randomUUID();try{sessionStorage.setItem(STK,st)}catch(e){}const c='/engram/connect?state='+encodeURIComponent(st);location.assign('https://genius-club.org'+(signup?'/auth/signup?callbackUrl='+encodeURIComponent(c):c))};
-// shortcut: 저장은 아직 API로 보내지 않음(서버 배포 전·카드 형식 미정). 연결·해제와 요청 헤더만 준비
+// shortcut: 탐구 카드 저장은 아직 API로 보내지 않음(카드 형식 미정). 토큰·열람만 서버를 씀, 카드 서버 저장을 만들 때 교체
 const api=(path,method='GET',body)=>{const t=tokGet();if(!API_BASE||!t)return Promise.resolve(null);const hd={Authorization:'Bearer '+t};if(body)hd['Content-Type']='application/json';
 return fetch(API_BASE+path,{method,headers:hd,body:body?JSON.stringify(body):undefined}).then(r=>{if(r.status===401){tokDel();acctPaint();return Promise.reject('auth_required')}return r.ok?(r.status===204?true:r.json()):Promise.reject(r.status)})};
 const API={cards:()=>api('/engram/cards'),saveCard:c=>api('/engram/cards','POST',c),updateCard:c=>api('/engram/cards/'+encodeURIComponent(c.id),'PUT',c),deleteCard:id=>api('/engram/cards/'+encodeURIComponent(id),'DELETE'),profile:()=>api('/engram/profile'),saveProfile:p=>api('/engram/profile','PUT',p),event:e=>api('/engram/events','POST',e),deleteAll:()=>api('/engram/me','DELETE'),original:id=>api('/engram/originals/'+encodeURIComponent(id)),tokens:()=>api('/engram/tokens'),unlocks:()=>api('/engram/unlocks'),unlock:id=>api('/engram/unlock','POST',{senior_id:id}),logout:()=>api('/engram/token','DELETE')};
