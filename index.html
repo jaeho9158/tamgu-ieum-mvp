@@ -478,9 +478,9 @@ svg g[data-id]:focus{outline:none}svg g[data-id]:focus-visible text{fill:var(--a
 <!-- 올리기 -->
 <section id="v-new" hidden>
 <a href="#my" class="backl">‹ 홈</a>
-<ol class="steps" id="upSteps" aria-label="올리기 단계"><li aria-current="step">1. 내용 쓰기</li><li>2. 앞 탐구와 연결</li></ol>
+<ol class="steps" id="upSteps" aria-label="올리기 단계"><li aria-current="step">1. 주제 확인</li><li>2. 앞 탐구와 연결</li></ol>
 <div id="step1">
-<h1 tabindex="-1">탐구 올리기</h1>
+<h1 tabindex="-1">보고서 올리기</h1>
 <p>내가 쓴 보고서 파일을 올리고 탐구 주제와 분야만 확인하면 됩니다. 그다음 이전 탐구와 이으면 끝입니다. 파일이 없으면 아래 칸에 바로 적어도 됩니다.</p>
 <p class="small mute">공용·학교 PC에서는 다 쓴 뒤 설정 › 이 기기 기록 모두 지우기를 눌러 주십시오.</p>
 <div class="note"><b>학생부는 올리지 마십시오.</b> 학생부 PDF, 사진, 캡처, 사본은 받지 않습니다.</div>
@@ -1201,13 +1201,14 @@ const isRecord=n=>/생활기록부|학생부|생기부/.test(n);
 const normT=t=>String(t||'').normalize('NFC').replace(/[\u200B-\u200D\u2060\uFEFF]/g,'');
 const isRecordText=t=>(t=normT(t),true)&&/학교\s*생활\s*기록부|세부\s*능력\s*및\s*특기\s*사항|창의적\s*체험\s*활동\s*상황|행동\s*특성\s*및\s*종합\s*의견|교과\s*학습\s*발달\s*상황|봉사\s*활동\s*실적/.test(t); /* shortcut: 학생부 서식 낱말만 보는 검사라 놓치는 경우가 있음, 실제 서비스 전 사람 검수로 보완 */
 f.file.onchange=async()=>{$('#fileErr').hidden=true;f.file.removeAttribute('aria-invalid');const file=f.file.files[0],st=$('#fileConv'),seq=++convSeq;convMd='';
-if(!file||isRecord(file.name)){st.hidden=true;return}
+if(!file){st.hidden=true;return}
+if(isRecord(file.name)){st.hidden=true;$('#fileErr').textContent='파일 이름에 학생부라는 말이 있어 읽지 않았습니다. 내가 쓴 보고서라면 파일 이름을 바꿔 다시 골라 주십시오.';$('#fileErr').hidden=false;f.file.setAttribute('aria-invalid','true');f.file.value='';return}
 st.hidden=false;st.textContent='파일을 글자로 바꾸는 중입니다…';
 const r=await TgConvert.toMarkdown(file);if(seq!==convSeq)return;
 log('file_converted',{format:r.format,ok:r.ok,md_len:r.md.length});
-if(r.ok&&isRecordText(r.md)){st.textContent='학생부 서식이 보여서 이 파일은 읽지 않았습니다. 내가 쓴 보고서만 골라 주십시오.';f.file.value='';log('upload_blocked',{reason:'content_student_record'});return}
+if(r.ok&&isRecordText(r.md)){st.hidden=true;$('#fileErr').textContent='학생부 서식이 보여서 이 파일은 읽지 않았습니다. 내가 쓴 보고서만 골라 주십시오.';$('#fileErr').hidden=false;f.file.setAttribute('aria-invalid','true');f.file.value='';log('upload_blocked',{reason:'content_student_record'});return}
 if(r.ok){convMd=r.md;st.textContent=`파일에서 글자 ${r.md.length.toLocaleString()}자를 읽었습니다. ${r.warnings[r.warnings.length-1]||''}`;autoFill(r.md);upStep(2);$('#autoNote').hidden=false;f.title.focus();mlpSuggest(r.md)}
-else st.textContent=r.error+' 탐구 주제와 분야를 직접 적어도 됩니다.'};
+else{st.hidden=true;$('#fileErr').textContent=r.error+' 탐구 주제와 분야를 직접 적어도 됩니다.';$('#fileErr').hidden=false;f.file.setAttribute('aria-invalid','true')}};
 f.onsubmit=e=>{e.preventDefault();const fd=new FormData(f);const file=f.file.files[0];
 if(file&&isRecord(file.name)){$('#fileErr').textContent='학생부 파일은 올릴 수 없습니다. 내가 쓴 보고서 파일만 골라 주십시오.';$('#fileErr').hidden=false;f.file.setAttribute('aria-invalid','true');f.file.focus();log('upload_blocked',{reason:'filename_student_record'});return}
 if(isRecordText(convMd)||isRecordText(f.title.value)){$('#fileErr').textContent='파일에 학생부 서식 내용이 있습니다. 내가 쓴 보고서 파일만 올려 주십시오.';$('#fileErr').hidden=false;f.file.setAttribute('aria-invalid','true');f.file.focus();log('upload_blocked',{reason:'body_student_record'});return}
