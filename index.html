@@ -362,6 +362,18 @@ main p,main li{text-wrap:pretty}main p{margin-bottom:clamp(var(--s3),1.1vw,var(-
 .dlab{display:grid;gap:var(--s1);margin:var(--s3) 0 0;font-size:.9375rem}.drow{display:flex;align-items:center;gap:var(--s2)}.drow input{flex:1}.dsaved{font-size:.8125rem;color:var(--mute);white-space:nowrap}
 .dmore{margin:var(--s3) 0 0}.dmore summary{font-size:.9375rem;color:var(--mute);cursor:pointer}#pfSave{margin-top:var(--s4)}
 .mlp{margin:var(--s2) 0 var(--s4)}.mlp progress{width:min(240px,100%);height:4px}.gap{margin:72px 0 var(--s6);border-top:2px solid var(--ink);padding-top:var(--s5)}.gap>h2{margin:0 0 var(--s4)}.h2a{font-family:var(--sans);font-weight:400;margin-left:var(--s2)}.gtal{margin:0 0 var(--s3);padding-left:var(--s4);font-family:var(--serif);color:var(--ink)}.gap h3{font-family:var(--serif);font-size:1.1875rem;margin:var(--s6) 0 var(--s3)}.gapnote{margin-top:var(--s5)}.linkb{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+/* 접근성·터치 정리(ui-ux 점검): 색·글꼴·톤은 그대로, 대비·누름 영역·본문 크기만 */
+.sarr{color:var(--acc)} /* 금색 글자는 밝은 바탕에서 대비 2.9:1이라 진한 강조색으로 */
+.sc,.plead,.post li,.post p{font-size:1rem}
+.psave{min-height:44px}
+.brand{display:inline-flex;align-items:center;min-height:44px}
+.foot a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 var(--s1)}
+.backl{min-width:44px}
+#upField label{min-height:44px;align-items:center}
+.rectag{border-radius:999px;padding:0 var(--s2)}
+/* 겉모양을 바꾸지 않고 누름 영역만 44px로 넓힘 */
+.linkb,.unbtns button,a.h2a,#v-profile p.small>a{position:relative}
+.linkb::after,a.h2a::after,#v-profile p.small>a::after{content:'';position:absolute;left:50%;top:50%;width:max(calc(100% + 8px),44px);height:44px;transform:translate(-50%,-50%)}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1244,7 +1256,7 @@ const renderUniv=()=>{if(!UM){$('#unAc').innerHTML='<p class="small mute">대학
 const q=$('#unQ').value.trim(),ts=tgts(),same=(a,b)=>a.univ===b.univ&&a.dept===b.dept,full=ts.length>=3;
 $('#unFull').hidden=!full;
 const hits=q?acHits(q):[];
-$('#unAc').innerHTML=q?(hits.length?`<p class="small mute" style="margin:6px 0 4px">${hits.length>30?`${hits.length}개 중 30개`:`${hits.length}개`}</p>`+hits.slice(0,30).map(x=>{const on=ts.some(t=>same(t,{univ:x.u,dept:x.d}));return `<div class="acrow"><span><b>${esc(x.d)}${hasRec(x.u,x.d)?' '+recTag:''}</b> <span class="small mute">${esc(x.u)}</span></span>${on?'<span class="small mute">추가함</span>':`<button type="button" class="btn ghost" data-au="${esc(x.u)}" data-ad="${esc(x.d)}"${full?' disabled':''}>추가</button>`}</div>`}).join(''):'<p class="small mute">찾은 학과가 없습니다.</p>'):'';
+$('#unAc').innerHTML=q?(hits.length?`<p class="small mute" style="margin:6px 0 4px">${hits.length>30?`${hits.length}개 중 30개`:`${hits.length}개`}</p>`+hits.slice(0,30).map(x=>{const on=ts.some(t=>same(t,{univ:x.u,dept:x.d}));return `<div class="acrow"><span><b>${esc(x.d)}${hasRec(x.u,x.d)?' '+recTag:''}</b> <span class="small mute">${esc(x.u)}</span></span>${on?'<span class="small mute">추가함</span>':`<button type="button" class="btn ghost" data-au="${esc(x.u)}" data-ad="${esc(x.d)}"${full?' disabled':''}>추가</button>`}</div>`}).join(''):'<p class="small mute">찾은 학과가 없습니다. 대학 이름을 줄이거나(예: 연세) 학과 이름만 넣어 보십시오.</p>'):'';
 $('#unAc').querySelectorAll('[data-au]').forEach(b=>b.onclick=()=>{if(tgts().length>=3)return;S.targets.push({univ:b.dataset.au,dept:b.dataset.ad});log('target_set',{rank:S.targets.length});tgSync();renderUniv()});
 $('#unSlots').innerHTML=ts.map((t,k)=>`<li><span class="tag">${k+1}지망</span> <b>${esc(t.univ)}</b> ${esc(t.dept)}${hasRec(t.univ,t.dept)?' '+recTag:''} <span class="unbtns"><button type="button" class="linkb small" data-up="${k}" ${k?'':'disabled'} aria-label="${k+1}지망 위로">위로</button> <button type="button" class="linkb small" data-dn="${k}" ${k<ts.length-1?'':'disabled'} aria-label="${k+1}지망 아래로">아래로</button> <button type="button" class="linkb small" data-x="${k}">빼기</button></span></li>`).join('');
 const mv=(k,d)=>{const x=S.targets.splice(k,1)[0];S.targets.splice(k+d,0,x);tgSync();renderUniv()};
@@ -1298,7 +1310,7 @@ const ks=chipScore(q);if(fc&&!ks.includes(fc))fc=null;const hit=(txt,tags)=>fc?t
 $('#findChips').innerHTML=ks.map(k=>`<button type="button" class="btn ghost" aria-pressed="${k===fc}" data-chip="${esc(k)}">${esc(k)}</button>`).join('');
 const ts=rankAll(S.reports,'link').map(personal).sort((a,b)=>b.ps-a.ps).filter(c=>hit(c.x.title+' '+c.x.subj,c.x.tags));
 const sk=p=>hit([p.univ,p.dept,...p.kw,...snNodes(p).map(r=>r.title)].join(' '),[...p.kw,...snNodes(p).flatMap(r=>r.tags)]),sn=SENIOR.filter(sk).length;
-$('#findTopics').innerHTML=ts.length?`<h2 class="fh">탐구 주제 ${ts.length}개</h2><ul class="hl">${ts.map(c=>`<li><button type="button" class="hrow" data-topic="${esc(c.x.id)}"><b>${esc(c.x.title)}</b><span class="small mute">${esc(c.x.subj)} · ${esc(c.pwhy)}${rare(c.x)?' · 덜 다뤄진 주제':''}</span></button></li>`).join('')}</ul><h2 class="fh">선배 탐구 ${sn}개</h2>`:`<p class="small mute" style="margin:var(--s3) 0">맞는 탐구 주제가 없습니다.</p><h2 class="fh">선배 탐구 ${sn}개</h2>`;
+$('#findTopics').innerHTML=ts.length?`<h2 class="fh">탐구 주제 ${ts.length}개</h2><ul class="hl">${ts.map(c=>`<li><button type="button" class="hrow" data-topic="${esc(c.x.id)}"><b>${esc(c.x.title)}</b><span class="small mute">${esc(c.x.subj)} · ${esc(c.pwhy)}${rare(c.x)?' · 덜 다뤄진 주제':''}</span></button></li>`).join('')}</ul><h2 class="fh">선배 탐구 ${sn}개</h2>`:`<p class="small mute" style="margin:var(--s3) 0">맞는 탐구 주제가 없습니다. 위 단원에서 개념을 고르거나 다른 낱말로 찾아 보십시오.</p><h2 class="fh">선배 탐구 ${sn}개</h2>`;
 $('#findStatus').textContent=ks.length?'입력한 말과 닿는 개념입니다. 누르면 그 개념으로 좁힙니다.':'';
 renderSeniors(sk);if(!sn)$('#snList').innerHTML='<p class="small mute">맞는 선배 탐구가 없습니다.</p>';return ts.length+sn};
 const topicOpen=(id,trig)=>{const t=LIB.find(x=>x.id===id),c=rankAll(S.reports,'link').map(personal).find(x=>x.x.id===id);if(!t)return;const h=$('#gPopHost');
