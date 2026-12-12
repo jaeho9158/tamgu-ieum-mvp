@@ -1130,8 +1130,8 @@ ${can.length?`<label class="dlab">기초 탐구 더 잇기<select id="addBase"><
 <button type="button" class="btn acc" id="pfSave">메모 저장</button></section>`}
 ${nc.length?`<section class="dsec"><h3>이어 갈 다음 탐구</h3>${nc.map((c,i)=>`<div class="nxr"><div><span class="small mute">${esc(c.x.subj)}</span><br><b class="small">${esc(c.x.title)}</b></div><div class="row" style="flex-wrap:nowrap"><button class="btn" data-start="${esc(c.x.id)}" data-rank="${i+1}">시작</button><button class="btn ghost" data-save="${esc(c.x.id)}" data-rank="${i+1}">${(S.saved||[]).includes(c.x.id)?'찜함':'찜'}</button></div></div>`).join('')}</section>`:''}`};
 const renderMy=()=>{const mine=S.reports.filter(r=>!r.sample);$('#myHome').innerHTML=homeSum();
-$('#myHint').textContent=mine.length?'기록은 이 브라우저에만 저장됩니다.':'① 보고서 올리기로 첫 보고서를 올리면 내 기록으로 바뀝니다.';
-$('#myStat').innerHTML=(!mine.length&&shown().length?'<p>예시 탐구로 보여 주는 화면입니다.</p>':'')+myStatus(shown());renderGap()
+$('#myHint').textContent=mine.length?'기록은 이 브라우저에만 저장됩니다.':'';$('#myHint').hidden=!mine.length;
+$('#myStat').innerHTML=myStatus(shown());renderGap()
 drawTree($('#mySvg'),shown(),{sel:sel||focus,fresh,bands:true,click:gClick});
 const r=byId(sel),host=$('#myDetailHost');host.innerHTML=r&&isPhone()?'<div id="detail"></div>':''; /* 휴대폰: 노드 펼침은 바텀 시트로 */
 setArrows(sel||focus);zoomTo(sel||focus);
