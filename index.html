@@ -376,11 +376,14 @@ main p,main li{text-wrap:pretty}main p{margin-bottom:clamp(var(--s3),1.1vw,var(-
 .linkb::after,a.h2a::after,#v-profile p.small>a::after{content:'';position:absolute;left:50%;top:50%;width:max(calc(100% + 8px),44px);height:44px;transform:translate(-50%,-50%)}
 .vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .hintro{margin:var(--s2) 0 var(--s2)}.hsteps2{display:flex;flex-wrap:wrap;gap:0 var(--s5);margin:0 0 var(--s5);padding:0;list-style:none}.hsteps2 a{display:inline-flex;align-items:center;min-height:44px}
+svg g[data-id]:focus{outline:none}svg g[data-id]:focus-visible text{fill:var(--acc);text-decoration:underline;text-underline-offset:3px} /* SVG 묶음에는 outline이 안 그려져 이름에 밑줄로 포커스 표시 */
+.skip{position:absolute;left:var(--s3);top:var(--s2);z-index:100;padding:var(--s2) var(--s3);background:var(--bg);color:var(--acc);transform:translateY(-200%)}.skip:focus{transform:none}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 
+<a class="skip" href="#" id="skipMain">본문으로 건너뛰기</a>
 <header><div class="bar">
 <a class="brand" href="#my" aria-label="ENGRAM 홈"><svg class="mark" xmlns="http://www.w3.org/2000/svg" viewBox="-120 -120 240 240" aria-hidden="true"><circle r="120" fill="#151412"/><circle r="108" fill="none" stroke="#b08d4a" stroke-width="8"/><g transform="scale(1.6) translate(-8 11)" fill="#b08d4a" stroke="#b08d4a" stroke-width="5" stroke-linecap="round"><path d="M-34 -8L-4 -30L22 -6" fill="none"/><path d="M22 -6L46 -40" fill="none" stroke-dasharray="1 8"/><path stroke="none" d="M22 -30Q26 -10 46 -6Q26 -2 22 18Q18 -2 -2 -6Q18 -10 22 -30Z"/><circle cx="22" cy="-6" r="5" fill="#151412" stroke="none"/><g stroke="none"><circle cx="-34" cy="-8" r="9"/><circle cx="-4" cy="-30" r="9"/></g><circle cx="46" cy="-40" r="7" fill="#151412" stroke-width="4"/></g></svg><span><b>ENGRAM</b></span></a>
 <a class="btn acc hup" href="#new">보고서 올리기</a></div></header>
@@ -496,7 +499,7 @@ main p,main li{text-wrap:pretty}main p{margin-bottom:clamp(var(--s3),1.1vw,var(-
 <fieldset id="upField"></fieldset>
 <div id="mlpBox" class="mlp" hidden aria-live="polite"></div>
 <p id="upFieldErr" class="err" role="alert" hidden>분야를 하나 이상 골라 주십시오.</p>
-<div><span id="upSubjL" style="font-weight:500">과목</span><div id="upSubjBox" aria-labelledby="upSubjL"></div><select name="subject" hidden></select></div>
+<label>과목<select name="subject"></select></label>
 <div class="two">
 <label>단원<select id="unitSel"></select><input name="unit" maxlength="40" placeholder="교과서에 적힌 단원 이름" hidden></label>
 <label>학년·학기<select name="term"><option>1-1</option><option>1-2</option><option selected>2-1</option><option>2-2</option><option>3-1</option><option>3-2</option></select></label>
@@ -691,7 +694,10 @@ box.onclick=e=>{const b=e.target.closest('button');if(!b)return;
 if('cat' in b.dataset){cat=b.dataset.cat;if(!cat&&sel.value){sel.value='';sel.dispatchEvent(new Event('change'))}paint();box.querySelector(cat?`[data-sub]`:'[data-cat]')?.focus();return}
 sel.value=b.dataset.sub;sel.dispatchEvent(new Event('change'));paint();box.querySelector(`[data-sub="${CSS.escape(sel.value)}"]`)?.focus()};
 paint();return {sync:()=>{cat=catOf(sel.value)||cat;paint()},setCat:c=>{if(!sel.dataset.picked&&CAT[c]){cat=c;paint()}}}};
-const subjOptions=()=>SUBJ_GROUPS.map(([g,l])=>`<optgroup label="${g}">${l.map(x=>`<option>${x}</option>`).join('')}</optgroup>`).join('');
+/* 2022 개정 편제로 묶음. 정보는 일반선택 '정보', 진로선택 '인공지능 기초'·'데이터 과학' */
+const SUBJ_TIERS=[['공통',['통합과학1','통합과학2','과학탐구실험1','과학탐구실험2','공통수학1','공통수학2']],['일반선택',['물리학','화학','생명과학','지구과학','대수','미적분Ⅰ','확률과 통계','정보']],['진로선택',['역학과 에너지','전자기와 양자','물질과 에너지','화학 반응의 세계','세포와 물질대사','생물의 유전','지구시스템과학','행성우주과학','기하','미적분Ⅱ','경제 수학','인공지능 수학','직무 수학','인공지능 기초','데이터 과학']],['융합선택',['과학의 역사와 문화','기후변화와 환경생태','융합과학 탐구','수학과 문화','실용 통계','수학과제 탐구']]];
+console.assert(SUBJ_TIERS.flatMap(g=>g[1]).length===SUBJECTS.length&&SUBJECTS.every(x=>SUBJ_TIERS.some(g=>g[1].includes(x))),'편제 묶음이 과목 목록과 같음');
+const subjOptions=(only)=>SUBJ_TIERS.map(([g,l])=>{l=only?l.filter(x=>only.has(x)):l;return l.length?`<optgroup label="${g}">${l.map(x=>`<option>${x}</option>`).join('')}</optgroup>`:''}).join('');
 
 /* 태그 사전: 본문에서 찾아 연결 점수에 씀 */
 const LEX={'카페인':['카페인','커피'],'심박수':['심박','맥박'],'약물동태':['반감기','혈중','농도','투여','약물'],'효소':['효소','아밀레이스','카탈레이스'],
@@ -1161,11 +1167,11 @@ S.reports.push(nr);log('topic_started',{from_report_id:r.id,topic_id:t.id,rank:+
 /* 올리기 */
 const f=$('#f');
 let lastSubj='';try{lastSubj=localStorage.getItem('tgieum.lastSubj')||''}catch(e){}
-const fillSubj=()=>{f.subject.innerHTML=subjOptions();if(SUBJECTS.includes(lastSubj))f.subject.value=lastSubj;delete f.subject.dataset.picked;upSubj?.sync()};
-let upSubj=null;fillSubj();upSubj=subjChips(f.subject,$('#upSubjBox'));
+const fillSubj=()=>{f.subject.innerHTML='<option value="">과목 고르기</option>'+subjOptions();if(SUBJECTS.includes(lastSubj))f.subject.value=lastSubj;delete f.subject.dataset.picked;upSubj?.sync()};
+const upSubj={sync(){},setCat(){}}; /* 예전 과목 칩 자리. 지금은 선택칸이라 할 일 없음 */fillSubj();
 const unitSync=()=>{const us=UNITS[f.subject.value]||[],sel=$('#unitSel');if(!f.subject.value){sel.innerHTML='<option value="">과목을 먼저 고르면 단원이 나옵니다</option>';sel.hidden=false;sel.disabled=true;f.unit.value='';f.unit.hidden=true;return}sel.disabled=false;sel.innerHTML='<option value="">단원 고르기</option>'+us.map(u=>`<option>${esc(u)}</option>`).join('')+'<option value="__own">직접 입력</option>';sel.hidden=!us.length;f.unit.value='';f.unit.hidden=!!us.length}; /* 과목을 바꾸면 단원 초기화 */
 $('#unitSel').onchange=e=>{const v=e.target.value;f.unit.hidden=v!=='__own';f.unit.value=v==='__own'?'':v;if(v==='__own')f.unit.focus()};
-f.subject.addEventListener('change',unitSync);f.title.addEventListener('input',()=>{$('#titleErr').hidden=true;f.title.removeAttribute('aria-invalid')});unitSync();
+f.subject.addEventListener('change',unitSync);addEventListener('pageshow',unitSync); /* 새로고침 때 브라우저가 과목 값을 되살려도 change가 안 와서 단원칸을 다시 맞춤 */f.subject.addEventListener('change',()=>{const c=catOf(f.subject.value);if(fieldPick&&c&&c!=='공통'&&!fieldPick.value.includes(c))fieldPick.set([...fieldPick.value,c])});f.title.addEventListener('input',()=>{$('#titleErr').hidden=true;f.title.removeAttribute('aria-invalid')});unitSync();
 f.subject.addEventListener('change',()=>{f.subject.dataset.picked='1';lastSubj=f.subject.value;try{localStorage.setItem('tgieum.lastSubj',lastSubj)}catch(e){}});
 $('#fillEx').onclick=()=>{f.title.value='카탈레이스는 어떤 조건에서 과산화수소를 가장 빨리 분해할까?';f.subject.value='물질과 에너지';upSubj.sync();unitSync();$('#unitSel').value='반응 속도';f.unit.value='반응 속도';convMd='감자 추출액에 과산화수소를 넣고 1분 동안 생긴 기체 부피를 쟀다. 37℃, pH 7에서 가장 많았다. 효소 반응 속도는 온도와 pH에 따라 달라졌다.';upStep(2)};
 let pending=null;
@@ -1368,8 +1374,8 @@ $('#payNotify').onclick=e=>{log('paywall_interest',{senior_id:p.id});const b=e.c
 const renderSenior=id=>{const p=SENIOR.find(x=>x.id===id);if(!p){location.hash='find';return}snId=p.id;snSel=null;
 const ns=snNodes(p),short=a=>keyLabel(ns.find(x=>x.id===a)).split(' ').slice(0,2).join(' ');
 $('#snHead').innerHTML=`<h1 tabindex="-1">${esc(p.univ)} ${esc(p.dept)}</h1><p class="small mute">${esc(p.grade)} ${tg('견본')}</p><p style="margin:0">${p.kw.map(tg).join('')}</p>`;
-$('#snBody').innerHTML=`<h2>플로우</h2><ol class="flow">${ns.map(r=>`<li><span class="small mute">${r._g} ${esc(r.subject)}</span><b>${esc(r.title)}</b>${r.parent?`<span class="small mute">앞 탐구: ${esc([r.parent,...r.bases].map(short).join(', '))}</span>`:''}<span class="small">${esc(r.why)}</span></li>`).join('')}</ol>
-<h2>스토리</h2>${storyLock(p)}<h2>선배의 평</h2><p class="card">${esc(p.review)}</p><p class="small mute">플로우, 스토리, 평은 모두 화면 예시로 지어낸 글입니다. 실제 선배의 기록이 아닙니다.</p>`;
+$('#snBody').innerHTML=`<h2>탐구 흐름</h2><ol class="flow">${ns.map(r=>`<li><span class="small mute">${r._g} ${esc(r.subject)}</span><b>${esc(r.title)}</b>${r.parent?`<span class="small mute">앞 탐구: ${esc([r.parent,...r.bases].map(a=>ns.find(x=>x.id===a)?.title||'').filter(Boolean).join(', '))}</span>`:''}<span class="small">${esc(r.why)}</span></li>`).join('')}</ol>
+<h2>선배 이야기</h2>${storyLock(p)}<h2>선배의 평</h2><p class="card">${esc(p.review)}</p><p class="small mute">탐구 흐름, 선배 이야기, 평은 모두 화면 예시로 지어낸 글입니다. 실제 선배의 기록이 아닙니다.</p>`;
 drawSenior();if(!TOK.unlocked.has(p.id))log('preview_open',{senior_id:p.id});else origFill(p); /* renderSenior는 선배 화면을 열 때 한 번 돎 */document.querySelectorAll('#snBody .nocopy').forEach(e=>{e.oncontextmenu=e.oncopy=ev=>ev.preventDefault()});const lk=$('#snLock');if(lk)lk.onclick=()=>payOpen(p,lk)};
 const meGet=()=>S.me||(S.me={fields:[],courses:[]});
 $('#wipeAll').onclick=e=>arm(e.currentTarget,'이 브라우저의 ENGRAM 기록을 모두 지웁니다. 되돌릴 수 없습니다. 서버에 저장된 기록은 지워지지 않습니다.','모두 지우기',()=>{wiping=true;S=Object.assign(DEF(),{reports:[]});try{[localStorage,sessionStorage].forEach(st=>Object.keys(st).filter(k=>/^tgieum\./.test(k)).forEach(k=>st.removeItem(k)));localStorage.setItem(KEY,JSON.stringify({reports:[]}));sessionStorage.setItem('engramWiped','1')}catch(e){}location.replace(location.pathname)}); /* hash를 바꾸면 route→save가 돌아 옛 기록을 되씀: 바로 다시 불러옴 */ /* 토큰(TOKK)도 tgieum.* 라 함께 지워짐 */
@@ -1534,11 +1540,12 @@ tokSync();acctPaint();addEventListener('storage',e=>{if(e.key===TOKK){acctPaint(
 {document.documentElement.classList.add('js');const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -10% 0px'});document.querySelectorAll('#v-home>h2,#v-home>ol,#v-home>.grid3,#v-home>h2~p').forEach(el=>{el.classList.add('rv');io.observe(el)})}
 $('#findQ').addEventListener('input',renderFind); /* 입력 중에는 움직임 없이 바로 바꿈 */
 $('#findForm').onsubmit=e=>{e.preventDefault();const n=renderFind();if($('#findQ').value.trim())log('search_used',{len:$('#findQ').value.trim().length,result_count:n,concept:fc})}; /* 검색어 자체는 남기지 않음 */
-{const sp=$('#upick'),cp=$('#ucpick'),subs=[...new Set(LIB.map(x=>x.subj))].sort();sp.innerHTML+=subs.map(x=>`<option>${esc(x)}</option>`).join('');
+{const sp=$('#upick'),cp=$('#ucpick');sp.innerHTML+=subjOptions(new Set(LIB.map(x=>x.subj)));
 sp.onchange=()=>{const mth=['수학','정보'].includes(catOf(sp.value)),ks=[...new Set(LIB.filter(x=>x.subj===sp.value).flatMap(x=>x.tags))].filter(k=>LEX[k]&&(mth||!METHOD_K.includes(k)));cp.innerHTML='<option value="">개념</option>'+ks.map(k=>`<option>${esc(k)}</option>`).join('');cp.disabled=!ks.length;findSubj=sp.value;if(!sp.value){$('#findQ').value='';fc=null}renderFind()};
 cp.onchange=()=>{if(!cp.value)return;$('#findQ').value=cp.value;fc=null;renderFind();log('unit_picked',{subject:sp.value,concept:cp.value})}} /* 단원 데이터가 없어 과목별 LIB 개념(LEX)으로 대신 */
 $('#findChips').onclick=e=>{const b=e.target.closest('[data-chip]');if(!b)return;const k=b.dataset.chip;fc=fc===k?null:k;if(fc)log('concept_picked',{concept:k});renderFind()};
 $('#findTopics').onclick=e=>{if(e.target.closest('#findClear')){$('#findQ').value='';fc=null;findSubj='';$('#upick').value='';$('#ucpick').innerHTML='<option value="">개념</option>';$('#ucpick').disabled=true;renderFind();$('#findQ').focus();return}const b=e.target.closest('[data-topic]');if(b)topicOpen(b.dataset.topic,b)};
+$('#skipMain').onclick=e=>{e.preventDefault();const h=document.querySelector('main section:not([hidden]) h1, section:not([hidden]) h1');if(h){h.focus();h.scrollIntoView({block:'start'})}};
 addEventListener('hashchange',route);route();
 $('#fav').href='data:image/svg+xml,'+encodeURIComponent($('.mark').outerHTML); /* 아이콘은 머리 로고를 그대로 씀 */
 }
