@@ -461,7 +461,7 @@ svg g[data-id]:focus{outline:none}svg g[data-id]:focus-visible text{fill:var(--a
      출처: ①지금은 주제 목록을 개념 태그로 연결 ②자료를 산 뒤엔 선배 갈래 2 + 주제 목록 2 ③데이터가 쌓이면 학생들이 실제 고른 길. 고른 것만 기록(안 고른 후보는 기록하지 않음). 갈래마다 출처 표시. -->
 <section id="v-my" hidden>
 <h1 tabindex="-1" class="vh">ENGRAM 홈</h1>
-<p class="hintro">내 탐구 보고서를 올려 고1~고3 흐름으로 잇고, 선배 탐구를 찾아보는 곳입니다.</p>
+<p class="hintro">내 탐구 보고서를 올려 고1~고3 흐름으로 잇고, 선배 탐구를 찾아보는 곳입니다. <a href="#intro">자세히 보기</a></p>
 <ol class="hsteps2"><li><a href="#new">① 보고서 올리기</a></li><li><a href="#my/flow">② 흐름 보기</a></li><li><a href="#find">③ 선배 탐구 찾기</a></li></ol>
 <p class="mute small" id="myHint"></p>
 <div id="myStat"></div>
@@ -503,8 +503,10 @@ svg g[data-id]:focus{outline:none}svg g[data-id]:focus-visible text{fill:var(--a
 <label>과목<select name="subject"></select></label>
 <div class="two">
 <label>단원<select id="unitSel"></select><input name="unit" maxlength="40" placeholder="교과서에 적힌 단원 이름" hidden></label>
-<label>학년·학기<select name="term"><option>1-1</option><option>1-2</option><option selected>2-1</option><option>2-2</option><option>3-1</option><option>3-2</option></select></label>
+<label>학년·학기<select name="term" aria-describedby="termErr"><option value="" selected>학년·학기를 골라 주십시오</option><option>1-1</option><option>1-2</option><option>2-1</option><option>2-2</option><option>3-1</option><option>3-2</option></select></label>
 </div>
+<p id="termErr" class="err" role="alert" hidden>학년·학기를 골라 주십시오.</p>
+<p id="exNote" class="small mute" hidden>예시 내용입니다. 내 탐구로 바꿔 적어 주십시오.</p>
 <div class="row" id="upGo"><button class="btn acc">다음: 이전 탐구와 잇기</button><button type="button" class="btn ghost" id="upBack" hidden>이전</button></div>
 </div>
 </form>
@@ -1161,7 +1163,7 @@ const ps=$('#pfSave');if(ps)ps.onclick=()=>{const nb=$('#addBase')?.value;if(nb)
 if(rel)r.rel=rel;if(why!==undefined)r.why=why;r.pf={next,qs};log('portfolio_saved',{report_id:r.id,rel:r.rel||null,has_why:!!r.why,has_next:!!next,q_n:qs?qs.split('\n').filter(Boolean).length:0}); /* 적은 글은 로그에 남기지 않음 */
 const okSave=save();memoSaved=okSave?{id:r.id,t:Date.now()}:null;renderMy();if(okSave)$('#pfNext')?.focus()}; /* 실패 때는 save()의 기존 실패 토스트 */
 if(isPhone())sheetOpen(r.title,host,$('#focusGo'),zoomClose);
-$('#detail').querySelectorAll('[data-save]').forEach(b=>b.onclick=()=>{const id=b.dataset.save;if(!S.saved.includes(id)){S.saved.push(id);log('topic_saved',{report_id:r.id,topic_id:id,rank:+b.dataset.rank})}b.textContent='찜함';toast('찜했습니다','ok')});
+$('#detail').querySelectorAll('[data-save]').forEach(b=>b.onclick=()=>{const id=b.dataset.save,k=S.saved.indexOf(id);if(k>=0){S.saved.splice(k,1);b.textContent='찜';toast('찜을 풀었습니다.');save();return}S.saved.push(id);log('topic_saved',{report_id:r.id,topic_id:id,rank:+b.dataset.rank});b.textContent='찜함';toast('찜했습니다','ok')});
 $('#detail').querySelectorAll('[data-start]').forEach(b=>b.onclick=()=>{const t=LIB.find(x=>x.id===b.dataset.start);const nr={id:'r'+Date.now().toString(36),title:t.title,subject:t.subj,unit:'',term:r.term,q:'',body:'',acts:[],parent:r.id,created:new Date().toISOString(),status:'plan'};
 S.reports.push(nr);log('topic_started',{from_report_id:r.id,topic_id:t.id,rank:+b.dataset.rank,new_report_id:nr.id});fresh=nr.id;sel=nr.id;renderMy();toast('새 탐구를 시작했습니다. 이어진 탐구 +1','ok')});};
 
@@ -1172,9 +1174,10 @@ const fillSubj=()=>{f.subject.innerHTML='<option value="">과목 고르기</opti
 const upSubj={sync(){},setCat(){}}; /* 예전 과목 칩 자리. 지금은 선택칸이라 할 일 없음 */fillSubj();
 const unitSync=()=>{const us=UNITS[f.subject.value]||[],sel=$('#unitSel');if(!f.subject.value){sel.innerHTML='<option value="">과목을 먼저 고르면 단원이 나옵니다</option>';sel.hidden=false;sel.disabled=true;f.unit.value='';f.unit.hidden=true;return}sel.disabled=false;sel.innerHTML='<option value="">단원 고르기</option>'+us.map(u=>`<option>${esc(u)}</option>`).join('')+'<option value="__own">직접 입력</option>';sel.hidden=!us.length;f.unit.value='';f.unit.hidden=!!us.length}; /* 과목을 바꾸면 단원 초기화 */
 $('#unitSel').onchange=e=>{const v=e.target.value;f.unit.hidden=v!=='__own';f.unit.value=v==='__own'?'':v;if(v==='__own')f.unit.focus()};
-f.subject.addEventListener('change',unitSync);addEventListener('pageshow',unitSync); /* 새로고침 때 브라우저가 과목 값을 되살려도 change가 안 와서 단원칸을 다시 맞춤 */f.subject.addEventListener('change',()=>{const c=catOf(f.subject.value);if(fieldPick&&c&&c!=='공통'&&!fieldPick.value.includes(c))fieldPick.set([...fieldPick.value,c])});f.title.addEventListener('input',()=>{$('#titleErr').hidden=true;f.title.removeAttribute('aria-invalid')});unitSync();
+f.subject.addEventListener('change',unitSync);addEventListener('pageshow',unitSync); /* 새로고침 때 브라우저가 과목 값을 되살려도 change가 안 와서 단원칸을 다시 맞춤 */f.subject.addEventListener('change',()=>{const c=catOf(f.subject.value);if(fieldPick&&c&&c!=='공통'&&!fieldPick.value.includes(c))fieldPick.set([...fieldPick.value,c])});f.title.addEventListener('input',()=>{$('#titleErr').hidden=true;f.title.removeAttribute('aria-invalid');if(f.dataset.example&&f.title.value!==EX_TITLE){delete f.dataset.example;$('#exNote').hidden=true}});f.term.addEventListener('change',()=>{if(f.term.value){$('#termErr').hidden=true;f.term.removeAttribute('aria-invalid')}});unitSync();
 f.subject.addEventListener('change',()=>{f.subject.dataset.picked='1';lastSubj=f.subject.value;try{localStorage.setItem('tgieum.lastSubj',lastSubj)}catch(e){}});
-$('#fillEx').onclick=()=>{f.title.value='카탈레이스는 어떤 조건에서 과산화수소를 가장 빨리 분해할까?';f.subject.value='물질과 에너지';upSubj.sync();unitSync();$('#unitSel').value='반응 속도';f.unit.value='반응 속도';convMd='감자 추출액에 과산화수소를 넣고 1분 동안 생긴 기체 부피를 쟀다. 37℃, pH 7에서 가장 많았다. 효소 반응 속도는 온도와 pH에 따라 달라졌다.';upStep(2)};
+const EX_TITLE='카탈레이스는 어떤 조건에서 과산화수소를 가장 빨리 분해할까?';
+$('#fillEx').onclick=()=>{f.title.value=EX_TITLE;f.dataset.example='1';$('#exNote').hidden=false;f.subject.value='물질과 에너지';upSubj.sync();unitSync();$('#unitSel').value='반응 속도';f.unit.value='반응 속도';convMd='감자 추출액에 과산화수소를 넣고 1분 동안 생긴 기체 부피를 쟀다. 37℃, pH 7에서 가장 많았다. 효소 반응 속도는 온도와 pH에 따라 달라졌다.';upStep(2)};
 let pending=null;
 /* 분야: 파일(기기 안에서 변환)·제목·질문·본문으로 자동 선택, 사용자가 빼거나 더함. 변환한 글은 분류에만 쓰고 저장하지 않음 */
 let fieldPick,convMd='',convSeq=0,autoVals={}; /* autoVals: 지난번 파일에서 자동으로 채운 값 */
@@ -1210,6 +1213,7 @@ f.onsubmit=e=>{e.preventDefault();const fd=new FormData(f);const file=f.file.fil
 if(file&&isRecord(file.name)){$('#fileErr').textContent='학생부 파일은 올릴 수 없습니다. 내가 쓴 보고서 파일만 골라 주십시오.';$('#fileErr').hidden=false;f.file.setAttribute('aria-invalid','true');f.file.focus();log('upload_blocked',{reason:'filename_student_record'});return}
 if(isRecordText(convMd)||isRecordText(f.title.value)){$('#fileErr').textContent='파일에 학생부 서식 내용이 있습니다. 내가 쓴 보고서 파일만 올려 주십시오.';$('#fileErr').hidden=false;f.file.setAttribute('aria-invalid','true');f.file.focus();log('upload_blocked',{reason:'body_student_record'});return}
 if(!f.title.value.trim()){$('#titleErr').hidden=false;f.title.setAttribute('aria-invalid','true');f.title.focus();return}
+if(!f.term.value){$('#termErr').hidden=false;f.term.setAttribute('aria-invalid','true');f.term.focus();return}
 if(!fieldPick.value.length){$('#upFieldErr').hidden=false;$('#upField input').focus();return}
 pending={id:'r'+Date.now().toString(36),title:fd.get('title').trim(),subject:fd.get('subject')||(SUBJECTS.includes(fieldPick.value[0])?fieldPick.value[0]:'통합과학1'),unit:fd.get('unit'),term:fd.get('term'),tags:tagsOf(f.title.value+' '+convMd),summary:'',file:file?(file.name.split('.').pop()||'').toLowerCase().replace(/[^\w]/g,'').slice(0,8)||null:null,fields:fieldPick.value,fieldSource:fieldPick.source,parent:null,created:new Date().toISOString(),status:'done'};
 log('report_submitted',{report_id:pending.id,subject:pending.subject,term:pending.term,has_file:!!file,fields_n:pending.fields.length,field_source:pending.fieldSource});
@@ -1233,7 +1237,7 @@ if(focusIdx!==undefined)s2.querySelector(`.cand[data-i="${focusIdx}"]`)?.focus()
 $('#back').onclick=()=>{s2.hidden=true;$('#step1').hidden=false;$('#v-new h1').focus()};
 $('#confirm').onclick=()=>{if(pick>=0){pending.parent=c[pick].r.id;if(rel)pending.rel=rel;if(why.trim())pending.why=why.trim();log('link_selected',{report_id:pending.id,chosen_report_id:c[pick].r.id,rank:pick+1,rel:rel||null,has_why:!!why.trim()})}
 else log('link_skipped',{report_id:pending.id});
-S.reports.push(pending);fresh=pick>=0?pending.id:null;pendingFocus=pending.id;sel=null;pending=null;save();f.reset();fillSubj();unitSync();resetField();s2.hidden=true;$('#step1').hidden=false;location.hash='my';toast(fresh?'이어진 탐구 +1':'새 탐구로 저장했습니다','ok')}};paint()};
+S.reports.push(pending);fresh=pick>=0?pending.id:null;pendingFocus=pending.id;sel=null;pending=null;save();f.reset();delete f.dataset.example;$('#exNote').hidden=true;fillSubj();unitSync();resetField();s2.hidden=true;$('#step1').hidden=false;location.hash='my';toast(fresh?'이어진 탐구 +1':'새 탐구로 저장했습니다','ok')}};paint()};
 
 /* 목표 대학: 대학 공개 자료(권장 과목·출처·연도). 원문 출처가 확인된 항목만 옮김 */
 /* 대학 데이터 v2(원문 대조, 2026-12-12): 권장 과목을 공식 PDF와 맞춘 학과만. 원문이 없는 대학·학과는 넣지 않아 "원문 미확인"으로 보임. match는 학과 목록(univ-majors) 이름과 잇는 별칭, talent는 원문 인재상(지금 0개) */
@@ -1545,7 +1549,7 @@ tokSync();acctPaint();addEventListener('storage',e=>{if(e.key===TOKK){acctPaint(
 $('#findQ').addEventListener('input',renderFind); /* 입력 중에는 움직임 없이 바로 바꿈 */
 $('#findForm').onsubmit=e=>{e.preventDefault();const n=renderFind();if($('#findQ').value.trim())log('search_used',{len:$('#findQ').value.trim().length,result_count:n,concept:fc})}; /* 검색어 자체는 남기지 않음 */
 {const sp=$('#upick'),cp=$('#ucpick');sp.innerHTML+=subjOptions(new Set(LIB.map(x=>x.subj)));
-sp.onchange=()=>{const mth=['수학','정보'].includes(catOf(sp.value)),ks=[...new Set(LIB.filter(x=>x.subj===sp.value).flatMap(x=>x.tags))].filter(k=>LEX[k]&&(mth||!METHOD_K.includes(k)));cp.innerHTML='<option value="">개념</option>'+ks.map(k=>`<option>${esc(k)}</option>`).join('');cp.disabled=!ks.length;findSubj=sp.value;if(!sp.value){$('#findQ').value='';fc=null}renderFind()};
+sp.onchange=()=>{const mth=['수학','정보'].includes(catOf(sp.value)),ks=[...new Set(LIB.filter(x=>x.subj===sp.value).flatMap(x=>x.tags))].filter(k=>LEX[k]&&(mth||!METHOD_K.includes(k)));cp.innerHTML='<option value="">개념</option>'+ks.map(k=>`<option>${esc(k)}</option>`).join('');cp.disabled=!ks.length;findSubj=sp.value;if(!sp.value){fc=null}renderFind()};
 cp.onchange=()=>{if(!cp.value)return;$('#findQ').value=cp.value;fc=null;renderFind();log('unit_picked',{subject:sp.value,concept:cp.value})}} /* 단원 데이터가 없어 과목별 LIB 개념(LEX)으로 대신 */
 $('#findChips').onclick=e=>{const b=e.target.closest('[data-chip]');if(!b)return;const k=b.dataset.chip;fc=fc===k?null:k;if(fc)log('concept_picked',{concept:k});renderFind()};
 $('#findTopics').onclick=e=>{const sg=e.target.closest('[data-sugg]');if(sg){$('#findQ').value=sg.dataset.sugg;fc=null;renderFind();log('concept_picked',{concept:sg.dataset.sugg});return}if(e.target.closest('#findClear')){$('#findQ').value='';fc=null;findSubj='';$('#upick').value='';$('#ucpick').innerHTML='<option value="">개념</option>';$('#ucpick').disabled=true;renderFind();$('#findQ').focus();return}const b=e.target.closest('[data-topic]');if(b)topicOpen(b.dataset.topic,b)};
