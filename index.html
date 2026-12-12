@@ -438,7 +438,7 @@ svg g[data-id]:focus{outline:none}svg g[data-id]:focus-visible text{fill:var(--a
 <p class="small mute" id="unFull" hidden>3개까지 고를 수 있습니다.</p>
 <div id="unAc" class="unac" aria-label="검색 결과"></div>
 <ol id="unSlots" class="unlist" aria-label="고른 목표 (3개까지)"></ol>
-<p class="small"><a href="#my/gap">목표 학과와 비교 보기</a></p>
+<p class="small" id="unGap"><a href="#my/gap">목표 학과와 비교 보기</a></p>
 <p class="small mute" style="margin-top:10px">대학·학과 출처: 공공데이터포털 전국대학별학과정보표준데이터(한국대학교육협의회), 기준일 2026-03-18. 권장 과목은 대학이 공개한 원문을 확인한 학과(연세대·중앙대 일부)만 보여 줍니다. 바뀔 수 있으니 원문을 꼭 확인해 주십시오.</p>
 </div>
 <div class="card"><h2 style="margin-top:0">계정</h2><p id="tokLine" style="margin:0 0 var(--s3)"></p><div class="row" id="acctRow"></div><p class="small mute" id="acctMsg" style="margin:var(--s3) 0 0"></p></div>
@@ -489,7 +489,7 @@ svg g[data-id]:focus{outline:none}svg g[data-id]:focus-visible text{fill:var(--a
 <label>보고서 파일 (내가 쓴 보고서만)<input type="file" name="file" accept=".pdf,.docx,.pptx,.hwp,.hwpx,.txt" aria-describedby="fileErr"></label>
 <p id="fileErr" class="err" role="alert" hidden>학생부 파일은 올릴 수 없습니다. 내가 쓴 보고서 파일만 골라 주십시오.</p>
 <p id="fileConv" class="small mute" aria-live="polite" hidden></p>
-<div class="row"><button type="button" class="btn ghost" id="upNext" hidden>파일 없이 직접 적기</button><button type="button" class="btn ghost" id="fillEx">예시로 채우기</button></div>
+<div class="row"><button type="button" class="btn ghost" id="upNext">파일 없이 직접 적기</button><button type="button" class="btn ghost" id="fillEx">예시로 채우기</button></div>
 <p class="small mute">올린 파일의 본문은 저장하지 않습니다. 탐구 주제, 분야, 파일 종류, 글에서 찾은 개념만 이 브라우저에 저장하고, 설정 › '이 기기 기록 모두 지우기'로 모두 지울 수 있습니다.</p>
 </div>
 <div id="up2" style="display:grid;gap:14px">
@@ -896,7 +896,7 @@ const sheetClose=(now=false)=>{const sh=$('#sheet'),bk=$('#sheetBack');if(sh.hid
 if(now)return done();sh.dataset.closing=1;anim(bk,{opacity:0},220);anim(sh,RM()?{transform:'scale(1)',opacity:0}:{transform:'scale(.94)',opacity:0},RM()?120:200).finished.then(done,()=>{})};
 {const sh=$('#sheet'),bk=$('#sheetBack');let y0=null,yl=0,tl=0,v=0,dragging=false;
 $('#sheetX').onclick=()=>{if($('#sheet').classList.contains('full')){if(history.state?.det)history.back();else{detFull=false;renderMy()}}else sheetClose()};bk.onclick=()=>sheetClose();
-document.addEventListener('keydown',e=>{if(sh.hidden)return;if(e.key==='Escape'){e.preventDefault();sheetClose()}if(e.key==='Tab'){const f=[...document.querySelectorAll('#stL:not([hidden]) button,#stR:not([hidden]) button'),...sh.querySelectorAll('a[href],button:not([disabled]),input,select,textarea,summary,[tabindex="0"]')].filter(x=>x.offsetParent);if(!f.length)return;const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}});
+document.addEventListener('keydown',e=>{if(sh.hidden)return;if(e.key==='Escape'){e.preventDefault();sheetClose()}if(e.key==='Tab'){const f=[...document.querySelectorAll('#stL:not([hidden]) button,#stR:not([hidden]) button'),...sh.querySelectorAll('a[href],button:not([disabled]),input,select,textarea,summary,[tabindex="0"]')].filter(x=>x.offsetParent);if(!f.length)return;const a=f[0],z=f[f.length-1],ae=document.activeElement;if(!f.includes(ae)&&!sh.contains(ae)||ae===$('#sheetT')){e.preventDefault();(e.shiftKey?z:a).focus();return}if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}});
 sh.addEventListener('pointerdown',e=>{return; /* 가운데 창이라 끌어 닫기는 쓰지 않음(바깥 누르기·Esc·닫기로 닫음) */const body=$('#sheetBody');if(!e.target.closest('.grab,.sheet-h')&&body.scrollTop>0)return;if(e.target.closest('input,textarea,select,button,a,summary'))return;sh.getAnimations().forEach(a=>{a.commitStyles?.();a.cancel()});
 const m=new DOMMatrix(curT(sh));y0=e.clientY-m.m42;yl=e.clientY;tl=e.timeStamp;v=0;dragging=true;sh.setPointerCapture(e.pointerId)});
 sh.addEventListener('pointermove',e=>{if(!dragging)return;let dy=e.clientY-y0;if(dy<0)dy=-Math.sqrt(-dy)*2; /* 위로는 고무줄 */
@@ -1269,7 +1269,7 @@ let UMALL=null;const umAll=()=>UMALL||(UMALL=[...new Map(Object.values(UM).flatM
 /* 띄어 쓴 낱말이 모두 대학 이름이나 학과 이름에 들어 있으면 맞음. 초성만 쳐도 됨 */
 const acHits=q=>{const ts=q.split(/\s+/).filter(Boolean);const sc=x=>ts.filter(t=>x.d.startsWith(t)||x.u.startsWith(t)).length;return umAll().filter(x=>ts.every(t=>x.k.includes(t)||x.c.includes(t))).sort((a,b)=>sc(b)-sc(a))}; /* 학과·대학 이름이 그 낱말로 시작하면 위로 */
 console.assert(cho('연세대')==='ㅇㅅㄷ','cho');
-const renderUniv=()=>{if(!UM){$('#unAc').innerHTML='<p class="small mute">대학 목록을 불러오는 중입니다…</p>';umLoad().then(renderUniv);return}
+const renderUniv=()=>{$('#unGap').hidden=!tgts().length;if(!UM){$('#unAc').innerHTML='<p class="small mute">대학 목록을 불러오는 중입니다…</p>';umLoad().then(renderUniv);return}
 const q=$('#unQ').value.trim(),ts=tgts(),same=(a,b)=>a.univ===b.univ&&a.dept===b.dept,full=ts.length>=3;
 $('#unFull').hidden=!full;
 const hits=q?acHits(q):[];
@@ -1531,7 +1531,7 @@ const route=()=>{if(!$('#sheet').hidden)sheetClose(true);zs=null;const [v00,sub]
 VIEWS.forEach(x=>$('#v-'+x).hidden=x!==v);if(v!==lastV&&!firstRoute)$('#v-'+v).animate(RM()?[{opacity:0},{opacity:1}]:[{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:160,easing:EO});document.querySelectorAll('#nav a,#tabbar a').forEach(a=>a.getAttribute('href')==='#'+(v==='new'?'':v==='profile'?'settings':v==='senior'?'find':v)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
 if(tab){TABS.forEach(t=>$('#ask-'+t).hidden=t!==tab);document.querySelectorAll('#askNav a').forEach(a=>a.getAttribute('href')==='#ask/'+tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
 zSave=null;focus=null;sel=null;$('#stL').hidden=$('#stR').hidden=$('#focusGo').hidden=true;if(v==='my'&&pendingFocus){focus=pendingFocus;pendingFocus=null}
-log('page_view',tab?{view:v,tab}:{view:v});if(v==='find')renderFind();if(v==='profile'){renderProfile();renderUniv()}if(v==='senior')renderSenior(sub);if(v==='my'){renderMy();if(sub==='gap')requestAnimationFrame(()=>$('#myGap').scrollIntoView({block:'start'}));if(sub==='flow')requestAnimationFrame(()=>$('#flowH').scrollIntoView({block:'start'}))}if(v==='ask')renderAsk(tab);if(v==='column')renderCr();
+log('page_view',tab?{view:v,tab}:{view:v});if(v==='new'){const n0=!S.reports.filter(r=>!r.sample).length;$('#upGo .btn.acc').textContent=n0?'첫 탐구로 저장':'다음: 이전 탐구와 잇기';$('#upSteps li:last-child').textContent=n0?'2. 저장':'2. 앞 탐구와 연결'}if(v==='find')renderFind();if(v==='profile'){renderProfile();renderUniv()}if(v==='senior')renderSenior(sub);if(v==='my'){renderMy();if(sub==='gap')requestAnimationFrame(()=>$('#myGap').scrollIntoView({block:'start'}));if(sub==='flow')requestAnimationFrame(()=>$('#flowH').scrollIntoView({block:'start'}))}if(v==='ask')renderAsk(tab);if(v==='column')renderCr();
 const sameView=v===lastV&&tab; /* 묻기 안에서 탭만 바뀌면 위로 올리지 않고 탭 제목으로 초점 */
 const hd=$(sameView?'#ask-'+tab+' h2':'#v-'+v+' h1');
 if(!sameView)window.scrollTo(0,0);else if(hd){const y=hd.getBoundingClientRect().top;if(y<80||y>innerHeight-60)hd.scrollIntoView({block:'start'})} /* 아래쪽 링크로 탭을 바꿨을 때만 탭 제목을 화면에 들임 */
