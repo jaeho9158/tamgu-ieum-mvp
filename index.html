@@ -374,6 +374,8 @@ main p,main li{text-wrap:pretty}main p{margin-bottom:clamp(var(--s3),1.1vw,var(-
 /* 겉모양을 바꾸지 않고 누름 영역만 44px로 넓힘 */
 .linkb,.unbtns button,a.h2a,#v-profile p.small>a{position:relative}
 .linkb::after,a.h2a::after,#v-profile p.small>a::after{content:'';position:absolute;left:50%;top:50%;width:max(calc(100% + 8px),44px);height:44px;transform:translate(-50%,-50%)}
+.hname{text-align:center;font-family:var(--serif);font-size:clamp(2.5rem,9vw,4rem);letter-spacing:.04em;margin:var(--s4) 0 var(--s1)}
+.hfull{text-align:center;font-family:var(--sans);color:var(--mute);font-size:1rem;margin:0 0 var(--s6);text-wrap:balance}.hfull b{font-family:var(--serif);font-size:1.3em;font-weight:700;color:var(--acc)}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -389,13 +391,13 @@ main p,main li{text-wrap:pretty}main p{margin-bottom:clamp(var(--s3),1.1vw,var(-
 <section id="v-home" hidden>
 <h1 tabindex="-1">ENGRAM</h1>
 <p class="acro"><b>E</b>very <b>N</b>ote <b>G</b>rows into a <b>R</b>esearch <b>A</b>tlas of <b>M</b>ind</p>
-<p>엔그램(engram)은 배움이 뇌에 남긴 기억의 흔적이라는 뜻입니다. ENGRAM도 같은 일을 합니다. 수업에서 배운 개념을 탐구로 남기고, 그 흔적을 이어서 고1부터 고3까지의 탐구 지도를 만듭니다.</p>
+<p>ENGRAM은 엔그램(engram)에서 이름을 따왔습니다. 엔그램은 기억이 뇌에 남긴 흔적입니다. ENGRAM도 배움이 남긴 흔적을 모읍니다. 내가 쓴 탐구 보고서를 올리면 주제와 개념을 남기고, 앞서 한 탐구와 이어서 고1부터 고3까지의 흐름으로 보여 줍니다. 다음에 이어 갈 탐구 주제와, 같은 개념에서 출발한 선배의 탐구 흐름도 함께 찾아 줍니다. 목표 대학을 고르면 대학이 공개한 권장 과목과 내 탐구를 나란히 놓아 봅니다.</p>
 <h2>이렇게 씁니다</h2>
-<ol class="isteps"><li><b>찾기</b><span>수업에서 배운 개념으로 탐구 주제와 선배의 탐구 흐름을 찾습니다.</span></li><li><b>저장</b><span>내가 쓴 보고서를 올리고 질문, 방법, 결과, 한계를 확인해 남깁니다.</span></li><li><b>이어 가기</b><span>새 탐구를 이전 탐구와 이어서 학년별 흐름으로 쌓습니다.</span></li></ol>
+<ol class="isteps"><li><b>찾기</b><span>수업에서 배운 개념으로 탐구 주제와 선배의 탐구 흐름을 찾습니다.</span></li><li><b>저장</b><span>내가 쓴 보고서 파일을 올리고 탐구 주제와 분야를 확인해 남깁니다. 본문은 저장하지 않습니다.</span></li><li><b>이어 가기</b><span>새 탐구를 이전 탐구와 이어서 학년별 흐름으로 쌓습니다.</span></li></ol>
 <h2>원칙</h2>
 <div class="grid3">
-<div class="card"><h3>학생부를 받지 않습니다</h3><p class="small">학생부 원본, PDF, 사진, 사본은 올릴 수 없습니다. 내가 내 말로 적은 활동 목록과 내가 쓴 보고서만 다룹니다.</p></div>
-<div class="card"><h3>과정을 기록합니다</h3><p class="small">질문, 가설, 방법, 결과, 한계, 다음 질문. 이 칸들이 탐구마다 남아서, 어떤 탐구가 어떤 순서로 이어졌는지 다시 볼 수 있습니다.</p></div>
+<div class="card"><h3>학생부를 받지 않습니다</h3><p class="small">학생부 원본, PDF, 사진, 사본은 올릴 수 없습니다. 내가 쓴 보고서만 다룹니다.</p></div>
+<div class="card"><h3>대신 써 주지 않습니다</h3><p class="small">보고서를 대신 쓰거나 고쳐 주지 않습니다. 내가 한 탐구를 남기고 잇는 일만 돕습니다. 결과를 보장하지 않습니다.</p></div>
 <div class="card"><h3>수업에서 출발합니다</h3><p class="small">과목, 단원, 학년·학기를 기준으로 이어 갈 주제를 찾습니다. 처음엔 생명과학·화학·약학 쪽 탐구부터 깊게 다룹니다.</p></div>
 </div>
 <h2>운영</h2>
@@ -454,7 +456,8 @@ main p,main li{text-wrap:pretty}main p{margin-bottom:clamp(var(--s3),1.1vw,var(-
 <!-- TODO(갈래 펼치기): 보고서 하나만 올려도 갈 수 있는 길 4개를 점선으로 보여 주기(내가 한 것은 실선). 방향: 더 깊이·다른 과목·조건 바꾸기·선배의 길. 누르면 질문 한 줄과 준비물, "이걸로 할게"는 예정 탐구로 저장.
      출처: ①지금은 주제 목록을 개념 태그로 연결 ②자료를 산 뒤엔 선배 갈래 2 + 주제 목록 2 ③데이터가 쌓이면 학생들이 실제 고른 길. 고른 것만 기록(안 고른 후보는 기록하지 않음). 갈래마다 출처 표시. -->
 <section id="v-my" hidden>
-<h1 tabindex="-1">흩어진 개념을 잇는 별자리, ENGRAM</h1>
+<h1 tabindex="-1" class="hname">ENGRAM</h1>
+<p class="hfull"><b>E</b>very <b>N</b>ote <b>G</b>rows into a <b>R</b>esearch <b>A</b>tlas of <b>M</b>ind</p>
 <p class="mute small" id="myHint"></p>
 <div id="myStat"></div>
 <div id="myGap" class="gap"></div>
