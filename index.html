@@ -1332,11 +1332,11 @@ const canOpen=p=>p.consent&&p.consent.ok||/^s\d+$/.test(p.id)&&SENIOR_SAMPLE;
 const FREE_SENT=2; /* 무료로 보여 주는 원문 앞 문장 수 */
 /* 선배 원문 데이터: toc(목차 배열)·firstPage(첫 페이지 글)만 앱에 둠(무료 미리보기). 전문은 앱에 넣지 않음:
    넣으면 페이지 소스로 누구나 읽을 수 있어서, 토큰으로 연 사람에게만 서버(GET /api/engram/originals/:id → {text})가 보냄.
-   shortcut: 이 서버 주소는 아직 없음(저장 API 세션에 요청 필요). 없으면 '원문을 불러오지 못했습니다' */
+   서버 b43ce00(배포됨). 403 locked·404 missing(전문 미등록)·401 */
 const isSampleSn=p=>SENIOR_SAMPLE&&/^s\d+$/.test(p.id);
 const ORIG={}; /* 서버에서 받은 전문(메모리에만, 저장하지 않음) */
 const origHtml=t=>`<div class="nocopy orig">${String(t).split(/\n{2,}/).map(x=>`<p>${esc(x.trim())}</p>`).join('')}</div>`;
-const origFill=p=>{const el=$('#origSlot');if(!el||isSampleSn(p))return;(ORIG[p.id]?Promise.resolve(ORIG[p.id]):API.original(p.id).then(r=>{if(!r||typeof r.text!=='string')throw 0;return ORIG[p.id]=r.text})).then(t=>{const e=$('#origSlot');if(e){e.outerHTML=origHtml(t);document.querySelectorAll('#snBody .nocopy').forEach(x=>{x.oncontextmenu=x.oncopy=ev=>ev.preventDefault()})}}).catch(()=>{const e=$('#origSlot');if(e)e.textContent='원문을 불러오지 못했습니다. 잠시 뒤 다시 열어 주십시오.'})};
+const origFill=p=>{const el=$('#origSlot');if(!el||isSampleSn(p))return;(ORIG[p.id]?Promise.resolve(ORIG[p.id]):API.original(p.id).then(r=>{if(!r||typeof r.text!=='string')throw 0;return ORIG[p.id]=r.text})).then(t=>{const e=$('#origSlot');if(e){e.outerHTML=origHtml(t);document.querySelectorAll('#snBody .nocopy').forEach(x=>{x.oncontextmenu=x.oncopy=ev=>ev.preventDefault()})}}).catch(err=>{const e=$('#origSlot');if(e)e.textContent=err===404?'원문을 준비하고 있습니다. 올라오면 이곳에서 바로 볼 수 있습니다.':'원문을 불러오지 못했습니다. 잠시 뒤 다시 열어 주십시오.'})};
 const storyLock=p=>{const toc=Array.isArray(p.toc)&&p.toc.length?p.toc:snNodes(p).map(r=>r.title),tocHtml=`<ol class="small statu">${toc.map(t=>`<li>${esc(t)}</li>`).join('')}</ol>`;
 if(TOK.unlocked.has(p.id))return `<p class="small mute">열람함 · 이용권이 끝나도 계속 볼 수 있습니다</p>${tocHtml}${isSampleSn(p)?'<p class="mute">견본이라 원문이 없습니다.</p>':ORIG[p.id]?origHtml(ORIG[p.id]):'<p id="origSlot" class="small mute">원문을 불러오는 중입니다…</p>'}`;
 const ss=String(p.story).split(/(?<=[.!?])\s+/),fp=typeof p.firstPage==='string'&&p.firstPage.trim(),head=fp||ss.slice(0,FREE_SENT).join(' '),cut=fp?true:ss.length>FREE_SENT;return `<p class="small mute">${fp?'목차와 첫 페이지 무료':`목차와 첫 ${FREE_SENT}문장 무료`}</p>${tocHtml}<div class="nocopy">${fp?fp.split(/\n{2,}/).map(x=>`<p>${esc(x.trim())}</p>`).join(''):`<p>${esc(head)}${cut?' …':''}</p>`}</div>${cut?`<p class="small lockl">${LOCK_IC} 원문의 나머지는 잠겨 있습니다.</p>`:''}${canOpen(p)?`<button type="button" class="btn ghost" id="snLock">${LOCK_IC} 토큰 ${TOKEN_COST}개로 원문 열기</button>`:''}<p class="small mute">생기부는 받지 않습니다. 대신 써 드리지 않습니다. 결과를 보장하지 않습니다.</p>`};
