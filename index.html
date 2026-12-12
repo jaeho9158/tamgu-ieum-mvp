@@ -375,6 +375,7 @@ main p,main li{text-wrap:pretty}main p{margin-bottom:clamp(var(--s3),1.1vw,var(-
 .linkb,.unbtns button,a.h2a,#v-profile p.small>a{position:relative}
 .linkb::after,a.h2a::after,#v-profile p.small>a::after{content:'';position:absolute;left:50%;top:50%;width:max(calc(100% + 8px),44px);height:44px;transform:translate(-50%,-50%)}
 .vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.hintro{margin:var(--s2) 0 var(--s2)}.hsteps2{display:flex;flex-wrap:wrap;gap:0 var(--s5);margin:0 0 var(--s5);padding:0;list-style:none}.hsteps2 a{display:inline-flex;align-items:center;min-height:44px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -408,7 +409,7 @@ main p,main li{text-wrap:pretty}main p{margin-bottom:clamp(var(--s3),1.1vw,var(-
 <!-- 선배 탐구 (찾기) -->
 <section id="v-find" hidden>
 <h1 tabindex="-1">선배 탐구</h1>
-<div class="unitp"><p class="small" style="margin:0 0 var(--s2)"><b>지금 배우는 단원</b></p><div class="row"><select id="upick" aria-label="과목"><option value="">과목</option></select><select id="ucpick" aria-label="개념" disabled><option value="">개념</option></select></div></div>
+<div class="unitp"><p class="small" style="margin:0 0 var(--s2)"><b>과목·개념으로 찾기</b></p><div class="row"><select id="upick" aria-label="과목"><option value="">과목</option></select><select id="ucpick" aria-label="개념" disabled><option value="">개념</option></select></div></div>
 <form role="search" id="findForm" class="findf"><input type="search" id="findQ" maxlength="30" placeholder="주제·개념 검색 (예: 효소, 반감기)" aria-label="주제·개념 검색" autocomplete="off"></form>
 <div class="row" id="findChips" role="group" aria-label="연관 개념"></div>
 <p class="small mute" role="status" id="findStatus" style="margin:var(--s1) 0 0"></p>
@@ -456,11 +457,13 @@ main p,main li{text-wrap:pretty}main p{margin-bottom:clamp(var(--s3),1.1vw,var(-
      출처: ①지금은 주제 목록을 개념 태그로 연결 ②자료를 산 뒤엔 선배 갈래 2 + 주제 목록 2 ③데이터가 쌓이면 학생들이 실제 고른 길. 고른 것만 기록(안 고른 후보는 기록하지 않음). 갈래마다 출처 표시. -->
 <section id="v-my" hidden>
 <h1 tabindex="-1" class="vh">ENGRAM 홈</h1>
+<p class="hintro">내 탐구 보고서를 올려 고1~고3 흐름으로 잇고, 선배 탐구를 찾아보는 곳입니다.</p>
+<ol class="hsteps2"><li><a href="#new">① 보고서 올리기</a></li><li><a href="#my/flow">② 흐름 보기</a></li><li><a href="#find">③ 선배 탐구 찾기</a></li></ol>
 <p class="mute small" id="myHint"></p>
 <div id="myStat"></div>
 <div id="myGap" class="gap"></div>
 <div id="myHome" class="hgrid"></div>
-<h2>탐구 흐름</h2>
+<h2 id="flowH">탐구 흐름</h2>
 <p class="glegend sublegend" id="gSub"></p>
 <div class="fig" id="myFig" aria-describedby="gLeg"><svg id="mySvg" role="group" aria-label="내 탐구가 이어진 흐름"></svg></div>
 <p class="glegend" id="gLeg"><span><i></i>앞 탐구에서 이어짐</span><span><i class="d"></i>비슷한 내용 (탐구를 누르면 보입니다)</span><span>이름을 누르면 그 탐구가 열립니다</span></p>
@@ -475,27 +478,28 @@ main p,main li{text-wrap:pretty}main p{margin-bottom:clamp(var(--s3),1.1vw,var(-
 <ol class="steps" id="upSteps" aria-label="올리기 단계"><li aria-current="step">1. 내용 쓰기</li><li>2. 앞 탐구와 연결</li></ol>
 <div id="step1">
 <h1 tabindex="-1">탐구 올리기</h1>
-<p>내가 쓴 보고서 파일을 올리고 탐구 주제와 분야만 확인하면 됩니다. 그다음 이전 탐구와 이으면 끝입니다.</p>
+<p>내가 쓴 보고서 파일을 올리고 탐구 주제와 분야만 확인하면 됩니다. 그다음 이전 탐구와 이으면 끝입니다. 파일이 없으면 아래 칸에 바로 적어도 됩니다.</p>
 <p class="small mute">공용·학교 PC에서는 다 쓴 뒤 설정 › 이 기기 기록 모두 지우기를 눌러 주십시오.</p>
 <div class="note"><b>학생부는 올리지 마십시오.</b> 학생부 PDF, 사진, 캡처, 사본은 받지 않습니다.</div>
-<form id="f">
+<form id="f" novalidate>
 <div id="up1" style="display:grid;gap:14px">
 <label>보고서 파일 (내가 쓴 보고서만)<input type="file" name="file" accept=".pdf,.docx,.pptx,.hwp,.hwpx,.txt" aria-describedby="fileErr"></label>
 <p id="fileErr" class="err" role="alert" hidden>학생부 파일은 올릴 수 없습니다. 내가 쓴 보고서 파일만 골라 주십시오.</p>
 <p id="fileConv" class="small mute" aria-live="polite" hidden></p>
 <div class="row"><button type="button" class="btn ghost" id="upNext" hidden>파일 없이 직접 적기</button><button type="button" class="btn ghost" id="fillEx">예시로 채우기</button></div>
-<p class="small mute">파일은 이 기기 안에서만 글자로 바꿔 분야를 찾는 데 쓰고, 본문은 저장하지 않습니다. 저장되는 건 탐구 주제, 분야, 파일 종류, 글에서 찾은 개념입니다.</p>
+<p class="small mute">올린 파일의 본문은 저장하지 않습니다. 탐구 주제, 분야, 파일 종류, 글에서 찾은 개념만 이 브라우저에 저장하고, 설정 › '이 기기 기록 모두 지우기'로 모두 지울 수 있습니다.</p>
 </div>
 <div id="up2" style="display:grid;gap:14px">
 <p id="autoNote" class="note" hidden>파일에서 읽어 채웠습니다. 틀린 곳만 고쳐 주십시오.</p>
-<label>탐구 주제<input name="title" required maxlength="140" placeholder="예: 온도에 따라 아밀레이스 활성은 어떻게 달라질까?"></label>
+<label>탐구 주제<input name="title" required maxlength="140" aria-describedby="titleErr" placeholder="예: 온도에 따라 아밀레이스 활성은 어떻게 달라질까?"></label>
+<p id="titleErr" class="err" role="alert" hidden>탐구 주제를 한 줄로 적어 주십시오.</p>
 <fieldset id="upField"></fieldset>
 <div id="mlpBox" class="mlp" hidden aria-live="polite"></div>
 <p id="upFieldErr" class="err" role="alert" hidden>분야를 하나 이상 골라 주십시오.</p>
 <div><span id="upSubjL" style="font-weight:500">과목</span><div id="upSubjBox" aria-labelledby="upSubjL"></div><select name="subject" hidden></select></div>
 <div class="two">
 <label>단원<select id="unitSel"></select><input name="unit" maxlength="40" placeholder="교과서에 적힌 단원 이름" hidden></label>
-<label>학년·학기<select name="term"><option>1-1</option><option>1-2</option><option selected>2-1</option><option>2-2</option><option>3-1</option></select></label>
+<label>학년·학기<select name="term"><option>1-1</option><option>1-2</option><option selected>2-1</option><option>2-2</option><option>3-1</option><option>3-2</option></select></label>
 </div>
 <div class="row" id="upGo"><button class="btn acc">다음: 이전 탐구와 잇기</button><button type="button" class="btn ghost" id="upBack" hidden>이전</button></div>
 </div>
@@ -1159,9 +1163,9 @@ const f=$('#f');
 let lastSubj='';try{lastSubj=localStorage.getItem('tgieum.lastSubj')||''}catch(e){}
 const fillSubj=()=>{f.subject.innerHTML=subjOptions();if(SUBJECTS.includes(lastSubj))f.subject.value=lastSubj;delete f.subject.dataset.picked;upSubj?.sync()};
 let upSubj=null;fillSubj();upSubj=subjChips(f.subject,$('#upSubjBox'));
-const unitSync=()=>{const us=UNITS[f.subject.value]||[],sel=$('#unitSel');sel.innerHTML='<option value="">단원 고르기</option>'+us.map(u=>`<option>${esc(u)}</option>`).join('')+'<option value="__own">직접 입력</option>';sel.hidden=!us.length;f.unit.value='';f.unit.hidden=!!us.length}; /* 과목을 바꾸면 단원 초기화 */
+const unitSync=()=>{const us=UNITS[f.subject.value]||[],sel=$('#unitSel');if(!f.subject.value){sel.innerHTML='<option value="">과목을 먼저 고르면 단원이 나옵니다</option>';sel.hidden=false;sel.disabled=true;f.unit.value='';f.unit.hidden=true;return}sel.disabled=false;sel.innerHTML='<option value="">단원 고르기</option>'+us.map(u=>`<option>${esc(u)}</option>`).join('')+'<option value="__own">직접 입력</option>';sel.hidden=!us.length;f.unit.value='';f.unit.hidden=!!us.length}; /* 과목을 바꾸면 단원 초기화 */
 $('#unitSel').onchange=e=>{const v=e.target.value;f.unit.hidden=v!=='__own';f.unit.value=v==='__own'?'':v;if(v==='__own')f.unit.focus()};
-f.subject.addEventListener('change',unitSync);unitSync();
+f.subject.addEventListener('change',unitSync);f.title.addEventListener('input',()=>{$('#titleErr').hidden=true;f.title.removeAttribute('aria-invalid')});unitSync();
 f.subject.addEventListener('change',()=>{f.subject.dataset.picked='1';lastSubj=f.subject.value;try{localStorage.setItem('tgieum.lastSubj',lastSubj)}catch(e){}});
 $('#fillEx').onclick=()=>{f.title.value='카탈레이스는 어떤 조건에서 과산화수소를 가장 빨리 분해할까?';f.subject.value='물질과 에너지';upSubj.sync();unitSync();$('#unitSel').value='반응 속도';f.unit.value='반응 속도';convMd='감자 추출액에 과산화수소를 넣고 1분 동안 생긴 기체 부피를 쟀다. 37℃, pH 7에서 가장 많았다. 효소 반응 속도는 온도와 pH에 따라 달라졌다.';upStep(2)};
 let pending=null;
@@ -1198,6 +1202,7 @@ else st.textContent=r.error+' 탐구 주제와 분야를 직접 적어도 됩니
 f.onsubmit=e=>{e.preventDefault();const fd=new FormData(f);const file=f.file.files[0];
 if(file&&isRecord(file.name)){$('#fileErr').textContent='학생부 파일은 올릴 수 없습니다. 내가 쓴 보고서 파일만 골라 주십시오.';$('#fileErr').hidden=false;f.file.setAttribute('aria-invalid','true');f.file.focus();log('upload_blocked',{reason:'filename_student_record'});return}
 if(isRecordText(convMd)||isRecordText(f.title.value)){$('#fileErr').textContent='파일에 학생부 서식 내용이 있습니다. 내가 쓴 보고서 파일만 올려 주십시오.';$('#fileErr').hidden=false;f.file.setAttribute('aria-invalid','true');f.file.focus();log('upload_blocked',{reason:'body_student_record'});return}
+if(!f.title.value.trim()){$('#titleErr').hidden=false;f.title.setAttribute('aria-invalid','true');f.title.focus();return}
 if(!fieldPick.value.length){$('#upFieldErr').hidden=false;$('#upField input').focus();return}
 pending={id:'r'+Date.now().toString(36),title:fd.get('title').trim(),subject:fd.get('subject')||(SUBJECTS.includes(fieldPick.value[0])?fieldPick.value[0]:'통합과학1'),unit:fd.get('unit'),term:fd.get('term'),tags:tagsOf(f.title.value+' '+convMd),summary:'',file:file?(file.name.split('.').pop()||'').toLowerCase().replace(/[^\w]/g,'').slice(0,8)||null:null,fields:fieldPick.value,fieldSource:fieldPick.source,parent:null,created:new Date().toISOString(),status:'done'};
 log('report_submitted',{report_id:pending.id,subject:pending.subject,term:pending.term,has_file:!!file,fields_n:pending.fields.length,field_source:pending.fieldSource});
@@ -1306,12 +1311,14 @@ return {...c,ps,pwhy}};
 let fc=null;
 /* 덜 다뤄진 주제: 주제 개념 중 내 기록에도 선배 견본에도 아직 없는 것이 있음 */
 const rare=x=>{const seen=new Set([...S.reports.flatMap(rTags),...SENIOR.flatMap(p=>[...p.kw,...snNodes(p).flatMap(r=>r.tags||[])])]);return x.tags.some(t=>!seen.has(t))};
-const renderFind=()=>{const q=$('#findQ').value.trim();if(!q){fc=null;$('#findChips').innerHTML='';$('#findStatus').textContent='';$('#findTopics').innerHTML='';renderSeniors();return 0}
-const ks=chipScore(q);if(fc&&!ks.includes(fc))fc=null;const hit=(txt,tags)=>fc?tags.includes(fc):txt.includes(q)||tags.some(g=>g.includes(q)||(LEX[g]||[]).some(w=>w.includes(q)||q.includes(w)));
+let findSubj=''; /* 과목·개념으로 찾기에서 고른 과목 */
+const METHOD_K=['통계','분류','시뮬레이션','회귀','확률','행렬','영상처리']; /* 수학·정보가 아닌 과목에는 개념으로 내보이지 않음 */
+const renderFind=()=>{const q=$('#findQ').value.trim();if(!q&&!findSubj){fc=null;$('#findChips').innerHTML='';$('#findStatus').textContent='';$('#findTopics').innerHTML='';renderSeniors();return 0}
+const ks=q?chipScore(q):[];if(fc&&!ks.includes(fc))fc=null;const hitQ=(txt,tags)=>!q?true:fc?tags.includes(fc):txt.includes(q)||tags.some(g=>g.includes(q)||(LEX[g]||[]).some(w=>w.includes(q)||q.includes(w))),hit=(txt,tags,subs)=>hitQ(txt,tags)&&(!findSubj||subs.includes(findSubj));
 $('#findChips').innerHTML=ks.map(k=>`<button type="button" class="btn ghost" aria-pressed="${k===fc}" data-chip="${esc(k)}">${esc(k)}</button>`).join('');
-const ts=rankAll(S.reports,'link').map(personal).sort((a,b)=>b.ps-a.ps).filter(c=>hit(c.x.title+' '+c.x.subj,c.x.tags));
-const sk=p=>hit([p.univ,p.dept,...p.kw,...snNodes(p).map(r=>r.title)].join(' '),[...p.kw,...snNodes(p).flatMap(r=>r.tags)]),sn=SENIOR.filter(sk).length;
-$('#findTopics').innerHTML=ts.length?`<h2 class="fh">탐구 주제 ${ts.length}개</h2><ul class="hl">${ts.map(c=>`<li><button type="button" class="hrow" data-topic="${esc(c.x.id)}"><b>${esc(c.x.title)}</b><span class="small mute">${esc(c.x.subj)} · ${esc(c.pwhy)}${rare(c.x)?' · 덜 다뤄진 주제':''}</span></button></li>`).join('')}</ul><h2 class="fh">선배 탐구 ${sn}개</h2>`:`<p class="small mute" style="margin:var(--s3) 0">맞는 탐구 주제가 없습니다. 위 단원에서 개념을 고르거나 다른 낱말로 찾아 보십시오.</p><h2 class="fh">선배 탐구 ${sn}개</h2>`;
+const ts=rankAll(S.reports,'link').map(personal).sort((a,b)=>b.ps-a.ps).filter(c=>hit(c.x.title+' '+c.x.subj,c.x.tags,[c.x.subj]));
+const sk=p=>hit([p.univ,p.dept,...p.kw,...snNodes(p).map(r=>r.title)].join(' '),[...p.kw,...snNodes(p).flatMap(r=>r.tags)],snNodes(p).map(r=>r.subject)),sn=SENIOR.filter(sk).length;
+$('#findTopics').innerHTML=ts.length?`<h2 class="fh">탐구 주제 ${ts.length}개</h2><ul class="hl">${ts.map(c=>`<li><button type="button" class="hrow" data-topic="${esc(c.x.id)}"><b>${esc(c.x.title)}</b><span class="small mute">${esc(c.x.subj)} · ${esc(c.pwhy)}${rare(c.x)?' · 덜 다뤄진 주제':''}</span></button></li>`).join('')}</ul><h2 class="fh">선배 탐구 ${sn}개</h2>`:`<p class="small mute" style="margin:var(--s3) 0">맞는 탐구 주제가 없습니다. 위에서 과목·개념을 고르거나 다른 낱말로 찾아 보십시오.</p><button type="button" class="btn ghost" id="findClear">조건 지우기</button><h2 class="fh">선배 탐구 ${sn}개</h2>`;
 $('#findStatus').textContent=ks.length?'입력한 말과 닿는 개념입니다. 누르면 그 개념으로 좁힙니다.':'';
 renderSeniors(sk);if(!sn)$('#snList').innerHTML='<p class="small mute">맞는 선배 탐구가 없습니다.</p>';return ts.length+sn};
 const topicOpen=(id,trig)=>{const t=LIB.find(x=>x.id===id),c=rankAll(S.reports,'link').map(personal).find(x=>x.x.id===id);if(!t)return;const h=$('#gPopHost');
@@ -1352,7 +1359,7 @@ const origHtml=t=>`<div class="nocopy orig">${String(t).split(/\n{2,}/).map(x=>`
 const origFill=p=>{const el=$('#origSlot');if(!el||isSampleSn(p))return;(ORIG[p.id]?Promise.resolve(ORIG[p.id]):API.original(p.id).then(r=>{if(!r||typeof r.text!=='string')throw 0;return ORIG[p.id]=r.text})).then(t=>{const e=$('#origSlot');if(e){e.outerHTML=origHtml(t);document.querySelectorAll('#snBody .nocopy').forEach(x=>{x.oncontextmenu=x.oncopy=ev=>ev.preventDefault()})}}).catch(err=>{const e=$('#origSlot');if(e)e.textContent=err===404?'원문을 준비하고 있습니다. 올라오면 이곳에서 바로 볼 수 있습니다.':'원문을 불러오지 못했습니다. 잠시 뒤 다시 열어 주십시오.'})};
 const storyLock=p=>{const toc=Array.isArray(p.toc)&&p.toc.length?p.toc:snNodes(p).map(r=>r.title),tocHtml=`<ol class="small statu">${toc.map(t=>`<li>${esc(t)}</li>`).join('')}</ol>`;
 if(TOK.unlocked.has(p.id))return `<p class="small mute">열람함 · 이용권이 끝나도 계속 볼 수 있습니다</p>${tocHtml}${isSampleSn(p)?'<p class="mute">견본이라 원문이 없습니다.</p>':ORIG[p.id]?origHtml(ORIG[p.id]):'<p id="origSlot" class="small mute">원문을 불러오는 중입니다…</p>'}`;
-const ss=String(p.story).split(/(?<=[.!?])\s+/),fp=typeof p.firstPage==='string'&&p.firstPage.trim(),head=fp||ss.slice(0,FREE_SENT).join(' '),cut=fp?true:ss.length>FREE_SENT;return `<p class="small mute">${fp?'목차와 첫 페이지 무료':`목차와 첫 ${FREE_SENT}문장 무료`}</p>${tocHtml}<div class="nocopy">${fp?fp.split(/\n{2,}/).map(x=>`<p>${esc(x.trim())}</p>`).join(''):`<p>${esc(head)}${cut?' …':''}</p>`}</div>${cut?`<p class="small lockl">${LOCK_IC} 원문의 나머지는 잠겨 있습니다.</p>`:''}${canOpen(p)?`<button type="button" class="btn ghost" id="snLock">${LOCK_IC} 토큰 ${TOKEN_COST}개로 원문 열기</button>`:''}<p class="small mute">생기부는 받지 않습니다. 대신 써 드리지 않습니다. 결과를 보장하지 않습니다.</p>`};
+const ss=String(p.story).split(/(?<=[.!?])\s+/),fp=typeof p.firstPage==='string'&&p.firstPage.trim(),head=fp||ss.slice(0,FREE_SENT).join(' '),cut=fp?true:ss.length>FREE_SENT;return `<p class="small mute">${fp?'목차와 첫 페이지 무료':`목차와 첫 ${FREE_SENT}문장 무료`}</p>${tocHtml}<div class="nocopy">${fp?fp.split(/\n{2,}/).map(x=>`<p>${esc(x.trim())}</p>`).join(''):`<p>${esc(head)}${cut?' …':''}</p>`}</div>${cut?`<p class="small lockl">${LOCK_IC} 원문의 나머지는 잠겨 있습니다.</p>`:''}${canOpen(p)?`<button type="button" class="btn ghost" id="snLock">${LOCK_IC} 토큰 ${TOKEN_COST}개로 원문 열기</button>`:''}<p class="small mute">베타 기간에는 결제가 없습니다.</p><p class="small mute">생기부는 받지 않습니다. 대신 써 드리지 않습니다. 결과를 보장하지 않습니다.</p>`};
 const payOpen=(p,trig)=>{log('token_unlock_attempt',{senior_id:p.id});if(tokGet()&&TOK.ready&&TOK.balance>=TOKEN_COST){tokUnlock(p.id).then(r=>{renderSenior(p.id);toast(r.already?'이미 연 원문입니다':'원문을 열었습니다','ok')}).catch(e=>{if(e===402){TOK.balance=0;tokPaint();payOpen(p,trig)}else toast('원문 열기는 준비 중입니다')});return}
 const h=$('#gPopHost');h.innerHTML=`<div class="gpop"><p class="small" style="margin:0 0 var(--s2)">토큰이 모자랍니다 (${TOK.balance}/${TOKEN_COST}개)</p>${tokGet()?'':'<p class="small mute" style="margin:0 0 var(--s2)">지니어스 클럽에 연결하면 체험 토큰 5개를 받습니다.</p>'}<div class="paycol"><button type="button" class="linkb small" aria-disabled="true" id="paySub">연 이용권 (이용 기간 동안 매달 토큰 지급) · 준비 중</button><button type="button" class="linkb small" aria-disabled="true" id="payBuy">토큰 추가 구매 · 준비 중</button><button type="button" class="linkb small" aria-disabled="true" id="payPack">토큰팩 (단발) · 준비 중</button></div><button type="button" class="btn acc" id="payNotify" style="margin-top:var(--s2)">출시 알림 받기</button></div>`;
 sheetOpen('원문 보고서 열기',h,trig,()=>{h.innerHTML=''});
@@ -1509,7 +1516,7 @@ const route=()=>{if(!$('#sheet').hidden)sheetClose(true);zs=null;const [v00,sub]
 VIEWS.forEach(x=>$('#v-'+x).hidden=x!==v);if(v!==lastV&&!firstRoute)$('#v-'+v).animate(RM()?[{opacity:0},{opacity:1}]:[{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:160,easing:EO});document.querySelectorAll('#nav a,#tabbar a').forEach(a=>a.getAttribute('href')==='#'+(v==='new'?'':v==='profile'?'settings':v==='senior'?'find':v)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
 if(tab){TABS.forEach(t=>$('#ask-'+t).hidden=t!==tab);document.querySelectorAll('#askNav a').forEach(a=>a.getAttribute('href')==='#ask/'+tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
 zSave=null;focus=null;sel=null;$('#stL').hidden=$('#stR').hidden=$('#focusGo').hidden=true;if(v==='my'&&pendingFocus){focus=pendingFocus;pendingFocus=null}
-log('page_view',tab?{view:v,tab}:{view:v});if(v==='find')renderFind();if(v==='profile'){renderProfile();renderUniv()}if(v==='senior')renderSenior(sub);if(v==='my'){renderMy();if(sub==='gap')requestAnimationFrame(()=>$('#myGap').scrollIntoView({block:'start'}))}if(v==='ask')renderAsk(tab);if(v==='column')renderCr();
+log('page_view',tab?{view:v,tab}:{view:v});if(v==='find')renderFind();if(v==='profile'){renderProfile();renderUniv()}if(v==='senior')renderSenior(sub);if(v==='my'){renderMy();if(sub==='gap')requestAnimationFrame(()=>$('#myGap').scrollIntoView({block:'start'}));if(sub==='flow')requestAnimationFrame(()=>$('#flowH').scrollIntoView({block:'start'}))}if(v==='ask')renderAsk(tab);if(v==='column')renderCr();
 const sameView=v===lastV&&tab; /* 묻기 안에서 탭만 바뀌면 위로 올리지 않고 탭 제목으로 초점 */
 const hd=$(sameView?'#ask-'+tab+' h2':'#v-'+v+' h1');
 if(!sameView)window.scrollTo(0,0);else if(hd){const y=hd.getBoundingClientRect().top;if(y<80||y>innerHeight-60)hd.scrollIntoView({block:'start'})} /* 아래쪽 링크로 탭을 바꿨을 때만 탭 제목을 화면에 들임 */
@@ -1528,10 +1535,10 @@ tokSync();acctPaint();addEventListener('storage',e=>{if(e.key===TOKK){acctPaint(
 $('#findQ').addEventListener('input',renderFind); /* 입력 중에는 움직임 없이 바로 바꿈 */
 $('#findForm').onsubmit=e=>{e.preventDefault();const n=renderFind();if($('#findQ').value.trim())log('search_used',{len:$('#findQ').value.trim().length,result_count:n,concept:fc})}; /* 검색어 자체는 남기지 않음 */
 {const sp=$('#upick'),cp=$('#ucpick'),subs=[...new Set(LIB.map(x=>x.subj))].sort();sp.innerHTML+=subs.map(x=>`<option>${esc(x)}</option>`).join('');
-sp.onchange=()=>{const ks=[...new Set(LIB.filter(x=>x.subj===sp.value).flatMap(x=>x.tags))].filter(k=>LEX[k]);cp.innerHTML='<option value="">개념</option>'+ks.map(k=>`<option>${esc(k)}</option>`).join('');cp.disabled=!ks.length};
+sp.onchange=()=>{const mth=['수학','정보'].includes(catOf(sp.value)),ks=[...new Set(LIB.filter(x=>x.subj===sp.value).flatMap(x=>x.tags))].filter(k=>LEX[k]&&(mth||!METHOD_K.includes(k)));cp.innerHTML='<option value="">개념</option>'+ks.map(k=>`<option>${esc(k)}</option>`).join('');cp.disabled=!ks.length;findSubj=sp.value;if(!sp.value){$('#findQ').value='';fc=null}renderFind()};
 cp.onchange=()=>{if(!cp.value)return;$('#findQ').value=cp.value;fc=null;renderFind();log('unit_picked',{subject:sp.value,concept:cp.value})}} /* 단원 데이터가 없어 과목별 LIB 개념(LEX)으로 대신 */
 $('#findChips').onclick=e=>{const b=e.target.closest('[data-chip]');if(!b)return;const k=b.dataset.chip;fc=fc===k?null:k;if(fc)log('concept_picked',{concept:k});renderFind()};
-$('#findTopics').onclick=e=>{const b=e.target.closest('[data-topic]');if(b)topicOpen(b.dataset.topic,b)};
+$('#findTopics').onclick=e=>{if(e.target.closest('#findClear')){$('#findQ').value='';fc=null;findSubj='';$('#upick').value='';$('#ucpick').innerHTML='<option value="">개념</option>';$('#ucpick').disabled=true;renderFind();$('#findQ').focus();return}const b=e.target.closest('[data-topic]');if(b)topicOpen(b.dataset.topic,b)};
 addEventListener('hashchange',route);route();
 $('#fav').href='data:image/svg+xml,'+encodeURIComponent($('.mark').outerHTML); /* 아이콘은 머리 로고를 그대로 씀 */
 }
