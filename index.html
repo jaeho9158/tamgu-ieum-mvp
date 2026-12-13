@@ -1339,7 +1339,11 @@ const findSugg=()=>{if(!findSubj)return [];const mth=['수학','정보'].include
 const METHOD_K=['통계','분류','시뮬레이션','회귀','확률','행렬','영상처리']; /* 수학·정보가 아닌 과목에는 개념으로 내보이지 않음 */
 let exMore=false;
 // 과목이 겹치지 않게 한 바퀴씩 돌며 LIB에서 고름
-const exPick=()=>{const by={};LIB.forEach(x=>(by[x.subj]??=[]).push(x));const g=Object.values(by),out=[];for(let i=0;out.length<LIB.length;i++){let any=0;g.forEach(a=>{if(a[i]){out.push(a[i]);any=1}});if(!any)break}return out};
+const exPick=()=>{const by={};LIB.forEach(x=>(by[x.subj]??=[]).push(x));const g=Object.values(by),out=[];for(let i=0;out.length<LIB.length;i++){let any=0;g.forEach(a=>{if(a[i]){out.push(a[i]);any=1}});if(!any)break}
+// 첫 소재(tags[0])도 겹치지 않게: 과목·소재가 둘 다 새로운 주제 먼저, 없으면 과목만 새로운 주제, 그다음 나머지
+const res=[],S=new Set(),T=new Set(),take=f=>{const k=out.findIndex(f);if(k<0)return 0;const x=out.splice(k,1)[0];res.push(x);S.add(x.subj);T.add((x.tags||[])[0]);return 1};
+while(out.length)take(x=>!S.has(x.subj)&&!T.has((x.tags||[])[0]))||take(x=>!T.has((x.tags||[])[0]))||take(()=>1);
+return res};
 const exList=()=>{const all=exPick(),n=exMore?Math.min(24,all.length):8;return `<h2 class="fh">탐구 주제 예시</h2><ul class="hl">${all.slice(0,n).map(x=>`<li><button type="button" class="hrow" data-topic="${esc(x.id)}"><b>${esc(x.title)}</b><span class="small mute">${esc(x.subj)}</span></button></li>`).join('')}</ul>${exMore?'':'<button type="button" class="btn ghost" id="exMore">더 보기</button>'}`};
 const renderFind=()=>{const q=$('#findQ').value.trim();if(!q&&!findSubj){fc=null;$('#findChips').innerHTML='';$('#findStatus').textContent='';$('#findTopics').innerHTML=exList();renderSeniors();return 0}
 const ks=q?chipScore(q):[];if(fc&&!ks.includes(fc))fc=null;const hitQ=(txt,tags)=>!q?true:fc?tags.includes(fc):txt.includes(q)||tags.some(g=>g.includes(q)||(LEX[g]||[]).some(w=>w.includes(q)||q.includes(w))),hit=(txt,tags,subs)=>hitQ(txt,tags)&&(!findSubj||subs.includes(findSubj));
