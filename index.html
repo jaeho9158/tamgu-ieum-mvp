@@ -1337,7 +1337,11 @@ let findSubj='';
 /* 결과 0건일 때 추천: 지금 과목의 주제에 실제로 붙은 개념(그 개념으로 찾으면 그 과목 주제가 나옴) */
 const findSugg=()=>{if(!findSubj)return [];const mth=['수학','정보'].includes(catOf(findSubj));return [...new Set(LIB.filter(x=>x.subj===findSubj).flatMap(x=>x.tags))].filter(k=>LEX[k]&&(mth||!METHOD_K.includes(k))).slice(0,3)}; /* 과목·개념으로 찾기에서 고른 과목 */
 const METHOD_K=['통계','분류','시뮬레이션','회귀','확률','행렬','영상처리']; /* 수학·정보가 아닌 과목에는 개념으로 내보이지 않음 */
-const renderFind=()=>{const q=$('#findQ').value.trim();if(!q&&!findSubj){fc=null;$('#findChips').innerHTML='';$('#findStatus').textContent='';$('#findTopics').innerHTML='';renderSeniors();return 0}
+let exMore=false;
+// 과목이 겹치지 않게 한 바퀴씩 돌며 LIB에서 고름
+const exPick=()=>{const by={};LIB.forEach(x=>(by[x.subj]??=[]).push(x));const g=Object.values(by),out=[];for(let i=0;out.length<LIB.length;i++){let any=0;g.forEach(a=>{if(a[i]){out.push(a[i]);any=1}});if(!any)break}return out};
+const exList=()=>{const all=exPick(),n=exMore?Math.min(24,all.length):8;return `<h2 class="fh">탐구 주제 예시</h2><ul class="hl">${all.slice(0,n).map(x=>`<li><button type="button" class="hrow" data-topic="${esc(x.id)}"><b>${esc(x.title)}</b><span class="small mute">${esc(x.subj)}</span></button></li>`).join('')}</ul>${exMore?'':'<button type="button" class="btn ghost" id="exMore">더 보기</button>'}`};
+const renderFind=()=>{const q=$('#findQ').value.trim();if(!q&&!findSubj){fc=null;$('#findChips').innerHTML='';$('#findStatus').textContent='';$('#findTopics').innerHTML=exList();renderSeniors();return 0}
 const ks=q?chipScore(q):[];if(fc&&!ks.includes(fc))fc=null;const hitQ=(txt,tags)=>!q?true:fc?tags.includes(fc):txt.includes(q)||tags.some(g=>g.includes(q)||(LEX[g]||[]).some(w=>w.includes(q)||q.includes(w))),hit=(txt,tags,subs)=>hitQ(txt,tags)&&(!findSubj||subs.includes(findSubj));
 $('#findChips').innerHTML=ks.map(k=>`<button type="button" class="btn ghost" aria-pressed="${k===fc}" data-chip="${esc(k)}">${esc(k)}</button>`).join('');
 const ts=rankAll(S.reports,'link').map(personal).sort((a,b)=>b.ps-a.ps).filter(c=>hit(c.x.title+' '+c.x.subj,c.x.tags,[c.x.subj]));
@@ -1563,7 +1567,7 @@ $('#findForm').onsubmit=e=>{e.preventDefault();const n=renderFind();if($('#findQ
 sp.onchange=()=>{const mth=['수학','정보'].includes(catOf(sp.value)),ks=[...new Set(LIB.filter(x=>x.subj===sp.value).flatMap(x=>x.tags))].filter(k=>LEX[k]&&(mth||!METHOD_K.includes(k)));cp.innerHTML='<option value="">개념</option>'+ks.map(k=>`<option>${esc(k)}</option>`).join('');cp.disabled=!ks.length;findSubj=sp.value;if(!sp.value){fc=null}renderFind()};
 cp.onchange=()=>{if(!cp.value)return;$('#findQ').value=cp.value;fc=null;renderFind();log('unit_picked',{subject:sp.value,concept:cp.value})}} /* 단원 데이터가 없어 과목별 LIB 개념(LEX)으로 대신 */
 $('#findChips').onclick=e=>{const b=e.target.closest('[data-chip]');if(!b)return;const k=b.dataset.chip;fc=fc===k?null:k;if(fc)log('concept_picked',{concept:k});renderFind()};
-$('#findTopics').onclick=e=>{const sg=e.target.closest('[data-sugg]');if(sg){$('#findQ').value=sg.dataset.sugg;fc=null;renderFind();log('concept_picked',{concept:sg.dataset.sugg});return}if(e.target.closest('#findClear')){$('#findQ').value='';fc=null;findSubj='';$('#upick').value='';$('#ucpick').innerHTML='<option value="">개념</option>';$('#ucpick').disabled=true;renderFind();$('#findQ').focus();return}const b=e.target.closest('[data-topic]');if(b)topicOpen(b.dataset.topic,b)};
+$('#findTopics').onclick=e=>{if(e.target.closest('#exMore')){exMore=true;renderFind();return}const sg=e.target.closest('[data-sugg]');if(sg){$('#findQ').value=sg.dataset.sugg;fc=null;renderFind();log('concept_picked',{concept:sg.dataset.sugg});return}if(e.target.closest('#findClear')){$('#findQ').value='';fc=null;findSubj='';$('#upick').value='';$('#ucpick').innerHTML='<option value="">개념</option>';$('#ucpick').disabled=true;renderFind();$('#findQ').focus();return}const b=e.target.closest('[data-topic]');if(b)topicOpen(b.dataset.topic,b)};
 $('#skipMain').onclick=e=>{e.preventDefault();const h=document.querySelector('main section:not([hidden]) h1, section:not([hidden]) h1');if(h){h.focus();h.scrollIntoView({block:'start'})}};
 addEventListener('hashchange',route);route();
 $('#fav').href='data:image/svg+xml,'+encodeURIComponent($('.mark').outerHTML); /* 아이콘은 머리 로고를 그대로 씀 */
