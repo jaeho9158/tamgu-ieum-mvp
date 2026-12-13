@@ -379,6 +379,9 @@ main p,main li{text-wrap:pretty}main p{margin-bottom:clamp(var(--s3),1.1vw,var(-
 svg g[data-id]:focus{outline:none}svg g[data-id]:focus-visible text{fill:var(--acc);text-decoration:underline;text-underline-offset:3px} /* SVG 묶음에는 outline이 안 그려져 이름에 밑줄로 포커스 표시 */
 .skip{position:absolute;left:var(--s3);top:var(--s2);z-index:100;padding:var(--s2) var(--s3);background:var(--bg);color:var(--acc);transform:translateY(-200%)}.skip:focus{transform:none}
 @media(max-width:420px){.bar .brand{font-size:.75rem!important}}
+#tabbar{flex-wrap:nowrap}
+body.on-new .hup,body.on-new #tabbar{display:none!important}body.on-new{padding-bottom:0}
+.upban{margin:0}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -439,7 +442,8 @@ svg g[data-id]:focus{outline:none}svg g[data-id]:focus-visible text{fill:var(--a
 <div id="unAc" class="unac" aria-label="검색 결과"></div>
 <ol id="unSlots" class="unlist" aria-label="고른 목표 (3개까지)"></ol>
 <p class="small" id="unGap"><a href="#my/gap">목표 학과와 비교 보기</a></p>
-<p class="small mute" style="margin-top:10px">대학·학과 출처: 공공데이터포털 전국대학별학과정보표준데이터(한국대학교육협의회), 기준일 2026-03-18. 권장 과목은 대학이 공개한 원문을 확인한 학과(연세대·중앙대 일부)만 보여 줍니다. 바뀔 수 있으니 원문을 꼭 확인해 주십시오.</p>
+<p class="small" style="margin-top:10px">권장 과목은 대학 원문에서 꼭 확인해 주십시오.</p>
+<details class="small"><summary>자료 출처</summary><p class="small mute" style="margin:var(--s2) 0 0">대학·학과 출처: 공공데이터포털 전국대학별학과정보표준데이터(한국대학교육협의회), 기준일 2026-03-18. 권장 과목은 대학이 공개한 원문을 확인한 학과(연세대·중앙대 일부)만 보여 줍니다. 바뀔 수 있으니 원문을 꼭 확인해 주십시오.</p></details>
 </div>
 <div class="card"><h2 style="margin-top:0">계정</h2><p id="tokLine" style="margin:0 0 var(--s3)"></p><div class="row" id="acctRow"></div><p class="small mute" id="acctMsg" style="margin:var(--s3) 0 0"></p></div>
 <div class="card" style="margin-top:14px"><p class="small mute" style="margin:0 0 8px">공용·학교 PC라면 다 쓴 뒤 지워 주십시오. 이 브라우저에 저장된 ENGRAM 기록이 모두 사라집니다.</p>
@@ -463,14 +467,14 @@ svg g[data-id]:focus{outline:none}svg g[data-id]:focus-visible text{fill:var(--a
 <p class="hintro">내 탐구 보고서를 올려 고1~고3 흐름으로 잇고, 선배 탐구를 찾아보는 곳입니다. <a href="#intro">자세히 보기</a></p>
 <ol class="hsteps2"><li><a href="#new">① 보고서 올리기</a></li><li><a href="#my/flow">② 흐름 보기</a></li><li><a href="#find">③ 선배 탐구 찾기</a></li></ol>
 <p class="mute small" id="myHint"></p>
-<div id="myStat"></div>
-<div id="myGap" class="gap"></div>
-<div id="myHome" class="hgrid"></div>
 <h2 id="flowH">탐구 흐름</h2>
 <p class="glegend sublegend" id="gSub"></p>
 <div class="fig" id="myFig" aria-describedby="gLeg"><svg id="mySvg" role="group" aria-label="내 탐구가 이어진 흐름"></svg></div>
 <p class="glegend" id="gLeg"><span><i></i>앞 탐구에서 이어짐</span><span><i class="d"></i>비슷한 내용 (탐구를 누르면 보입니다)</span><span>이름을 누르면 그 탐구가 열립니다</span></p>
 <div id="myDetailHost"></div>
+<div id="myHome" class="hgrid"></div>
+<div id="myStat"></div>
+<div id="myGap" class="gap"></div>
 </section>
 
 <!-- 탐구 흐름 그래프: 홈에서 버튼으로 들어옴 -->
@@ -481,15 +485,15 @@ svg g[data-id]:focus{outline:none}svg g[data-id]:focus-visible text{fill:var(--a
 <ol class="steps" id="upSteps" aria-label="올리기 단계"><li aria-current="step">1. 주제 확인</li><li>2. 앞 탐구와 연결</li></ol>
 <div id="step1">
 <h1 tabindex="-1">보고서 올리기</h1>
-<p>내가 쓴 보고서 파일을 올리고 탐구 주제와 분야만 확인하면 됩니다. 그다음 이전 탐구와 이으면 끝입니다. 파일이 없으면 아래 칸에 바로 적어도 됩니다.</p>
-<div class="note"><b>학생부는 올리지 마십시오.</b> 학생부는 원본이든 PDF·사진·사본이든 올릴 수 없습니다. 내가 쓴 보고서는 PDF로 올려도 됩니다.</div>
 <form id="f" novalidate>
 <div id="up1" style="display:grid;gap:14px">
+<p class="upban"><b>학생부는 올릴 수 없습니다.</b> 원본, PDF, 사진, 사본 모두 받지 않습니다.</p>
 <label>보고서 파일 (내가 쓴 보고서만, PDF, DOCX, PPTX, HWP, HWPX, TXT)<input type="file" name="file" accept=".pdf,.docx,.pptx,.hwp,.hwpx,.txt" aria-describedby="fileErr"></label>
 <p id="fileErr" class="err" role="alert" hidden>학생부 파일은 올릴 수 없습니다. 내가 쓴 보고서 파일만 골라 주십시오.</p>
 <p id="fileConv" class="small mute" aria-live="polite" hidden></p>
 <div class="row"><button type="button" class="btn ghost" id="upNext">파일 없이 직접 적기</button><button type="button" class="btn ghost" id="fillEx">예시로 채우기</button></div>
-<p class="small mute">올린 파일의 본문은 저장하지 않습니다. 탐구 주제, 분야, 파일 종류, 글에서 찾은 개념만 이 브라우저에 저장하고, 설정 › '이 기기 기록 모두 지우기'로 모두 지울 수 있습니다. 공용·학교 PC라면 다 쓴 뒤 지워 주십시오.</p>
+<p class="small">내가 쓴 보고서 파일을 올리고 탐구 주제와 분야만 확인하면 됩니다. 그다음 이전 탐구와 이으면 끝입니다. 파일이 없으면 아래 칸에 바로 적어도 됩니다.</p>
+<details class="small"><summary>내 파일은 어떻게 쓰이나요?</summary><p class="small mute" style="margin:var(--s2) 0 0">올린 파일의 본문은 저장하지 않습니다. 탐구 주제, 분야, 파일 종류, 글에서 찾은 개념만 이 브라우저에 저장하고, 설정 › '이 기기 기록 모두 지우기'로 모두 지울 수 있습니다. 공용·학교 PC라면 다 쓴 뒤 지워 주십시오.</p></details>
 </div>
 <div id="up2" style="display:grid;gap:14px">
 <p id="autoNote" class="note" hidden>파일에서 읽어 채웠습니다. 틀린 곳만 고쳐 주십시오.</p>
@@ -1082,7 +1086,7 @@ const li=a=>a.map(x=>`<li>${x}</li>`).join(''),row=(k,v)=>`<div><dt>${k}</dt><dd
 const cell=(h,b,w)=>`<section class="sc${w?' w2':''}"><h3>${h}</h3>${b}</section>`;
 const sec=[
 cell('학년별',`<dl class="sdl">${GR.map(g=>{const x=byG(g);return row(g,x.length+'개'+(x.length?': '+[...new Set(x.map(r=>r.subject))].map(esc).join(', '):''))}).join('')}${noG?row('학년 없음',noG+'개'):''}</dl>`),
-cell('과목 분포',`<dl class="sdl sdist">${cats.map(([c,n])=>row(subjIcon(c)+' '+esc(c),`<span class="sbar"><span style="width:${Math.round(n/cmax*100)}%"></span></span><span class="sn">${n}개</span>`)).join('')}</dl>`),
+cell('분야 분포',`<dl class="sdl sdist">${cats.map(([c,n])=>row(subjIcon(c)+' '+esc(c),`<span class="sbar"><span style="width:${Math.round(n/cmax*100)}%"></span></span><span class="sn">${n}개</span>`)).join('')}</dl>`),
 tops.length?cell('자주 나온 개념',`<dl class="sdl">${tops.map(([g,n])=>row(esc(g),n+'개 탐구')).join('')}</dl>`):'',
 cell('흐름 줄기',(stems.length?`<ul class="statu">${li(stems.slice(0,5).map(c=>`${c.map(r=>esc(r.title)).join(' <span class="sarr">→</span> ')} (<b>${c.length}단계</b>)`))}${more(stems,5)}</ul>`:'<p>아직 이어진 줄기가 없습니다.</p>')+`<p>${links.length?`연결: 심화 ${rc('deep')}번, 확장 ${rc('wide')}번, 융합 ${rc('fuse')}번입니다.${noWhy?` 이유를 고르지 않은 연결이 ${noWhy}개 있습니다.`:''}${rc('fuse')?'':' 다른 과목과 이은 탐구가 아직 없습니다.'}`:''}</p>`,1),
 open.length?cell('이어 갈 수 있는 탐구',`<ul class="statu">${li(open.slice(0,6).map(r=>esc(r.title)))}${more(open,6)}</ul>`):''
@@ -1132,7 +1136,7 @@ ${nc.length?`<section class="dsec"><h3>이어 갈 다음 탐구</h3>${nc.map((c,
 const renderMy=()=>{const mine=S.reports.filter(r=>!r.sample);$('#myHome').innerHTML=homeSum();
 $('#myHint').textContent=mine.length?'기록은 이 브라우저에만 저장됩니다.':'';$('#myHint').hidden=!mine.length;
 $('#myStat').innerHTML=myStatus(shown());renderGap()
-drawTree($('#mySvg'),shown(),{sel:sel||focus,fresh,bands:true,click:gClick});
+drawTree($('#mySvg'),shown(),{sel:sel||focus,fresh,bands:true,click:gClick,fit:innerWidth>=600&&innerWidth<1024});
 const r=byId(sel),host=$('#myDetailHost');host.innerHTML=r&&isPhone()?'<div id="detail"></div>':''; /* 휴대폰: 노드 펼침은 바텀 시트로 */
 setArrows(sel||focus);zoomTo(sel||focus);
 if(!r){if(sheetHost===host)sheetClose();return}
@@ -1378,9 +1382,9 @@ const isSampleSn=p=>SENIOR_SAMPLE&&/^s\d+$/.test(p.id);
 const ORIG={}; /* 서버에서 받은 전문(메모리에만, 저장하지 않음) */
 const origHtml=t=>`<div class="nocopy orig">${String(t).split(/\n{2,}/).map(x=>`<p>${esc(x.trim())}</p>`).join('')}</div>`;
 const origFill=p=>{const el=$('#origSlot');if(!el||isSampleSn(p))return;(ORIG[p.id]?Promise.resolve(ORIG[p.id]):API.original(p.id).then(r=>{if(!r||typeof r.text!=='string')throw 0;return ORIG[p.id]=r.text})).then(t=>{const e=$('#origSlot');if(e){e.outerHTML=origHtml(t);document.querySelectorAll('#snBody .nocopy').forEach(x=>{x.oncontextmenu=x.oncopy=ev=>ev.preventDefault()})}}).catch(err=>{const e=$('#origSlot');if(e)e.textContent=err===404?'원문을 준비하고 있습니다. 올라오면 이곳에서 바로 볼 수 있습니다.':'원문을 불러오지 못했습니다. 잠시 뒤 다시 열어 주십시오.'})};
-const storyLock=p=>{const toc=Array.isArray(p.toc)&&p.toc.length?p.toc:snNodes(p).map(r=>r.title),tocHtml=`<ol class="small statu">${toc.map(t=>`<li>${esc(t)}</li>`).join('')}</ol>`;
+const storyLock=p=>{const toc=Array.isArray(p.toc)&&p.toc.length?p.toc:[],tocHtml=toc.length?`<ol class="small statu">${toc.map(t=>`<li>${esc(t)}</li>`).join('')}</ol>`:''; /* 목차가 없으면 탐구 제목으로 채우지 않음 */
 if(TOK.unlocked.has(p.id))return `<p class="small mute">열람함 · 이용권이 끝나도 계속 볼 수 있습니다</p>${tocHtml}${isSampleSn(p)?'<p class="mute">견본이라 원문이 없습니다.</p>':ORIG[p.id]?origHtml(ORIG[p.id]):'<p id="origSlot" class="small mute">원문을 불러오는 중입니다…</p>'}`;
-const ss=String(p.story).split(/(?<=[.!?])\s+/),fp=typeof p.firstPage==='string'&&p.firstPage.trim(),head=fp||ss.slice(0,FREE_SENT).join(' '),cut=fp?true:ss.length>FREE_SENT;return `<p class="small mute">${fp?'목차와 첫 페이지 무료':`목차와 첫 ${FREE_SENT}문장 무료`}</p>${tocHtml}<div class="nocopy">${fp?fp.split(/\n{2,}/).map(x=>`<p>${esc(x.trim())}</p>`).join(''):`<p>${esc(head)}${cut?' …':''}</p>`}</div>${isSampleSn(p)?'<p>견본이라 원문이 없습니다. 실제 선배 원문이 올라오면 여기서 열 수 있습니다.</p>':`${cut?`<p class="small lockl">${LOCK_IC} 원문의 나머지는 잠겨 있습니다.</p>`:''}${canOpen(p)?`<button type="button" class="btn ghost" id="snLock">${LOCK_IC} 토큰 ${TOKEN_COST}개로 원문 열기</button><p class="small mute" id="snTok"${tokLineTxt()?'':' hidden'}>${tokLineTxt()}</p>`:''}`}<p class="small mute">베타 기간에는 결제가 없습니다.</p><p class="small mute">생기부는 받지 않습니다. 대신 써 드리지 않습니다. 결과를 보장하지 않습니다.</p>`};
+const ss=String(p.story).split(/(?<=[.!?])\s+/),fp=typeof p.firstPage==='string'&&p.firstPage.trim(),head=fp||ss.slice(0,FREE_SENT).join(' '),cut=fp?true:ss.length>FREE_SENT;return `<p class="small mute">${fp?(toc.length?'목차와 첫 페이지 무료':'첫 페이지 무료'):(toc.length?`목차와 첫 ${FREE_SENT}문장 무료`:`첫 ${FREE_SENT}문장 무료`)}</p>${tocHtml}<div class="nocopy">${fp?fp.split(/\n{2,}/).map(x=>`<p>${esc(x.trim())}</p>`).join(''):`<p>${esc(head)}${cut?' …':''}</p>`}</div>${isSampleSn(p)?'<p>견본이라 원문이 없습니다. 실제 선배 원문이 올라오면 여기서 열 수 있습니다.</p>':`${cut?`<p class="small lockl">${LOCK_IC} 원문의 나머지는 잠겨 있습니다.</p>`:''}${canOpen(p)?`<button type="button" class="btn ghost" id="snLock">${LOCK_IC} 토큰 ${TOKEN_COST}개로 원문 열기</button><p class="small mute" id="snTok"${tokLineTxt()?'':' hidden'}>${tokLineTxt()}</p>`:''}`}<p class="small mute">베타 기간에는 결제가 없습니다.</p><p class="small mute">생기부는 받지 않습니다. 대신 써 드리지 않습니다. 결과를 보장하지 않습니다.</p>`};
 const payOpen=(p,trig)=>{log('token_unlock_attempt',{senior_id:p.id});if(tokGet()&&TOK.ready&&TOK.balance>=TOKEN_COST){tokUnlock(p.id).then(r=>{renderSenior(p.id);toast(r.already?'이미 연 원문입니다':'원문을 열었습니다','ok')}).catch(e=>{if(e===402){TOK.balance=0;tokPaint();payOpen(p,trig)}else toast('원문 열기는 준비 중입니다')});return}
 const h=$('#gPopHost');h.innerHTML=`<div class="gpop"><p class="small" style="margin:0 0 var(--s2)">토큰이 모자랍니다 (${TOK.balance}/${TOKEN_COST}개)</p>${tokGet()?'':'<p class="small mute" style="margin:0 0 var(--s2)">지니어스 클럽에 연결하면 체험 토큰 5개를 받습니다.</p>'}<div class="paycol"><button type="button" class="linkb small" aria-disabled="true" id="paySub">연 이용권 (이용 기간 동안 매달 토큰 지급) · 준비 중</button><button type="button" class="linkb small" aria-disabled="true" id="payBuy">토큰 추가 구매 · 준비 중</button><button type="button" class="linkb small" aria-disabled="true" id="payPack">토큰팩 (단발) · 준비 중</button></div><button type="button" class="btn acc" id="payNotify" style="margin-top:var(--s2)">출시 알림 받기</button></div>`;
 sheetOpen('원문 보고서 열기',h,trig,()=>{h.innerHTML=''});
@@ -1534,7 +1538,7 @@ const TABS=['mine','open','ticket','mentor','notice']; /* 묻기 하위 메뉴: 
 let firstRoute=true,lastV=null;
 const ALIAS={'':'my',home:'my',graph:'my',intro:'home',seniors:'find',creators:'column',plan:'profile',settings:'profile',univ:'profile'}; /* 홈은 내 탐구. 예전 소개 화면은 #intro */
 const route=()=>{if(!$('#sheet').hidden)sheetClose(true);zs=null;const [v00,sub]=location.hash.slice(1).split('/');const v0=ALIAS[v00]??v00,v=VIEWS.includes(v0)?v0:'my';const tab=v==='ask'?(TABS.includes(sub)?sub:'mine'):null;
-VIEWS.forEach(x=>$('#v-'+x).hidden=x!==v);if(v!==lastV&&!firstRoute)$('#v-'+v).animate(RM()?[{opacity:0},{opacity:1}]:[{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:160,easing:EO});document.querySelectorAll('#nav a,#tabbar a').forEach(a=>a.getAttribute('href')==='#'+(v==='new'?'':v==='profile'?'settings':v==='senior'?'find':v)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+VIEWS.forEach(x=>$('#v-'+x).hidden=x!==v);document.body.classList.toggle('on-new',v==='new');if(v!==lastV&&!firstRoute)$('#v-'+v).animate(RM()?[{opacity:0},{opacity:1}]:[{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:160,easing:EO});document.querySelectorAll('#nav a,#tabbar a').forEach(a=>a.getAttribute('href')==='#'+(v==='new'?'':v==='profile'?'settings':v==='senior'?'find':v)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
 if(tab){TABS.forEach(t=>$('#ask-'+t).hidden=t!==tab);document.querySelectorAll('#askNav a').forEach(a=>a.getAttribute('href')==='#ask/'+tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
 zSave=null;focus=null;sel=null;$('#stL').hidden=$('#stR').hidden=$('#focusGo').hidden=true;if(v==='my'&&pendingFocus){focus=pendingFocus;pendingFocus=null}
 log('page_view',tab?{view:v,tab}:{view:v});if(v==='new'){const n0=!S.reports.filter(r=>!r.sample).length;$('#upGo .btn.acc').textContent=n0?'첫 탐구로 저장':'다음: 이전 탐구와 잇기';$('#upSteps li:last-child').textContent=n0?'2. 저장':'2. 앞 탐구와 연결'}if(v==='find')renderFind();if(v==='profile'){renderProfile();renderUniv()}if(v==='senior')renderSenior(sub);if(v==='my'){renderMy();if(sub==='gap')requestAnimationFrame(()=>$('#myGap').scrollIntoView({block:'start'}));if(sub==='flow')requestAnimationFrame(()=>$('#flowH').scrollIntoView({block:'start'}))}if(v==='ask')renderAsk(tab);if(v==='column')renderCr();
@@ -1544,7 +1548,7 @@ if(!sameView)window.scrollTo(0,0);else if(hd){const y=hd.getBoundingClientRect()
 if(!firstRoute)hd?.focus({preventScroll:true});firstRoute=false;lastV=v};
 $('#focusGo').onclick=()=>{if(focus){sel=focus;renderMy()}};
 $('#myFig').addEventListener('click',e=>{if(!e.target.closest('g[data-id]')&&focus&&!sel)zoomClose()}); /* 그래프 빈 곳을 누르면 확대에서 나옴 */
-const myRO=new ResizeObserver(()=>{if($('#v-my').hidden)return;drawTree($('#mySvg'),shown(),{sel:sel||focus,fresh,bands:true,click:gClick});zoomTo(sel||focus)});myRO.observe($('#myFig'));
+const myRO=new ResizeObserver(()=>{if($('#v-my').hidden)return;drawTree($('#mySvg'),shown(),{sel:sel||focus,fresh,bands:true,click:gClick,fit:innerWidth>=600&&innerWidth<1024});zoomTo(sel||focus)});myRO.observe($('#myFig'));
 /* 올리기 단계: 1 기본 → 2 내용 → 3 잇기(step2) */
 const upStep=n=>{const k=n>=3?2:1;$('#upSteps').querySelectorAll('li').forEach((li,i)=>{li.classList.toggle('done',i<k-1);i===k-1?li.setAttribute('aria-current','step'):li.removeAttribute('aria-current')})}; /* 올리기는 한 화면: 파일·내용을 함께 보여 주고 단계는 적기→잇기 둘만 */
 $('#upNext').onclick=()=>{$('#autoNote').hidden=true;upStep(2);log('upload_step',{step:2});f.title.focus()};
