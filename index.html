@@ -495,7 +495,7 @@ body.on-new .hup,body.on-new #tabbar{display:none!important}body.on-new{padding-
 <p id="fileErr" class="err" role="alert" hidden>학생부 파일은 올릴 수 없습니다. 내가 쓴 보고서 파일만 골라 주십시오.</p>
 <p id="fileConv" class="small mute" aria-live="polite" hidden></p>
 <div class="row"><button type="button" class="btn ghost" id="fillEx">예시로 채우기</button></div>
-<p class="small" id="newIntro">내가 쓴 보고서 파일을 올리고 탐구 주제와 분야만 확인하면 됩니다. 그다음 이전 탐구와 이으면 끝입니다. 파일이 없으면 아래 칸에 바로 적어도 됩니다.</p>
+<p class="small" id="newIntro">내가 쓴 보고서 파일을 올리고 탐구 주제와 분야만 확인하면 됩니다. 그다음 이전 탐구와 이으면 끝입니다. 파일이 없으면 아래 칸에 바로 적어도 됩니다. 기록은 이 브라우저에만 저장됩니다.</p>
 <details class="small"><summary>내 파일은 어떻게 쓰이나요?</summary><p class="small mute" style="margin:var(--s2) 0 0">올린 파일의 본문은 저장하지 않습니다. 탐구 주제, 분야, 파일 종류, 글에서 찾은 개념만 이 브라우저에 저장하고, 설정 › '이 기기 기록 모두 지우기'로 모두 지울 수 있습니다. 공용·학교 PC라면 다 쓴 뒤 지워 주십시오.</p></details>
 </div>
 <div id="up2" style="display:grid;gap:14px">
@@ -993,7 +993,7 @@ const anim=(el,to,ms=260,ease=EO)=>{el.getAnimations().forEach(a=>{a.commitStyle
 const a=el.animate([from,to],{duration:RM()?120:ms,easing:ease,fill:'forwards'});a.onfinish=()=>{if(el.getClientRects().length)a.commitStyles?.();a.cancel()};return a}; /* 끝나기 전에 숨겨지면 commitStyles가 오류를 냄 */
 /* 토스트: 아래에서 쌓이고(최대 3개) 3초 뒤 사라짐, 옆으로 밀어 닫기. 종류: 상태(기본)·완료·경고·오류 */
 const TKIND={ok:'완료',warn:'확인 필요',err:'오류'};
-const toast=(m,kind='')=>{const box=$('#toasts'),t=document.createElement('div');t.className='toast '+kind;t.innerHTML=(TKIND[kind]?`<b>${TKIND[kind]}</b>`:'')+`<span>${esc(m)}</span>`+(kind==='warn'||kind==='err'?'<button type="button" class="linkb" aria-label="알림 닫기">닫기</button>':'');box.append(t);const keep=kind==='warn'||kind==='err';if(keep)t.querySelector('button').onclick=()=>gone(); /* 경고·오류는 직접 닫을 때까지 둠 */
+const toast=(m,kind='')=>{const box=$('#toasts'),t=document.createElement('div');t.className='toast '+kind;t.innerHTML=(TKIND[kind]?`<b>${TKIND[kind]}</b>`:'')+`<span>${esc(m)}</span>`+(kind==='warn'||kind==='err'?'<button type="button" class="linkb" aria-label="알림 닫기">닫기</button>':'');const keep=kind==='warn'||kind==='err';if(keep)t.setAttribute('role','alert');box.append(t);if(keep)t.querySelector('button').onclick=()=>gone(); /* 경고·오류는 직접 닫을 때까지 둠 */
 while(box.children.length>3)box.firstChild.remove();
 const gone=(dx=0)=>{clearTimeout(t.h);const a=anim(t,{transform:dx?`translateX(${dx}px)`:'translateY(12px)',opacity:0},200);a.finished.then(()=>t.remove(),()=>{})};
 t.style.opacity=0;t.style.transform='translateY(12px)';anim(t,{transform:'translateY(0)',opacity:1},220);if(!keep)t.h=setTimeout(()=>gone(),3200);
@@ -1334,11 +1334,13 @@ f.onsubmit=e=>{if(converting)return false;e.preventDefault();const fd=new FormDa
 if(file&&isRecord(file.name)){$('#fileErr').textContent='학생부 파일은 올릴 수 없습니다. 내가 쓴 보고서 파일만 골라 주십시오.';$('#fileErr').hidden=false;f.file.setAttribute('aria-invalid','true');f.file.focus();log('upload_blocked',{reason:'filename_student_record'});return}
 if(!file&&isRecordText(f.title.value)){$('#titleErr').textContent='탐구 주제에 학생부 서식 말이 들어 있습니다. 내 탐구 주제로 바꿔 적어 주십시오.';$('#titleErr').hidden=false;f.title.setAttribute('aria-invalid','true');f.title.focus();return}
 if(isRecordText(convMd)||isRecordText(f.title.value)){$('#fileErr').textContent='파일에 학생부 서식 내용이 있습니다. 내가 쓴 보고서 파일만 올려 주십시오.';$('#fileErr').hidden=false;f.file.setAttribute('aria-invalid','true');f.file.focus();log('upload_blocked',{reason:'body_student_record'});return}
-if(!f.title.value.trim()){$('#titleErr').textContent='탐구 주제를 한 줄로 적어 주십시오.';$('#titleErr').hidden=false;f.title.setAttribute('aria-invalid','true');f.title.focus();return}
-if(f.dataset.example&&f.title.value.trim()===EX_TITLE){$('#titleErr').textContent='예시 주제를 내 탐구 주제로 바꿔 주십시오.';$('#titleErr').hidden=false;f.title.setAttribute('aria-invalid','true');f.title.focus();return}
-if(!fieldPick.value.length){$('#upFieldErr').hidden=false;$('#upField input').focus();return}
-if(!f.subject.value){$('#subjErr').hidden=false;f.subject.setAttribute('aria-invalid','true');f.subject.focus();return}
-if(!f.term.value){$('#termErr').hidden=false;f.term.setAttribute('aria-invalid','true');f.term.focus();return}
+let bad=null;const miss=(el,er)=>{er.hidden=false;el.setAttribute('aria-invalid','true');bad=bad||el};
+if(!f.title.value.trim()){$('#titleErr').textContent='탐구 주제를 한 줄로 적어 주십시오.';miss(f.title,$('#titleErr'))}
+else if(f.dataset.example&&f.title.value.trim()===EX_TITLE){$('#titleErr').textContent='예시 주제를 내 탐구 주제로 바꿔 주십시오.';miss(f.title,$('#titleErr'))}
+if(!fieldPick.value.length){$('#upFieldErr').hidden=false;bad=bad||$('#upField input')}
+if(!f.subject.value)miss(f.subject,$('#subjErr'));
+if(!f.term.value)miss(f.term,$('#termErr'));
+if(bad){bad.focus();return} /* 빠진 칸을 한꺼번에 보이고 첫 칸으로 이동 */
 pending={id:'r'+Date.now().toString(36),title:fd.get('title').trim(),subject:fd.get('subject'),unit:fd.get('unit'),term:fd.get('term'),tags:tagsOf(f.title.value+' '+convMd),summary:'',file:file?(file.name.split('.').pop()||'').toLowerCase().replace(/[^\w]/g,'').slice(0,8)||null:null,fields:fieldPick.value,fieldSource:fieldPick.source,parent:null,created:new Date().toISOString(),status:'done'};
 log('report_submitted',{report_id:pending.id,subject:pending.subject,term:pending.term,has_file:!!file,fields_n:pending.fields.length,field_source:pending.fieldSource});
 renderStep2()};
@@ -1605,7 +1607,7 @@ const k={id:'k'+Date.now().toString(36),field:el.field.value,text:t,created:new 
 tf.reset();$('#tCount').textContent='0/300';renderTix();toast('이 브라우저에만 저장했습니다. 실제로 보내지지 않았습니다');$('#myTixH').focus()};
 $('#myTix').onclick=e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.step||b.dataset.del,k=S.tickets.find(x=>x.id===id);if(!k)return;
 if(b.dataset.step){k.status='cancelled';k.reason='no_taker';log('ticket_autocancelled',{ticket_id:id,reason:k.reason});renderTix();toast('맡는 사람이 없어서 자동으로 취소되었습니다. 물어볼권 1장이 돌아왔습니다')}
-else{S.tickets=S.tickets.filter(x=>x!==k);log('ticket_deleted',{ticket_id:id});renderTix();toast('지웠습니다')}$('#myTixH').focus()};
+else return arm(b,'이 질문을 지웁니다. 되돌릴 수 없습니다.','지우기',()=>{S.tickets=S.tickets.filter(x=>x!==k);log('ticket_deleted',{ticket_id:id});renderTix();toast('지웠습니다');$('#myTixH').focus()});$('#myTixH').focus()};
 
 /* 멘토링 · 멘토링 안심 · 멘토 되기. 연락 수단(통화·방·링크·연락처 칸)은 어디에도 없음 */
 const lbl=(arr,id)=>(arr.find(x=>x[0]===id)||[])[1]||'';
