@@ -1677,8 +1677,8 @@ const glP=(lon,lat)=>{const a=(lon-GL.lon)*GD,b=lat*GD,c=GL.lat*GD;return [Math.
 const glOn=o=>!glKeep||glKeep(o.p);
 /* 내 탐구와 함께 나온 개념. 낱말로만 견준 것이라 어떤 개념인지 그대로 보여 줌 */
 const glMine=d=>{const m=new Set(ownReps().flatMap(rTags));return [...new Set(d.ns.flatMap(r=>rTags(r)))].filter(t=>m.has(t))};
-/* 노랑으로 켤 별자리: 가장 많이 겹치는 선배의 3분의 2 이상 겹칠 때만. 모두 켜지면 구분이 안 됨 */
-const glHot=()=>{const n=glAll().map(d=>[d,glMine(d).length]),m=Math.max(...n.map(x=>x[1]));return new Set(m?n.filter(x=>x[1]>=m*2/3).map(x=>x[0]):[])};
+/* 노랑으로 켤 별자리: 많이 겹치는 순서로 셋 가운데 하나꼴만(적어도 하나). 모두 켜지면 구분이 안 됨 */
+const glHot=()=>new Set(glAll().map(d=>[d,glMine(d).length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).slice(0,Math.ceil(glAll().length/3)).map(x=>x[0]));
 const glList=()=>glAll().filter(glOn).map(d=>[d,glMine(d).length]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
 const glDraw=()=>{const svg=$('#glSvg'),W=$('#glFig').clientWidth;if(!W)return;glW=W;const H=Math.min(W*1.02,560),cx=W/2,cy=H/2,R=Math.min(W,H)*.465*GL.k,at=v=>[+(cx+R*v[0]).toFixed(1),+(cy-R*v[1]).toFixed(1)],near=GL.k>1.7,fs=W<420?12.5:14;
 let o=`<rect width="${W}" height="${H}" fill="#0b0d15"/><circle cx="${cx}" cy="${cy}" r="${(R*1.09).toFixed(1)}" fill="url(#glHalo)"/><circle cx="${cx}" cy="${cy}" r="${R.toFixed(1)}" fill="url(#glBall)"/>`;
@@ -1703,7 +1703,8 @@ $('#glCard').classList.toggle('dk',!!d)};
 const glFly=(d,foc=false)=>{GL.sel=d;cancelAnimationFrame(GL.raf);const a={lon:GL.lon,lat:GL.lat,k:GL.k},b=d?{lon:d.lon,lat:d.lat,k:2}:{lon:GL.lon,lat:4,k:1},dl=((b.lon-a.lon)%360+540)%360-180;glCard();if(foc)$('#glCard h3')?.focus({preventScroll:true});
 const set=k=>{const e=k*k*(3-2*k);GL.lon=a.lon+dl*e;GL.lat=a.lat+(b.lat-a.lat)*e;GL.k=a.k+(b.k-a.k)*e-(d&&a.k>1.7?Math.sin(k*Math.PI)*.9:0);glDraw()};if(RM()){set(1);return}const t0=performance.now(),st=t=>{const k=Math.max(0,Math.min(1,(t-t0)/700));set(k);if(k<1)GL.raf=requestAnimationFrame(st)};GL.raf=requestAnimationFrame(st)};
 /* 처음 보일 때 한 번: 반 바퀴쯤 돌며 내 탐구와 가장 많이 겹치는 별자리 앞에 멈춤. 만지면 바로 멈춤 */
-let glDone=false;const glIntro=()=>{if(glDone)return;glDone=true;if(GL.sel||glKeep)return;const d=glList()[0],to=d&&glMine(d).length?d.lon:0;if(RM()){GL.lon=to;glDraw();return}const from=to-150,t0=performance.now(),st=t=>{const k=Math.max(0,Math.min(1,(t-t0)/1800));GL.lon=from+150*(1-Math.pow(1-k,3));glDraw();if(k<1)GL.raf=requestAnimationFrame(st)};GL.raf=requestAnimationFrame(st)};
+let glDone=false;const glIntro=()=>{if(glDone)return;glDone=true;if(GL.sel||glKeep)return;const d=glList()[0],to=d&&glMine(d).length?d.lon:0;if(RM()){GL.lon=to;glDraw();return}const from=to-150,t0=performance.now();let ran=false;setTimeout(()=>{if(ran)return;cancelAnimationFrame(GL.raf);GL.lon=to;glDraw()},600); /* 화면이 가려져 장면이 멈춰 있으면 빈 쪽에 머물지 않게 바로 놓음 */
+const st=t=>{ran=true;const k=Math.max(0,Math.min(1,(t-t0)/1800));GL.lon=from+150*(1-Math.pow(1-k,3));glDraw();if(k<1)GL.raf=requestAnimationFrame(st)};GL.raf=requestAnimationFrame(st)};
 const glZoom=f=>{cancelAnimationFrame(GL.raf);GL.k=Math.max(1,Math.min(3.4,GL.k*f));if(GL.k<=1.7&&GL.sel){GL.sel=null;glCard()}if(GL.k===1)GL.lat=4;glDraw()};
 /* 화면에서 가장 가까운 별자리. 다시 그려도 눌림이 끊기지 않게 좌표로 찾음 */
 const glAt=(x,y)=>{const W=glW,H=+$('#glSvg').getAttribute('height'),R=Math.min(W,H)*.465*GL.k;return glAll().map(d=>{const c=glP(d.lon,d.lat);return {d,z:c[2],s:Math.hypot(W/2+R*c[0]-x,H/2-R*c[1]-y)}}).filter(o=>o.z>.1&&o.s<R*.43).sort((a,b)=>a.s-b.s)[0]?.d};
