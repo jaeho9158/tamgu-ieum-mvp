@@ -286,7 +286,7 @@ html body .hup{flex:none;min-height:44px;padding:0 var(--s3);font-size:.8125rem;
 /* 넓은 화면: 왼쪽에 몰리지 않게 가운데 한 단으로 */
 @media(min-width:761px){main,html body .bar{max-width:820px}}
 @media(min-width:1100px){main,html body .bar{max-width:1200px}
-#myStat{max-width:none}#snList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s4)}#snList .sncard{margin:0}.mini{width:144px;height:96px}
+#myStat{max-width:none}#snList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s4)}#snList .sncard{margin:0}.mini{width:144px;height:111px}
 #v-new,#v-profile,#v-column{max-width:820px;margin-inline:auto}#snBody{max-width:820px;margin-inline:auto}#pfHead .btn{width:auto!important}}
 #pfHead .card+p{margin-top:var(--s3)}
 #v-profile{max-width:920px;margin-inline:auto}#v-profile h1{margin-bottom:var(--s3)}#pfHead .card{display:grid;grid-template-columns:1fr auto;column-gap:var(--s3);align-items:center;padding:var(--s4) var(--s5)}#pfHead .card p{grid-column:1;margin:0!important}#pfHead .card .btn{grid-column:2;grid-row:1/3;width:auto!important}
@@ -323,7 +323,7 @@ main p,main li{text-wrap:pretty}main p{margin-bottom:clamp(var(--s3),1.1vw,var(-
 .foot{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s3);justify-content:center;margin:48px 0 var(--s2);padding-top:var(--s4);border-top:1px solid var(--line);font-size:.8125rem;color:var(--mute)}.foot a{color:var(--mute)}
 .pmore{display:block;margin-top:var(--s1);font-size:.8125rem;color:var(--acc)}.pmore::before{content:"더 보기 ›"}.post details[open] .pmore{display:none}.tglist{list-style:none;margin:0;padding:0;display:grid;gap:var(--s2)}.tglist .tag{margin:0 var(--s1) 0 0}
 .sncard{display:flex;align-items:center;gap:var(--s3);color:inherit;text-decoration:none;margin:0 0 var(--s3);background:var(--card);border-radius:16px;padding:var(--s5)}.sninfo{display:grid;gap:var(--s1);flex:1;min-width:0}.sncard .tag{margin-bottom:0}
-.mini{width:96px;height:64px;flex:none}.mini line{stroke:var(--acc);stroke-width:2.5;stroke-linecap:round}
+.mini{width:112px;height:86px;flex:none}.mini text{font:600 9px var(--sans);fill:#c9d0e2;text-anchor:middle}.mini line{stroke:#ffc94d;stroke-width:1.2;stroke-opacity:.75;stroke-linecap:round}
 .flow{margin:0;padding-left:var(--s5)}.flow li{margin-bottom:var(--s4)}.flow li>*{display:block}
 .rows{display:grid;margin-top:var(--s6)}.rows a{display:flex;align-items:center;justify-content:space-between;min-height:52px;border-top:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600}.rows a::after{content:"›";color:var(--mute)}
 #v-profile .gfig{overflow-x:auto}
@@ -395,10 +395,11 @@ body.on-new .hup,body.on-new #tabbar{display:none!important}body.on-new{padding-
 /* 별자리판: 흰 판에 검정 글자, 이어진 길만 금색 */
 .skytab{display:inline-flex;gap:var(--s4);margin:0 0 var(--s4)}.skytab button{min-height:44px;padding:0;background:none;border:0;border-bottom:2px solid transparent;font:500 1rem/1 var(--sans);color:var(--mute);cursor:pointer}.skytab button[aria-pressed=true]{color:var(--ink);font-weight:600;border-color:var(--acc)}.skytab button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .skyw{--ink:#fff;--mute:#b4bdd4;--card:#05060c;--line:#2b3044;--line-strong:#7d879f;--soft:#171a28;--acc:#ffd06a;--robe:#ffcf66;--onrobe:#151412;position:relative;overflow:clip;background:var(--card);color:var(--ink);border-radius:var(--r-card)}#skyBg{position:absolute;inset:0;width:1400px;height:1900px;pointer-events:none}.skyw>:not(#skyBg){position:relative}#skyFig{padding-bottom:var(--s3)}#skyHd,#skySel{padding-inline:var(--s5)}#skySel{padding-bottom:var(--s6)}.skyw>#skySide{display:contents}#skyHd{position:sticky;bottom:calc(var(--tabh,60px) + env(safe-area-inset-bottom));z-index:2;background:var(--card);border-top:1px solid var(--line);padding-block:var(--s3)}#skySel{position:relative}.skyw[hidden]{display:none}#skyFig{display:grid;justify-items:center}#skySvg{display:block;touch-action:manipulation}
-.skyz{fill:#dfe6ff;fill-opacity:.5}.skyb1{fill:#9cc4ff;fill-opacity:.9}.skyb2{fill:#ffc49a;fill-opacity:.85}.skytw{fill-opacity:1;animation:skytw 5s ease-in-out infinite}@keyframes skytw{50%{opacity:.25}}.skyl{stroke:#9fb2dd;stroke-opacity:.6;stroke-width:1}.skye{fill:#cdd8f5;fill-opacity:.7}.skyfar,.skyon{fill:none;stroke:#ffc94d;stroke-linecap:round}.skyfar{stroke-opacity:.34;stroke-width:1.3}.skyon{stroke-width:2.6;stroke-dasharray:1;animation:skyon .5s ease-out both}@keyframes skyon{from{stroke-dashoffset:1}}
+.skyz{fill:#dfe6ff;fill-opacity:.5}.skyb1{fill:#9cc4ff;fill-opacity:.9}.skyb2{fill:#ffc49a;fill-opacity:.85}.skytw{fill-opacity:1;animation:skytw 5s ease-in-out infinite}@keyframes skytw{50%{opacity:.25}}.skyl{stroke:#9fb2dd;stroke-opacity:.6;stroke-width:1}.skye{fill:#cdd8f5;fill-opacity:.7}.skyfar,.skyon{stroke-linejoin:round;fill:none;stroke:#ffc94d;stroke-linecap:round}.skyfar{stroke-opacity:.34;stroke-width:1.3}.skyway{fill:none;stroke:#ffc94d;stroke-opacity:.7;stroke-width:1.8;stroke-linejoin:round}.skygo{fill:none;stroke:#ffd873;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;animation:skyon .45s ease-in-out both}.skyth{stroke-width:1.4;stroke-opacity:.6}.skyup{animation:skyup .5s ease-out both}@keyframes skyup{from{opacity:0}}.skyfl{fill:none;stroke:#fff;stroke-width:2;transform-box:fill-box;transform-origin:center;animation:skyfl .7s ease-out both}@keyframes skyfl{0%{opacity:0;transform:scale(.2)}30%{opacity:1}100%{opacity:0;transform:scale(1.7)}}.toast .linkb{white-space:nowrap;flex:none}.skyplayb{float:right;min-height:44px;font-size:.875rem}.skys{list-style:none;margin:0 0 var(--s5);padding:0;display:grid;gap:var(--s3)}.skys li>.linkb{text-align:left;display:block}.skys li[aria-current]>.linkb{color:var(--acc);font-weight:600}.skyr{margin:0 0 var(--s3);padding-left:var(--s5);display:grid;gap:var(--s1);color:var(--mute)}.skyr b{color:var(--acc);font-weight:600}.skyr form{margin:0}.skyname{margin:0 0 var(--s4)}.skyname summary{min-height:44px;display:flex;align-items:center;color:var(--mute);font-size:.875rem;cursor:pointer}#myTodo h3{font-size:1rem;margin:var(--s6) 0 var(--s1)}#myTodo ul{list-style:none;margin:0;padding:0}#myTodo li{min-height:40px;display:flex;align-items:center;gap:var(--s2)}
+.skyon{stroke-width:2.6;stroke-dasharray:1;animation:skyon .5s ease-out both}@keyframes skyon{from{stroke-dashoffset:1}}
 #skySvg text{font-family:var(--sans);font-weight:500;text-anchor:middle;fill:#c9d0e2;paint-order:stroke;stroke:#05060c;stroke-width:4px;stroke-linejoin:round;pointer-events:none}#skySvg .skyc{fill:#fff;font-weight:600}#skySvg .skycn{fill:#a9b4d0;font-weight:500}#skySvg .skyp text{fill:#fff}#skySvg .skyk text{fill:#ffd873;font-weight:700}
 #skySvg g[data-id]{cursor:pointer;outline:none}.skyh{fill:transparent}.skyo{fill:none;stroke:none}.skyorb{fill:none;stroke:#fff;stroke-opacity:.45;stroke-width:1}.skylit{stroke:#ffe3a0;stroke-opacity:1;stroke-width:1.6}.skyk .skyo{stroke:#ffc94d;stroke-width:1.5}#skySvg g[role=button]:focus-visible>.skyh{stroke:none}#skySvg g:focus-visible .skyo{stroke:#fff;stroke-width:2.5}
-@media(prefers-reduced-motion:reduce){.skytw,.skyon{animation:none}}
+@media(prefers-reduced-motion:reduce){.skytw,.skyon,.skyup,.skygo{animation:none}.skyfl{display:none}}
 .skyg{margin:0!important;max-width:none!important;padding:var(--s4) var(--s5);border-top:1px solid var(--line)}.skym{display:flex;align-items:center;gap:var(--s2);margin:0 0 var(--s3)}.skym svg,.skyn svg{flex:none;overflow:visible}.skyt{font-family:var(--serif);font-weight:600;font-size:1.375rem;line-height:1.5;margin:0 0 var(--s3);text-wrap:balance;word-break:keep-all}.skyq2{margin:0 0 var(--s5);color:var(--mute)}.skyn{list-style:none;margin:0 0 var(--s5);padding:0;display:grid;gap:var(--s2)}.skyn li{display:grid;grid-template-columns:auto 24px minmax(0,1fr);gap:var(--s2);align-items:center}.skyn .linkb{text-align:left;justify-self:start}
 @media(min-width:1100px){.skyw{display:grid;align-items:center;grid-template-columns:minmax(0,620px) minmax(0,1fr)}.skyg{grid-column:1/-1}.skyw>#skySide{display:block;padding:var(--s6) var(--s7) var(--s6) var(--s5)}#skyHd{position:static;border:0;background:none}#skyHd,#skySel{padding:0}.skyt{font-size:1.5rem;margin-bottom:var(--s3)}}
 @media(max-width:1099px){.skym{margin-bottom:var(--s1)}.skyt{font-size:1.25rem;margin:0}}
@@ -414,6 +415,7 @@ body.on-new .hup,body.on-new #tabbar{display:none!important}body.on-new{padding-
 <a class="btn acc hup" href="#new">보고서 올리기</a></div></header>
 
 <main>
+<svg id="skyDefs" width="0" height="0" aria-hidden="true" style="position:absolute"></svg>
 <p class="note" id="kakaoNote" hidden>카톡 안에서는 기록이 따로 저장됩니다. 오른쪽 위 메뉴에서 다른 브라우저로 열어 주십시오.</p>
 <!-- 소개 -->
 <section id="v-home" hidden>
@@ -484,8 +486,6 @@ body.on-new .hup,body.on-new #tabbar{display:none!important}body.on-new{padding-
 <!-- 내 탐구 -->
 <!-- TODO(갈래 펼치기): 보고서 하나만 올려도 갈 수 있는 길 4개를 점선으로 보여 주기(내가 한 것은 실선). 방향: 더 깊이·다른 과목·조건 바꾸기·선배의 길. 누르면 질문 한 줄과 준비물, "이걸로 할게"는 예정 탐구로 저장.
      출처: ①지금은 주제 목록을 개념 태그로 연결 ②자료를 산 뒤엔 선배 갈래 2 + 주제 목록 2 ③데이터가 쌓이면 학생들이 실제 고른 길. 고른 것만 기록(안 고른 후보는 기록하지 않음). 갈래마다 출처 표시. -->
-<!-- TODO(챙길 것, 제안): 홈에 관리할 일을 세 줄만. ① 아직 안 이어진 탐구 몇 개 → 묶기 ② 이은 이유가 빈 곳 몇 군데 → 적기 ③ 쓰던 탐구 → 이어 쓰기. 없으면 그 줄은 숨김.
-     점수나 달성률은 쓰지 않음. '떨어진 별'처럼 불합격이 떠오르는 말도 피하기. -->
 <section id="v-my" hidden>
 <h1 tabindex="-1" class="vh">ENGRAM 홈</h1>
 <div id="hLede"><p class="lede">이번 탐구에서 풀지 못한 질문이 다음 탐구의 시작이 됩니다.</p>
@@ -506,10 +506,11 @@ body.on-new .hup,body.on-new #tabbar{display:none!important}body.on-new{padding-
 <ol class="hsteps2"><li><a href="#new">① 보고서 올리기</a></li><li><a href="#my/flow">② 흐름 보기</a></li><li><a href="#find">③ 선배 탐구 찾기</a></li></ol>
 <h2 id="flowH">탐구 흐름</h2>
 <p class="glegend sublegend" id="gSub"></p>
-<div class="skytab" role="group" aria-label="보는 방법"><button type="button" data-view="sky" aria-pressed="true">별자리판</button><button type="button" data-view="tree" aria-pressed="false">학년별 흐름</button></div>
-<div class="skyw" id="skyW"><svg id="skyBg" aria-hidden="true"></svg><div id="skyFig"><svg id="skySvg" role="group" aria-label="내 탐구 별자리판. 과목마다 별자리 하나"></svg></div><div id="skySide"><div id="skyHd" aria-live="polite"></div><div id="skySel"></div></div><p class="small mute skyg">과목마다 실제 별자리와 천체가 하나씩 있습니다. 탐구를 올리면 별자리의 빈 별이 차례로 켜지고, 이어진 탐구가 많을수록 크게 보입니다. 별을 누르면 이어진 길이 금색으로 켜집니다. 작은 천체가 둘레를 도는 별은 여러 분야를 합친 융합 탐구이고, 도는 천체가 함께 쓴 과목입니다. 점선으로 두른 별은 준비 중인 수행평가입니다.</p></div>
+<div class="skytab" role="group" aria-label="보는 방법"><button type="button" data-view="sky" aria-pressed="true">과목별</button><button type="button" data-view="story" aria-pressed="false">이야기별</button><button type="button" data-view="tree" aria-pressed="false">학년별</button></div><button type="button" class="linkb skyplayb" id="skyPlay">순서대로 켜 보기</button>
+<div class="skyw" id="skyW"><svg id="skyBg" aria-hidden="true"></svg><div id="skyFig"><svg id="skySvg" role="group" aria-label="내 탐구 별자리판. 과목마다 별자리 하나"></svg></div><div id="skySide"><div id="skyHd" aria-live="polite"></div><div id="skySel"></div></div><p class="small mute skyg" id="skyGuide"></p></div>
 <div class="fig" id="myFig" aria-describedby="gLeg"><svg id="mySvg" role="group" aria-label="내 탐구가 이어진 흐름"></svg></div>
 <p class="glegend" id="gLeg"><span><i></i>앞 탐구에서 이어짐</span><span><i class="d"></i>비슷한 내용 (탐구를 누르면 보입니다)</span><span>이름을 누르면 그 탐구가 열립니다</span></p>
+<div id="myTodo"></div>
 <p class="small mute" id="myHint"></p>
 <div id="myDetailHost"></div>
 <div id="myHome" class="hgrid"></div>
@@ -1030,11 +1031,12 @@ let S;
 /* 저장된 값·백업 파일은 믿지 않는 입력으로 다룸: 허용한 키만 옮기고 길이를 자름 */
 const BAD=new Set(['__proto__','constructor','prototype']);
 const safe=(v,d=0)=>typeof v==='string'?v.slice(0,5000):typeof v==='number'?(isFinite(v)?v:0):typeof v==='boolean'||v===null?v:d>6?null:Array.isArray(v)?v.slice(0,2000).map(x=>safe(x,d+1)):typeof v==='object'?Object.fromEntries(Object.keys(v).filter(k=>!BAD.has(k)).slice(0,200).map(k=>[k.slice(0,80),safe(v[k],d+1)])):null;
-const SKEYS=['reports','consent','target','targets','asks','tickets','bookings','runs','attach','interest','mentorDraft','saved','me','savedPosts','events','pid','plans','backupAt'];
+const SKEYS=['reports','consent','target','targets','asks','tickets','bookings','runs','attach','interest','mentorDraft','saved','me','savedPosts','events','pid','plans','backupAt','storyNames'];
 const cleanS=o=>{if(!o||typeof o!=='object'||Array.isArray(o))return null;const c={};SKEYS.forEach(k=>{if(Object.prototype.hasOwnProperty.call(o,k))c[k]=safe(o[k])});
 if(!Array.isArray(c.reports))return null;c.reports=c.reports.filter(r=>r&&typeof r==='object'&&typeof r.id==='string'&&/^[\w-]{1,40}$/.test(r.id)&&typeof r.title==='string');
 c.reports.forEach(r=>{r.title=r.title.slice(0,140);['q','why'].forEach(k=>{if(typeof r[k]==='string')r[k]=r[k].slice(0,300)});if(r.file)r.file=String(r.file).split('.').pop().slice(0,8).replace(/[^\w]/g,'')||null;delete r.recordStatus;delete r.acts;delete r.tpl;if(r.tags)r.tags=[].concat(r.tags).filter(t=>typeof t==='string'&&LEX[t])}); /* 학생부 반영 체크는 뺐음: 예전 값은 불러올 때 버림 */
 c.plans=(Array.isArray(c.plans)?c.plans:[]).filter(p=>p&&typeof p==='object'&&/^p[\w-]{1,30}$/.test(p.id)&&typeof p.q==='string'&&p.q.trim()&&typeof p.subject==='string').slice(0,30).map(p=>({id:p.id,q:p.q.slice(0,300),how:String(p.how||'').slice(0,60),subject:p.subject.slice(0,40),from:typeof p.from==='string'?p.from:null,due:/^\d{4}-\d\d-\d\d$/.test(p.due)?p.due:'',created:String(p.created||'').slice(0,30)}));
+if(c.storyNames&&typeof c.storyNames==='object')c.storyNames=Object.fromEntries(Object.entries(c.storyNames).filter(([k,v])=>/^[\w-]{1,40}$/.test(k)&&typeof v==='string').slice(0,60).map(([k,v])=>[k,v.slice(0,16)]));else delete c.storyNames;
 if(Array.isArray(c.events))c.events=c.events.slice(-1000);return c};
 try{S=cleanS(JSON.parse(localStorage.getItem(KEY)||localStorage.getItem('tgieum.v2')))}catch(e){S=null} /* v2 기록은 지우지 않고 이어받음 */
 if(!S||!S.reports)S={...SEED(),reports:[]}; /* 새로 시작: 예시는 저장하지 않고 화면에서만 보여 줌(shown) */
@@ -1113,21 +1115,17 @@ const isAtt=(k,id)=>S.attach.some(a=>a.k===k&&a.id===id);
 const togAtt=(k,id)=>{const on=!isAtt(k,id);S.attach=on?[...S.attach,{k,id}]:S.attach.filter(a=>!(a.k===k&&a.id===id));log('item_attached',{kind:k,id,on});return on};
 const attBtn=(b,k,id,off)=>{if(b)b.onclick=()=>{const on=togAtt(k,id);b.setAttribute('aria-pressed',on);b.textContent=on?'자료로 붙였습니다':off}};
 
-/* TODO(인과로 잇기, 제안): 소재가 같은지보다 '앞 탐구의 어떤 문장이 뒤 탐구를 불렀는지'로 고르기. 아래 다섯 가지 중 하나가 두 문장에서 맞물릴 때만 후보로 올림.
-   ① 남긴 질문을 이어받음: 앞의 다음 질문 ↔ 뒤의 제목·질문   ② 한계를 풀려고 함: 앞의 한계 ↔ 뒤의 질문·한 일
-   ③ 앞 결과를 가져다 씀: 앞의 제목·결과 ↔ 뒤가 쓴 자료·모델·실험   ④ 이유를 파고듦: 앞에서 본 현상 ↔ 뒤의 '왜'   ⑤ 조건을 바꿔 봄: '~에 따른' ↔ 조건만 다른 '~에 따른'
-   소재만 같으면 잇지 말고 학생에게 묻기. 물을 때는 두 문장을 위아래로 놓고 '이것 때문에 했나요?' 하고 맞아요 / 아니요 / 이유 적기. */
 /* 참고(재 본 값): 앱의 예시 12개에서 첫 후보가 실제 앞 탐구인 수는 지금 식 10개 중 3개, 인과 식 10개 중 9개. 규칙을 만들 때 본 예시라 실제 보고서에서는 더 낮을 수 있음.
    지금 식은 같은 과목에 0.2를 더해서 과목을 넘는 연결이 밀림. 과목 점수는 빼는 쪽을 권함. */
-/* 연결 점수 (rule_v0): 태그 자카드 0.6 + 같은 과목 0.2 + 최근성 0.2 */
+/* 연결 점수 (rule_v1): 개념이 겹치는 정도 0.5 + 앞에서 남긴 질문과 새 제목이 닮은 정도 0.4 + 최근성 0.1. 과목을 넘는 연결이 밀리지 않게 과목 점수는 뺌 */
 const jacc=(a,b)=>{const A=new Set(a),B=new Set(b);const i=[...A].filter(x=>B.has(x)).length;const u=new Set([...a,...b]).size;return u?i/u:0};
 const rTags=r=>[...new Set([...(r.tags||[]),...tagsOf(r.title+' '+(r.q||'')+' '+(r.body||''))])]; /* 새 기록은 본문 대신 파일에서 찾은 개념(tags)을 씀 */
-/* TODO(앞뒤 순서): 먼저 한 탐구만 후보로. 지금은 나중에 한 탐구도 앞 탐구 후보로 나옴. 올린 시각(created)이 아니라 한 학기(term)로 비교하고, 같은 학기면 학생에게 묻기. 이러면 원처럼 도는 연결도 안 생김.
-   글만 보고 앞뒤를 맞히게 하면 예시 13개 중 8개만 맞음. 학기가 비어 있으면 추측하지 말고 물어볼 것. */
-const linkCands=nr=>{const nt=rTags(nr);const now=Date.now();
-return S.reports.filter(r=>!r.sample&&r.id!==nr.id&&r.status==='done').map(r=>{const t=rTags(r);const shared=t.filter(x=>nt.includes(x));
-const sc=.6*jacc(nt,t)+.2*(r.subject===nr.subject?1:0)+.2*Math.max(0,1-(now-new Date(r.created))/(180*864e5));
-return {r,score:+sc.toFixed(3),shared}}).filter(c=>c.shared.length).sort((a,b)=>b.score-a.score).slice(0,3)}; /* 개념이 하나도 안 겹치면 후보로 내지 않음 */
+const grams=t=>{const w=String(t||'').replace(/[^가-힣A-Za-z0-9]+/g,' ').split(' ').filter(x=>x.length>1),o=new Set();w.forEach(x=>{for(let i=0;i<x.length-1;i++)o.add(x.slice(i,i+2).toLowerCase())});return o};
+const askSim=(q,t)=>{const a=grams(q),b=grams(t);return a.size?[...a].filter(x=>b.has(x)).length/a.size:0};
+const before=(a,b)=>!a.term||!b.term||a.term<=b.term; /* 앞뒤는 올린 시각이 아니라 한 학기로 */
+const linkCands=nr=>{const nt=rTags(nr),now=Date.now();
+return S.reports.filter(r=>!r.sample&&r.id!==nr.id&&r.status==='done'&&before(r,nr)).map(r=>{const t=rTags(r),shared=t.filter(x=>nt.includes(x)),ask=askSim(r.pf?.next,nr.title+' '+(nr.q||''));
+return {r,score:+(.5*jacc(nt,t)+.4*ask+.1*Math.max(0,1-(now-new Date(r.created))/(180*864e5))).toFixed(3),shared,ask}}).filter(c=>c.shared.length||c.ask>=.3).sort((a,b)=>b.score-a.score).slice(0,3)}; /* 개념도 질문도 안 겹치면 후보로 내지 않음 */
 /* TODO(할 활동 순서, 제안): 후보를 점수순으로만 늘어놓지 말고 '앞 결과가 있어야 할 수 있는 것'은 뒤로. 순서: ① 지금 바로 할 수 있는 것 ② 하던 이야기를 잇는 것 ③ 끝나면 다른 활동이 열리는 것.
    아직 못 하는 활동은 숨기지 말고 '앞에서 모은 값이 있어야 할 수 있습니다'처럼 까닭을 적기. */
 const nextCands=r=>{const t=rTags(r);const done=new Set(S.reports.map(x=>x.title));
@@ -1257,12 +1255,10 @@ if(zs.id===id&&!tween.h){vbSet(svg,zs.cur=tgt);return} /* 다시 그린 뒤 같�
 zs.id=id;tween(svg,zs.cur,tgt,()=>{tween.h=0})};
 /* 내 탐구 트리(기획서 A~E): 학년 구역 안에 탐구를 시간순 타임라인으로 두고(GitHub Primer Timeline 모양),
    노드는 제목·과목·관계·연결 이유만(React Flow 기본 노드 모양). 누르면 그 자리에서 펼침 */
-/* TODO(관계 이름): 심화·확장·융합은 결과를 부르는 말이라 '왜 이어졌는지'가 안 남음. 위의 인과 다섯 가지를 같이 저장하는 걸 제안. 옛 기록의 deep·wide·fuse는 지우지 말고 그대로 읽히게. */
 const REL={deep:'심화',wide:'확장',fuse:'융합'};
-/* TODO(이유는 선마다): 지금은 이유(why)가 탐구마다 하나라서 앞 탐구가 둘이면 어느 쪽 이유인지 알 수 없음. 견본 s1~s4는 선 16개 중 8개가 여기에 걸림.
-   제안 모양: links:[{from, kind, why, fromText, toText, ok}]. kind는 인과 종류, fromText·toText는 근거 문장, ok는 학생이 확인했는지.
-   ok는 세 가지로 나누기: 그때 기록에 있음 / 지금 돌아보니 / 관계없음. '관계없음'도 맞는 답이라서 빈칸을 억지로 채우게 하지 않기. 옛 parent·bases·why는 불러올 때 links로 옮기고 원래 값은 남겨 두기.
-   별자리판, 학년별 흐름, 자세히가 모두 이 links 하나만 보고 그려야 화면마다 선이 달라지지 않음. */
+/* 왜 이어졌는지: 앞 탐구의 무엇이 뒤 탐구를 불렀는지(PR 14 제안). 선마다 lk[앞 탐구 id]에 저장하고, 없으면 옛 why를 읽음 */
+const KIND={next:'남긴 질문을 이어받음',limit:'한계를 풀려고 함',use:'앞 결과를 가져다 씀',why:'이유를 파고듦',cond:'조건을 바꿔 봄'};
+const edgeOf=(r,pid)=>({kind:r.lk?.[pid]?.kind||'',why:r.lk?.[pid]?.why||(pid===r.parent?r.why:'')||''});
 const basesOf=r=>[r.parent,...(r.bases||[])].map(id=>byId(id)).filter(Boolean);
 const deepsOf=r=>shown().filter(x=>x.parent===r.id||(x.bases||[]).includes(r.id)).sort((a,b)=>a.created<b.created?-1:1);
 const GRADE=r=>/^[123]-/.test(r.term||'')?'고'+r.term[0]:'학년 미정';
@@ -1312,9 +1308,6 @@ const myTarget=()=>{const t=tgts()[0];if(!t)return null;const u=uData(t);return 
 /* 별자리판(이슈 #13 시안): 방향=과목, 가운데→바깥=고1→고3, 별 크기=이어진 탐구 수. 고른 별이 맨 위로 오게 각도를 다시 계산함(판을 돌리면 이름도 기울어서) */
 let skyId=null,skyView='sky';
 /* 과목과 뜻이 통하는 실제 별자리: [이름, 별 자리, 선]. 적경·적위(d3-celestial 성도 자료, J2000)를 심사도법으로 옮긴 값 */
-/* TODO(이야기별 별자리, 제안): 지금은 과목마다 별자리 하나라 '내 탐구가 이야기 몇 개로 이어지는지'는 안 보임. 보는 방법에 '이야기별'을 하나 더 두고, 이어진 탐구끼리 별자리 하나로 묶기. 천체(과목)는 지금 것을 그대로 씀.
-   묶는 순서: ① 앞 탐구가 없는 것에서 가장 긴 길을 하나 고름 ② 남은 것에서 다시 가장 긴 길 ③ 혼자 남은 탐구는 이어진 이야기에 넣고, 이어진 곳이 없으면 따로 모아 둠.
-   이야기 이름은 학생이 바꿀 수 있게. 처음 이름은 그 이야기에 가장 많이 나온 개념으로. */
 const SKY={공통:['북두칠성',[[.85,-.48],[1,-.07],[.45,.27],[.19,.02],[-.25,.08],[-.6,.11],[-1,.48]],[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[3,0]]],
 물리학:['천칭자리',[[.54,-.33],[-.07,-1],[-.51,-.47],[-.51,.84],[-.54,1],[.21,.56]],[[0,1],[1,2],[2,3],[3,4],[2,0],[0,5]]],
 화학:['컵자리',[[-.32,-.97],[.12,-.82],[.31,-.23],[1,.31],[.56,.97],[.16,.36],[.11,.2],[-.59,.31],[-1,.14]],[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,8],[2,6]]],
@@ -1322,14 +1315,38 @@ const SKY={공통:['북두칠성',[[.85,-.48],[1,-.07],[.45,.27],[.19,.02],[-.25
 지구과학:['에리다누스자리',[[-.72,-.91],[-.52,-1],[-.43,-1],[-.2,-.89],[-.07,-.65],[.03,-.71],[.05,-.79],[.14,-.8],[.47,-.81],[.56,-.63],[.54,-.46],[.39,-.3],[.25,-.37],[.14,-.37],[.03,-.31],[-.33,-.03],[-.23,.08],[-.19,.07],[.02,.14],[.11,.28],[.23,.38],[.38,.29],[.5,.29],[.54,.58],[.57,.73],[.69,.76],[.72,1]],[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,8],[8,9],[9,10],[10,11],[11,12],[12,13],[13,14],[14,15],[15,16],[16,17],[17,18],[18,19],[19,20],[20,21],[21,22],[22,23],[23,24],[24,25],[25,26]]],
 수학:['삼각형자리',[[.96,1],[-.36,-1],[-.96,-.59]],[[0,1],[1,2],[2,0]]],
 정보:['그물자리',[[-.53,.14],[-.67,-1],[.13,-.25],[.67,1]],[[0,1],[1,2],[2,3],[3,0]]]};
+/* 이야기별 보기에 쓰는 별자리: [이름, 별 자리, 선, 주된 길의 별 수]. 앞에서부터 주된 길 순서 */
+const SKY_STORY=[['사자자리',[[1,-.34],[.88,-.49],[.52,-.29],[.47,-.05],[-.39,-.11],[-1,.25],[-.42,.24],[.67,.49],[.68,.16]],9,[[8,3]]],
+['백조자리',[[-.24,-.34],[.01,.07],[.41,.47],[.87,1],[-.87,.77],[-.39,.53],[.54,-.32],[.68,-.85],[.81,-1]],4,[[4,5],[5,1],[1,6],[6,7],[7,8]]],
+['전갈자리',[[.88,-1],[.96,-.75],[.53,-.52],[.37,-.46],[.24,-.31],[-.03,.2],[-.05,.53],[-.09,.9],[-.37,.98],[-.76,1],[-.96,.78],[-.89,.67],[-.76,.49],[.96,-.44]],13,[[13,1]]],
+['카시오페이아자리',[[-1,-.62],[-.55,.01],[.02,-.04],[.39,.62],[1,.11]],5,[]],
+['페가수스자리',[[1,.52],[.65,.74],[.22,.5],[.15,.43],[-.09,.26],[-1,.2],[-.84,-.56],[-.06,-.44],[.19,-.56],[.56,-.74]],10,[[7,4]]],
+['용자리',[[1,-.89],[.83,-.61],[.69,-.02],[.32,.49],[.05,.56],[-.12,.41],[-.39,.16],[-.67,-.26],[-1,-.21],[-.81,.58],[-.93,.87],[-.69,.89],[-.67,.72]],13,[[12,9]]],
+['케페우스자리',[[-.47,-1],[-.43,.12],[-.15,1],[.24,.83],[.47,.44],[.26,-.27]],6,[[5,0],[5,1]]],
+['북쪽왕관자리',[[.68,-.73],[1,-.12],[.6,.55],[.11,.67],[-.31,.73],[-.8,.5],[-1,-.32]],7,[]]].map(([n,p,k,x])=>[n,p,[...Array(k-1).keys()].map(i=>[i,i+1]).concat(x),k]);
 /* 앞서 켜진 별에서 가장 먼 별부터 채운다. 남은 별이 너무 붙어 있으면 별자리 선 위에서 가장 먼 곳에 자리를 만든다. 탐구가 늘어도 먼저 앉은 자리는 그대로다 */
-const skySlots=(c,n)=>{const [,p,e]=SKY[c],on=e.flatMap(([a,b])=>[1,2,3,4,5,6,7].map(t=>[p[a][0]+(p[b][0]-p[a][0])*t/8,p[a][1]+(p[b][1]-p[a][1])*t/8])),o=[p[0]],gap=q=>Math.min(...o.map(z=>Math.hypot(z[0]-q[0],z[1]-q[1]))),far=l=>l.reduce((m,q)=>gap(q)>gap(m)+1e-9?q:m);while(o.length<n){const v=far(p);o.push(gap(v)>=.34?v:far([...p,...on]))}return o};
-/* 과목마다 칸 하나. 탐구가 많은 과목은 두 칸을 쓰고, 줄마다 남는 폭은 나눠 갖는다 */
-const skyLay=(reports,W)=>{const small=W<420,by=Object.keys(CAT).map(c=>[c,reports.filter(r=>subjCat(r.subject)===c).sort((a,b)=>(a.term||'').localeCompare(b.term||'')||(a.created<b.created?-1:1))]).filter(x=>x[1].length),cols=Math.min(small?2:by.length===4?2:3,by.length),h0=small?176:224,rows=[];let row=[],u=0;
-by.forEach(([c,l])=>{const s=Math.min(cols,l.length>(small?5:9)?2:1);if(u+s>cols){rows.push(row);row=[];u=0}row.push([c,l,s]);u+=s});if(row.length)rows.push(row);
-const pos={},cells=[];let y=8;rows.forEach(rw=>{const t=rw.reduce((n,x)=>n+x[2],0),big=rw.some(x=>x[2]>1)||rows.length<2,h=h0+(big?small?60:90:0);let x=0;rw.forEach(([c,l,s])=>{const w=W*s/t,pts=skySlots(c,l.length),px=small?28:44,mx=Math.max(...SKY[c][1].map(p=>p[0])),my=Math.max(...SKY[c][1].map(p=>p[1])),k=Math.min((w/2-px)/mx,(h/2-46)/my),at=p=>[+(x+w/2+p[0]*k).toFixed(1),+(y+h/2+12+p[1]*k).toFixed(1)];
-l.forEach((r,i)=>pos[r.id]=at(pts[i]));cells.push({c,x:x+w/2,y:y+17,stars:SKY[c][1].map(at),lines:SKY[c][2],off:SKY[c][1].filter(q=>!pts.includes(q)).map(at)});x+=w});y+=h});return {cells,pos,H:y+8}};
-const skyLink=(id,rs)=>{const set=new Set([id]),up=x=>[x.parent,...(x.bases||[])].forEach(p=>{const q=rs.find(y=>y.id===p);if(q&&!set.has(p)){set.add(p);up(q)}}),dn=i=>rs.forEach(x=>{if((x.parent===i||(x.bases||[]).includes(i))&&!set.has(x.id)){set.add(x.id);dn(x.id)}});const me=rs.find(x=>x.id===id);if(me)up(me);dn(id);return set}; /* 거슬러 간 길과 뻗어 간 길 */
+const skySlots=([,p,e],n,o=[p[0]])=>{o=o.slice();const on=e.flatMap(([a,b])=>[1,2,3,4,5,6,7].map(t=>[p[a][0]+(p[b][0]-p[a][0])*t/8,p[a][1]+(p[b][1]-p[a][1])*t/8])),gap=q=>Math.min(...o.map(z=>Math.hypot(z[0]-q[0],z[1]-q[1]))),far=l=>l.reduce((m,q)=>gap(q)>gap(m)+1e-9?q:m);while(o.length<n){const v=far(p);o.push(gap(v)>=.34?v:far([...p,...on]))}return o.slice(0,n)};
+/* 이야기: 이어진 탐구 가운데 가장 긴 길부터 하나씩. 혼자 남은 것은 이어진 이야기에 넣고, 이어진 곳이 없으면 따로 모은다 */
+const storiesOf=rs=>{const by=new Map(rs.map(r=>[r.id,r])),left=new Set(by.keys()),st=[],ps=r=>[r.parent,...(r.bases||[])].filter(p=>by.has(p));
+for(;;){const memo={},go=(id,seen)=>{if(memo[id])return memo[id];let b=[];ps(by.get(id)).forEach(p=>{if(left.has(p)&&!seen.has(p)){const q=go(p,new Set([...seen,p]));if(q.length>b.length)b=q}});return memo[id]=[...b,id]};let best=[];left.forEach(id=>{const q=go(id,new Set([id]));if(q.length>best.length)best=q});if(best.length<2)break;st.push({path:best,extra:[]});best.forEach(i=>left.delete(i))}
+const alone=[];left.forEach(id=>{const near=new Set([...ps(by.get(id)),...rs.filter(r=>ps(r).includes(id)).map(r=>r.id)]),t=st.find(x=>x.path.some(i=>near.has(i)));t?t.extra.push(id):alone.push(id)});
+return {st:st.map(x=>({...x,name:S.storyNames?.[x.path[0]]||storyName([...x.path,...x.extra].map(i=>by.get(i)))})),alone}};
+const storyName=l=>{const n={};l.forEach(r=>tagsOf(r.title+' '+(r.q||'')).concat(r.tags||[]).filter((x,i,a)=>a.indexOf(x)===i).forEach(t=>n[t]=(n[t]||0)+1));const t=Object.keys(n).sort((a,b)=>n[b]-n[a])[0];return t&&n[t]>1?t:cutS(l[0].short||keyLabel(l[0])||l[0].title,10)};
+/* 주된 길 위에 고르게 놓되 가까운 별이 있으면 그 별에 맞춘다. via는 두 탐구 사이를 별자리 선을 따라 잇는 점들 */
+const storySlots=(C,n,ex)=>{const p=C[1].slice(0,C[3]),cum=[0];p.slice(1).forEach((q,i)=>cum.push(cum[i]+Math.hypot(q[0]-p[i][0],q[1]-p[i][1])));const T=cum.at(-1),gap=T/(n-1),at=t=>{let i=0;while(i<p.length-2&&cum[i+1]<t)i++;const k=(t-cum[i])/(cum[i+1]-cum[i]);return [p[i][0]+(p[i+1][0]-p[i][0])*k,p[i][1]+(p[i+1][1]-p[i][1])*k]},
+ts=Array.from({length:n},(_,i)=>{const t=i*gap,v=cum.reduce((m,c)=>Math.abs(c-t)<Math.abs(m-t)?c:m);return Math.abs(v-t)<.3*gap?v:t}),pts=ts.map(t=>{const i=cum.indexOf(t);return i>=0?p[i]:at(t)});
+return {pts:ex?skySlots(C,n+ex,pts):pts,via:ts.slice(1).map((t,i)=>[pts[i],...p.filter((_,j)=>cum[j]>ts[i]+1e-9&&cum[j]<t-1e-9),pts[i+1]])}};
+/* 과목이나 이야기마다 칸 하나. 탐구가 많으면 두 칸을 쓰고, 줄마다 남는 폭은 나눠 갖는다 */
+const byTime=(a,b)=>(a.term||'').localeCompare(b.term||'')||(a.created<b.created?-1:1);
+const skyGroups=rs=>{if(skyView!=='story')return Object.keys(CAT).map(c=>({c,t:c,C:SKY[c],l:rs.filter(r=>subjCat(r.subject)===c).sort(byTime)})).filter(g=>g.l.length).map(g=>({...g,pts:skySlots(g.C,g.l.length)}));
+const {st,alone}=storiesOf(rs),by=id=>rs.find(r=>r.id===id),o=st.map((x,i)=>{const C=SKY_STORY[i%SKY_STORY.length];return {t:x.name,C,l:[...x.path,...x.extra].map(by),path:x.path,...storySlots(C,x.path.length,x.extra.length)}});
+if(alone.length){const n=alone.length,k=Math.ceil(Math.sqrt(n*2)),pts=alone.map((_,i)=>[k>1?(i%k)/(k-1)*2-1:0,(Math.floor(i/k)-(Math.ceil(n/k)-1)/2)*.8+(i%2?.12:-.12)]);o.push({t:'아직 이어지지 않은 탐구',C:['',pts,[]],l:alone.map(by).sort(byTime),pts})}return o};
+const skyLay=(reports,W)=>{const small=W<420,gs=skyGroups(reports),story=skyView==='story',wide=story?(small?2:5):(small?5:9),cols=Math.min(small||story||gs.length===4?2:3,gs.length),h0=small?176:story?272:224,rows=[];let row=[],u=0;
+gs.forEach(g=>{const s=Math.min(cols,g.l.length>wide?2:1);if(u+s>cols){rows.push(row);row=[];u=0}row.push([g,s]);u+=s});if(row.length)rows.push(row);
+const pos={},cells=[],via={};let y=8;rows.forEach(rw=>{const t=rw.reduce((n,x)=>n+x[1],0),big=rw.some(x=>x[1]>1)||rows.length<2,h=h0+(big?small?60:90:0);let x=0;rw.forEach(([g,s])=>{const w=W*s/t,px=small?28:44,mx=Math.max(.01,...g.C[1].map(p=>Math.abs(p[0]))),my=Math.max(.01,...g.C[1].map(p=>Math.abs(p[1]))),k0=Math.min((w/2-px)/mx,(h/2-46)/my),kx=story?Math.min((w/2-px)/mx,k0*1.35):k0,at=p=>[+(x+w/2+p[0]*kx).toFixed(1),+(y+h/2+12+p[1]*k0).toFixed(1)];
+g.l.forEach((r,i)=>pos[r.id]=at(g.pts[i]));g.via?.forEach((v,i)=>via[g.path[i]+'>'+g.path[i+1]]='M'+v.map(p=>at(p).join(' ')).join('L'));cells.push({c:g.c,t:g.t,n:g.C[0],x:x+w/2,y:y+17,w,stars:g.C[1].map(at),lines:g.C[2],off:g.C[0]?g.C[1].filter(q=>!g.pts.includes(q)).map(at):[],ids:g.l.map(r=>r.id)});x+=w});y+=h});return {cells,pos,via,H:y+8}};
+/* 거슬러 간 길과 뻗어 간 길 */
+const skyLink=(id,rs)=>{const set=new Set([id]),up=x=>[x.parent,...(x.bases||[])].forEach(p=>{const q=rs.find(y=>y.id===p);if(q&&!set.has(p)){set.add(p);up(q)}}),dn=i=>rs.forEach(x=>{if((x.parent===i||(x.bases||[]).includes(i))&&!set.has(x.id)){set.add(x.id);dn(x.id)}});const me=rs.find(x=>x.id===id);if(me)up(me);dn(id);return set};
 /* 과목별 천체. 가운데가 0,0이고 몸통 반지름이 6쯤. 밤하늘 위에만 놓이므로 테마 색과 따로 둔다 */
 const skyGlow=(id,c)=>`<radialGradient id="skg${id}"><stop offset="0" stop-color="${c}" stop-opacity=".75"/><stop offset=".4" stop-color="${c}" stop-opacity=".22"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`;
 const SKY_BODY={
@@ -1349,47 +1366,64 @@ const skyStar=(c,x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k.toFixed(2
 const skyMix=r=>{const c=subjCat(r.subject),f=(r.fields||[]).filter(x=>SKY[x]&&x!==c);return c==='공통'&&f.length<2?[]:f};
 /* 준비 중인 수행평가는 아직 켜지지 않은 별. 견본을 보여 주는 동안에는 섞지 않는다 */
 const skyRs=()=>{const l=shown();return l.some(r=>!r.sample)?[...l,...S.plans.map(p=>({id:p.id,title:p.q,subject:p.subject,term:'9',parent:p.from,created:p.created,plan:p}))]:l},skyGet=id=>skyRs().find(r=>r.id===id);
-const skyDraw=()=>{const svg=$('#skySvg'),W=Math.min($('#skyFig').clientWidth,620);if(!W)return;const rs=skyRs(),{cells,pos:P,H}=skyLay(rs,W),ids=new Set(rs.map(r=>r.id)),on=skyLink(skyId,rs),fs=W<420?12:14;
+let skyT=0,skyW0=0; /* skyW0: 마지막에 그린 폭. 폭이 그대로면 크기 감지가 켜지는 중인 판을 다시 그리지 않음 */
+const skyDraw=(play=false)=>{clearTimeout(skyT);const svg=$('#skySvg'),W=Math.min($('#skyFig').clientWidth,620);if(!W)return;skyW0=$('#skyFig').clientWidth;const rs=skyRs(),{cells,pos:P,via,H}=skyLay(rs,W),ids=new Set(rs.map(r=>r.id)),on=skyLink(skyId,rs),fs=W<420?12:14;
 const E=rs.flatMap(r=>[r.parent,...(r.bases||[])].filter(p=>ids.has(p)).map(p=>[p,r.id])),deg={},near=new Set([skyId,...E.filter(e=>e.includes(skyId)).flat()]);E.flat().forEach(i=>deg[i]=(deg[i]||0)+1);
 /* TODO(별 밝기, 제안): 지금 크기는 이어진 개수. 탐구의 규모는 밝기 세 단계로 따로 보여 주기. 셀 수 있는 것만 씀: 자료를 직접 모았는지, 자료 개수, 걸린 기간. 잘했는지를 재는 점수처럼 보이면 빼는 게 나음. */
 const size=r=>(W<420?.95:1.2)+Math.min(4,deg[r.id]||0)*.1+(r.id===skyId?.3:0),rad=r=>size(r)*11+(skyMix(r).length?11:0),lit=new Set([skyGet(skyId)].filter(Boolean).flatMap(r=>skyMix(r).length?[subjCat(r.subject),...skyMix(r)]:[]));
-let o=SKY_DEFS;
+/* 순서대로 켜기: 과목별은 한 때 순서, 이야기별은 이야기마다 앞에서 뒤로. 뒤 별이 켜지기 직전에 선이 닿는다 */
+const seq=(skyView==='story'?cells.flatMap(k=>k.ids):rs.slice().sort(byTime).map(r=>r.id)),gap=play?Math.min(480,7000/seq.length):0,when=Object.fromEntries(seq.map((id,i)=>[id,Math.round(300+i*gap)])),dl=ms=>play?` style="animation-delay:${Math.max(0,ms)}ms"`:'';
+let o='';
 cells.forEach(k=>{k.lines.forEach(([a,b])=>o+=`<line x1="${k.stars[a][0]}" y1="${k.stars[a][1]}" x2="${k.stars[b][0]}" y2="${k.stars[b][1]}" class="skyl${lit.has(k.c)?' skylit':''}"/>`);k.off.forEach(([x,y])=>o+=`<circle cx="${x}" cy="${y}" r="2" class="skye"/>`)});
 /* 이어진 길: 고른 별에 닿는 것만. 곧은 별자리 선과 헷갈리지 않게 휘어 그린다 */
-E.filter(([a,b])=>on.has(a)&&on.has(b)).sort((a,b)=>a.includes(skyId)-b.includes(skyId)).forEach(e=>{const [[x1,y1],[x2,y2]]=e.map(i=>P[i]);o+=`<path d="M${x1} ${y1}Q${((x1+x2)/2+(y2-y1)*.14).toFixed(1)} ${((y1+y2)/2-(x2-x1)*.14).toFixed(1)} ${x2} ${y2}" class="${e.includes(skyId)?'skyon" pathLength="1':'skyfar'}"/>`});
+const seg=([a,b])=>{if(via[a+'>'+b])return via[a+'>'+b];const [[x1,y1],[x2,y2]]=[P[a],P[b]];return `M${x1} ${y1}Q${((x1+x2)/2+(y2-y1)*.14).toFixed(1)} ${((y1+y2)/2-(x2-x1)*.14).toFixed(1)} ${x2} ${y2}`},shown1=e=>play||via[e.join('>')]||e.every(i=>on.has(i));
+E.filter(shown1).sort((a,b)=>a.includes(skyId)-b.includes(skyId)).forEach(e=>{const hot=e.includes(skyId);o+=`<path d="${seg(e)}" pathLength="1" class="${play?'skygo'+(via[e.join('>')]?'':' skyth'):hot?'skyon':via[e.join('>')]?'skyway':'skyfar'}"${dl(Math.max(when[e[0]],when[e[1]])-gap)}/>`});
 const box=[],hit=b=>box.some(q=>b[0]<q[2]&&b[2]>q[0]&&b[1]<q[3]&&b[3]>q[1]),wOf=(t,f=fs)=>[...t].reduce((n,ch)=>n+(/[가-힣]/.test(ch)?.92:.58),0)*f;
 rs.forEach(r=>{const [x,y]=P[r.id],q=rad(r)-1;box.push([x-q,y-q,x+q,y+q])});
-cells.forEach(k=>{const n=SKY[k.c][0],w=(wOf(k.c)+wOf(n,fs-1)+6)/2;box.push([k.x-w-4,k.y-12,k.x+w+4,k.y+8]);o+=`<text x="${k.x}" y="${k.y+4}" class="skyc" font-size="${fs}">${esc(k.c)}<tspan dx="6" class="skycn" font-size="${fs-1}">${n}</tspan></text>`});
+cells.forEach(k=>{const t=cutS(k.t,W<420?10:16),n=k.n&&wOf(t)+wOf(k.n,fs-1)+14<k.w?k.n:'',w=(wOf(t)+wOf(n,fs-1)+6)/2;box.push([k.x-w-4,k.y-12,k.x+w+4,k.y+8]);o+=`<text x="${k.x}" y="${k.y+4}" class="skyc" font-size="${fs}">${esc(t)}<tspan dx="6" class="skycn" font-size="${fs-1}">${n}</tspan></text>`});
 const ord=rs.slice().sort((a,b)=>(b.id===skyId)-(a.id===skyId)||near.has(b.id)-near.has(a.id)||on.has(b.id)-on.has(a.id)||(deg[b.id]||0)-(deg[a.id]||0)),lab={};
 ord.forEach(r=>{const full=r.plan?r.title:r.short||keyLabel(r)||r.title,t=cutS(full,W<420?(near.has(r.id)?12:9):14),[x,y]=P[r.id],q=rad(r),w=wOf(t);for(const [lx,ly] of [[x,y+q+fs],[x,y-q-4],[x+q+4+w/2,y+4],[x-q-4-w/2,y+4],[Math.min(Math.max(x,w/2+6),W-w/2-6),y+q+fs]]){const b=[lx-w/2-3,ly-fs,lx+w/2+3,ly+4];if(b[0]<2||b[2]>W-2||b[3]>H-2||hit(b))continue;box.push(b);lab[r.id]=[lx,ly,t];break}});
 /* 누르는 자리는 이웃 별과 겹치지 않는 만큼만 넓힌다 */
 const tap=r=>Math.max(12,Math.min(22,...rs.filter(z=>z!==r).map(z=>Math.hypot(P[z.id][0]-P[r.id][0],P[z.id][1]-P[r.id][1])/2)));
-o+=ord.slice().reverse().map(r=>{const [x,y]=P[r.id],l=lab[r.id],k=r.id===skyId;return `<g data-id="${esc(r.id)}" role="button" tabindex="0" aria-pressed="${k}" aria-label="${esc(r.title)}, ${r.plan?'준비 중인 수행평가':esc(GRADE(r))} ${esc(r.subject)}${skyMix(r).length?', '+skyMix(r).join(', ')+' 융합':''}" class="${k?'skyk':near.has(r.id)?'skyp':on.has(r.id)?'skyq':'skyd'}${r.plan?' skypl':''}"><circle cx="${x}" cy="${y}" r="${tap(r).toFixed(1)}" class="skyh"/>${skyStar(subjCat(r.subject),x,y,size(r))}${(m=>m.length?`<circle cx="${x}" cy="${y}" r="${(rad(r)-3).toFixed(1)}" class="skyorb"/>`+m.map((c,i)=>{const a=-2.6+i*2*Math.PI/m.length,d=rad(r)-3;return skyStar(c,+(x+d*Math.cos(a)).toFixed(1),+(y+d*Math.sin(a)).toFixed(1),.74)}).join(''):'')(skyMix(r))}<circle cx="${x}" cy="${y}" r="${(rad(r)+7).toFixed(1)}" class="skyo"/>${l?`<text x="${l[0].toFixed(1)}" y="${l[1].toFixed(1)}" font-size="${fs}">${esc(l[2])}</text>`:''}</g>`}).join('');
-svg.setAttribute('width',W);svg.setAttribute('height',H);svg.innerHTML=o;svg.dataset.hid=rs.length-Object.keys(lab).length};
+o+=ord.slice().reverse().map(r=>{const [x,y]=P[r.id],l=lab[r.id],k=r.id===skyId;return `<g data-id="${esc(r.id)}" role="button" tabindex="0" aria-pressed="${k}" aria-label="${esc(r.title)}, ${r.plan?'준비 중인 수행평가':esc(GRADE(r))} ${esc(r.subject)}${skyMix(r).length?', '+skyMix(r).join(', ')+' 융합':''}" class="${k?'skyk':near.has(r.id)?'skyp':on.has(r.id)?'skyq':'skyd'}${r.plan?' skypl':''}${play?' skyup':''}"${dl(when[r.id])}><circle cx="${x}" cy="${y}" r="${tap(r).toFixed(1)}" class="skyh"/>${play?`<circle cx="${x}" cy="${y}" r="${(rad(r)+8).toFixed(1)}" class="skyfl"${dl(when[r.id])}/>`:''}${skyStar(subjCat(r.subject),x,y,size(r))}${(m=>m.length?`<circle cx="${x}" cy="${y}" r="${(rad(r)-3).toFixed(1)}" class="skyorb"/>`+m.map((c,i)=>{const a=-2.6+i*2*Math.PI/m.length,d=rad(r)-3;return skyStar(c,+(x+d*Math.cos(a)).toFixed(1),+(y+d*Math.sin(a)).toFixed(1),.74)}).join(''):'')(skyMix(r))}<circle cx="${x}" cy="${y}" r="${(rad(r)+7).toFixed(1)}" class="skyo"/>${l?`<text x="${l[0].toFixed(1)}" y="${l[1].toFixed(1)}" font-size="${fs}">${esc(l[2])}</text>`:''}</g>`}).join('');
+svg.setAttribute('width',W);svg.setAttribute('height',H);svg.innerHTML=o;svg.dataset.hid=rs.length-Object.keys(lab).length;if(play)skyT=setTimeout(()=>skyDraw(),300+seq.length*gap+900)};
+$('#skyDefs').innerHTML=SKY_DEFS;
+/* 줄거리: 이야기 하나를 한 순서로 읽는다. 이유는 학생이 적은 것만 보이고, 없으면 비었다고 두고 적는 칸을 둔다. 앱이 이유를 지어 주지 않는다 */
+const storyHtml=r=>{const rs=skyRs(),{st}=storiesOf(rs),x=st.find(t=>[...t.path,...t.extra].includes(r.id));if(!x)return `<p class="small mute">아직 다른 탐구와 이어지지 않았습니다. 이어진 탐구가 있으면 '자세히 보기'의 메모에서 이을 수 있습니다.</p>`;const g=id=>rs.find(z=>z.id===id),me=!r.sample;
+return `<ol class="skys">${x.path.map((id,i)=>{const c=g(id),p=i&&g(x.path[i-1]),e=p&&(c.plan?{kind:'next',why:c.plan.how}:edgeOf(c,p.id));return `<li${id===r.id?' aria-current="true"':''}>${p?`<div class="skyr">${p.pf?.next&&(c.ans===p.id||c.plan)?`<span class="small mute">남긴 질문: ${esc(p.pf.next)}</span>`:''}${e.why?`<span>${e.kind?`<b>${KIND[e.kind]}</b> `:''}${esc(e.why)}</span>`:c.plan||!me?'':`<form data-edge="${esc(c.id)}>${esc(p.id)}"><label>왜 이어졌습니까?<input maxlength="60" required placeholder="앞 탐구의 무엇 때문에 했는지"></label><div><button class="btn">적기</button></div></form>`}</div>`:''}<button type="button" class="linkb" data-sky="${esc(c.id)}">${esc(c.title)}</button><span class="small mute">${c.plan?'준비 중인 수행평가':esc([GRADE(c),c.subject].join(' '))}</span></li>`}).join('')}</ol>${x.extra.length?`<p class="small mute">함께 이어진 탐구: ${x.extra.map(id=>esc(g(id).title)).join(', ')}</p>`:''}${me?`<details class="skyname"><summary>이야기 이름 바꾸기</summary><form data-name="${esc(x.path[0])}"><label>이야기 이름<input maxlength="16" value="${esc(x.name)}"></label><div><button class="btn">바꾸기</button></div></form></details>`:''}`};
 const skyPanel=()=>{const r=skyGet(skyId);if(!r){$('#skyHd').innerHTML=$('#skySel').innerHTML='';return}if(r.plan){$('#skyHd').innerHTML=`<p class="small mute skym">준비 중인 수행평가</p><h3 class="skyt">${esc(r.title)}</h3>`;$('#skySel').innerHTML=planHtml(r.plan,null);return}const q=r.pf?.next||r.q||'',b=basesOf(r),d=deepsOf(r),mix=skyMix(r),ico=(c,z)=>`<svg width="${z}" height="${z}" viewBox="-19 -19 38 38" aria-hidden="true">${SKY_BODY[c][1]}</svg>`,ic=(x,z)=>ico(subjCat(x.subject),z),go=(x,l)=>`<li><span class="small mute">${l}</span>${ic(x,24)}<button type="button" class="linkb" data-sky="${esc(x.id)}">${esc(x.title)}</button></li>`;
-$('#skyHd').innerHTML=`<p class="small mute skym">${ic(r,36)}${mix.map(c=>ico(c,24)).join('')}<span>${esc([GRADE(r),r.subject].join(' '))}${mix.length?', '+mix.join('·')+' 융합':''}</span>${r.sample?' · 견본':''}</p><h3 class="skyt">${esc(q||r.title)}</h3>`;$('#skySel').innerHTML=`${q?`<p class="skyq2">${esc(r.title)}${r.pf?.next?'에서 남긴 질문':'에서 물은 것'}</p>`:''}${b.length||d.length?`<ul class="skyn">${b.map(x=>go(x,'이전')).join('')}${d.map(x=>go(x,'다음')).join('')}</ul>`:'<p class="small mute">아직 이어진 탐구가 없습니다.</p>'}${!r.sample&&!r.pf?.next?`<form data-left="${esc(r.id)}"><label>이 탐구에서 아직 풀리지 않은 것<input maxlength="60" required placeholder="예: 표본을 늘려도 같을까?"></label><div><button class="btn">질문으로 남기기</button></div></form>`:''}<div class="row">${r.sample?'':`<button type="button" class="btn" data-from="${esc(r.id)}">여기서 이어 가기</button>`}<button type="button" class="btn ghost" data-open="${esc(r.id)}">자세히 보기</button></div>`};
+$('#skyHd').innerHTML=`<p class="small mute skym">${ic(r,36)}${mix.map(c=>ico(c,24)).join('')}<span>${esc([GRADE(r),r.subject].join(' '))}${mix.length?', '+mix.join('·')+' 융합':''}</span>${r.sample?' · 견본':''}</p><h3 class="skyt">${esc(q||r.title)}</h3>`;$('#skySel').innerHTML=`${q?`<p class="skyq2">${esc(r.title)}${r.pf?.next?'에서 남긴 질문':'에서 물은 것'}</p>`:''}${skyView==='story'?storyHtml(r):b.length||d.length?`<ul class="skyn">${b.map(x=>go(x,'이전')).join('')}${d.map(x=>go(x,'다음')).join('')}</ul>`:'<p class="small mute">아직 이어진 탐구가 없습니다.</p>'}${!r.sample&&!r.pf?.next?`<form data-left="${esc(r.id)}"><label>이 탐구에서 아직 풀리지 않은 것<input maxlength="60" required placeholder="예: 표본을 늘려도 같을까?"></label><div><button class="btn">질문으로 남기기</button></div></form>`:''}<div class="row">${r.sample?'':`<button type="button" class="btn" data-from="${esc(r.id)}">여기서 이어 가기</button>`}<button type="button" class="btn ghost" data-open="${esc(r.id)}">자세히 보기</button></div>`};
 const skyPick=(id,foc=false)=>{const rs=skyRs();if(!rs.length)return;if(!rs.some(r=>r.id===id))id=rs.slice().sort((a,b)=>a.created<b.created?1:-1)[0].id;skyId=id;skyPanel();skyDraw();if(foc){$(`#skySvg [data-id="${CSS.escape(id)}"]`)?.focus({preventScroll:true})}};
-const skyShow=()=>{const on=skyView==='sky';$('#skyW').hidden=!on;$('#myFig').hidden=$('#gLeg').hidden=on;document.querySelectorAll('.skytab [data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===skyView));if(on)skyPick(skyId)};
+const SKY_GUIDE={sky:`과목마다 실제 별자리와 천체가 하나씩 있습니다. 탐구를 올리면 별자리의 빈 별이 차례로 켜지고, 이어진 탐구가 많을수록 크게 보입니다. 별을 누르면 이어진 길이 금색으로 켜집니다. 작은 천체가 둘레를 도는 별은 여러 분야를 합친 융합 탐구이고, 도는 천체가 함께 쓴 과목입니다. 점선으로 두른 별은 준비 중인 수행평가입니다.`,story:'이어진 탐구를 한 이야기로 묶어 별자리 하나에 순서대로 놓았습니다. 이야기는 가장 긴 길부터 나눕니다. 이유는 직접 적은 것만 보입니다.'};
+const skyShow=()=>{const on=skyView!=='tree';$('#skyGuide').textContent=SKY_GUIDE[skyView]||'';$('#skyPlay').hidden=!on||RM();$('#skyW').hidden=!on;$('#myFig').hidden=$('#gLeg').hidden=on;document.querySelectorAll('.skytab [data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===skyView));if(on)skyPick(skyId)};
 document.querySelector('.skytab').onclick=e=>{const b=e.target.closest('[data-view]');if(!b||b.dataset.view===skyView)return;skyView=b.dataset.view;log('flow_view',{view:skyView});renderMy()};
+const skyRun=()=>{log('sky_play',{view:skyView});skyDraw(true)};
+$('#skyPlay').onclick=()=>{$('#skyW').scrollIntoView({block:'nearest',behavior:'smooth'});skyRun()};
+/* 처음 판이 보일 때 한 번만 저절로. 움직임 줄이기를 켰으면 하지 않는다 */
+if(!RM()&&'IntersectionObserver' in window){const io=new IntersectionObserver(l=>{if(!l.some(x=>x.isIntersecting)||skyView==='tree')return;io.disconnect();try{if(sessionStorage.getItem('engramSky'))return;sessionStorage.setItem('engramSky','1')}catch(_){}skyRun()},{threshold:.3});io.observe($('#skyFig'))}
 $('#skySvg').onclick=e=>{const g=e.target.closest('[data-id]');if(g)skyPick(g.dataset.id,true)};
 $('#skySvg').onkeydown=e=>{const g=e.target.closest('[data-id]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();skyPick(g.dataset.id,true)}};
-$('#skySel').onsubmit=e=>{e.preventDefault();const r=byId(e.target.dataset.left),v=e.target.querySelector('input').value.trim();if(!r||!v)return;r.pf={qs:'',...r.pf,next:v};log('question_left',{report_id:r.id});if(save(true))toast('질문을 남겼습니다','ok');renderMy()};
+$('#skySel').onsubmit=e=>{e.preventDefault();const fm=e.target;if(fm.dataset.edge){const [c,p]=fm.dataset.edge.split('>'),x=byId(c),v=fm.querySelector('input').value.trim();if(!x||!v)return;x.lk={...x.lk,[p]:{kind:x.lk?.[p]?.kind||'',why:v}};if(p===x.parent)x.why=v;log('edge_why',{report_id:c});save(true);renderMy();return}
+if(fm.dataset.name){const v=fm.querySelector('input').value.trim().slice(0,16);S.storyNames={...S.storyNames};v?S.storyNames[fm.dataset.name]=v:delete S.storyNames[fm.dataset.name];if(save(true))toast('이야기 이름을 바꿨습니다','ok');renderMy();return}
+const r=byId(e.target.dataset.left),v=e.target.querySelector('input').value.trim();if(!r||!v)return;r.pf={qs:'',...r.pf,next:v};log('question_left',{report_id:r.id});if(save(true))toast('질문을 남겼습니다','ok');renderMy()};
 $('#skySel').onclick=e=>{if(planClick(e))return;const k=e.target.closest('[data-sky]'),o=e.target.closest('[data-open]'),n=e.target.closest('[data-from]');if(k)skyPick(k.dataset.sky);else if(o)zoomOpen(o.dataset.open);else if(n)startQ(n.dataset.from)};
-let skyW0=0;new ResizeObserver(()=>{const w=$('#skyFig').clientWidth;if(!w||w===skyW0||skyView!=='sky'||!skyId)return;skyW0=w;requestAnimationFrame(skyDraw)}).observe($('#skyFig'));
-/* TODO(질문에서 잇기): 여기 모인 '다음 질문'이 인과로 잇기의 가장 센 근거임. 새 보고서를 올리면 이 질문들과 먼저 견주고, 맞으면 '그때 남긴 질문에 답한 탐구입니까?' 하고 묻기. */
+new ResizeObserver(()=>{const w=$('#skyFig').clientWidth;if(!w||w===skyW0||skyView==='tree'||!skyId)return;requestAnimationFrame(()=>skyDraw())}).observe($('#skyFig'));
 /* 풀지 못한 내 질문: 직접 적은 '다음 질문' 가운데, 뒤 탐구에서 답했다고 표시(ans)하지 않은 것 */
 /* 백업: 파일로 저장하고 불러옴. 불러온 파일은 믿지 않는 입력이라 아는 항목만 형식에 맞춰 옮김 */
 const bkText=()=>{const n=S.reports.filter(r=>!r.sample&&(!S.backupAt||r.created>S.backupAt)).length;return S.backupAt?`${fmtD(S.backupAt)}에 파일로 저장했습니다.${n?` 그 뒤에 올린 탐구가 ${n}개 있습니다.`:''}`:'기록은 이 브라우저에만 있습니다. 브라우저 기록을 지우면 함께 사라집니다.'};
+const renderTodo=()=>{const rs=S.reports.filter(r=>!r.sample),{alone}=rs.length>1?storiesOf(rs):{alone:[]},gaps=rs.flatMap(r=>basesOf(r).filter(p=>!edgeOf(r,p.id).why).map(()=>r.id)),li=(t,id,b)=>`<li>${t} <button type="button" class="linkb" data-todo="${esc(id)}">${b}</button></li>`;
+$('#myTodo').innerHTML=alone.length||gaps.length?`<h3>챙길 것</h3><ul>${alone.length?li(`아직 이어지지 않은 탐구 ${alone.length}개`,alone[0],'보기'):''}${gaps.length?li(`이은 이유가 빈 곳 ${gaps.length}군데`,gaps[0],'적기'):''}</ul>`:''};
+$('#myTodo').onclick=e=>{const b=e.target.closest('[data-todo]');if(!b)return;skyView='story';skyId=b.dataset.todo;renderMy();$('#skyW').scrollIntoView({block:'start',behavior:RM()?'auto':'smooth'})};
 const renderHint=()=>{const any=S.reports.some(r=>!r.sample)||S.plans.length;$('#bkLine').textContent=bkText();$('#myHint').innerHTML=any?`${esc(bkText())} <button type="button" class="linkb" data-bk="out">파일로 저장</button>`:'전에 저장한 기록이 있습니까? <button type="button" class="linkb" data-bk="in">파일에서 불러오기</button>'};
 const bkId=v=>typeof v==='string'&&/^[\w-]{1,40}$/.test(v)?v:null,bkStr=(v,n)=>typeof v==='string'?v.slice(0,n):'';
-const bkReport=r=>{const o={id:r.id,title:r.title,subject:bkStr(r.subject,40),unit:bkStr(r.unit,40),term:/^[123]-[12]$/.test(r.term)?r.term:'',tags:r.tags||[],summary:bkStr(r.summary,600),file:r.file||null,fields:[].concat(r.fields||[]).filter(x=>TgClassify.SUBJECTS.includes(x)),fieldSource:bkStr(r.fieldSource,8),parent:bkId(r.parent),bases:[].concat(r.bases||[]).map(bkId).filter(Boolean).slice(0,20),created:isNaN(Date.parse(r.created))?new Date().toISOString():new Date(r.created).toISOString(),status:'done'};['q','why','short','body'].forEach(k=>{if(r[k])o[k]=bkStr(r[k],k==='body'?3000:300)});if(REL[r.rel])o.rel=r.rel;if(bkId(r.ans))o.ans=r.ans;if(r.pf&&typeof r.pf==='object')o.pf={...r.pf,next:bkStr(r.pf.next,300),qs:bkStr(r.pf.qs,3000)};return o};
+const bkReport=r=>{const o={id:r.id,title:r.title,subject:bkStr(r.subject,40),unit:bkStr(r.unit,40),term:/^[123]-[12]$/.test(r.term)?r.term:'',tags:r.tags||[],summary:bkStr(r.summary,600),file:r.file||null,fields:[].concat(r.fields||[]).filter(x=>TgClassify.SUBJECTS.includes(x)),fieldSource:bkStr(r.fieldSource,8),parent:bkId(r.parent),bases:[].concat(r.bases||[]).map(bkId).filter(Boolean).slice(0,20),created:isNaN(Date.parse(r.created))?new Date().toISOString():new Date(r.created).toISOString(),status:'done'};['q','why','short','body'].forEach(k=>{if(r[k])o[k]=bkStr(r[k],k==='body'?3000:300)});if(REL[r.rel])o.rel=r.rel;if(r.lk&&typeof r.lk==='object'){o.lk={};Object.keys(r.lk).filter(bkId).slice(0,20).forEach(k=>o.lk[k]={kind:KIND[r.lk[k]?.kind]?r.lk[k].kind:'',why:bkStr(r.lk[k]?.why,60)})}if(bkId(r.ans))o.ans=r.ans;if(r.pf&&typeof r.pf==='object')o.pf={...r.pf,next:bkStr(r.pf.next,300),qs:bkStr(r.pf.qs,3000)};return o};
 const bkMerge=raw=>{const c=raw?.app==='ENGRAM'?cleanS(raw.data):null;if(!c)return null;const have=new Set([...S.reports,...S.plans].map(x=>x.id)),add=c.reports.filter(r=>!r.sample&&!have.has(r.id)&&have.add(r.id)).map(bkReport),pl=c.plans.filter(p=>!have.has(p.id)&&have.add(p.id)).map(p=>({...p,from:bkId(p.from)}));
 S.reports=S.reports.filter(r=>!r.sample).concat(add);S.plans.push(...pl);
 /* 서로를 거슬러 가리키는 연결은 끊음: 흐름을 그릴 때 끝나지 않는 것을 막음 */
 const by=id=>S.reports.find(r=>r.id===id),up=(id,t,seen=new Set())=>{if(id===t)return true;if(seen.has(id))return false;seen.add(id);const r=by(id);return !!r&&[r.parent,...(r.bases||[])].some(p=>p&&up(p,t,seen))};
-add.forEach(r=>{const ps=[r.parent,...r.bases];r.parent=null;r.bases=[];ps.forEach((p,i)=>{if(p&&by(p)&&!up(p,r.id)){if(i)r.bases.push(p);else r.parent=p}});if(r.ans&&!by(r.ans))delete r.ans});
-S.saved=[...new Set([...S.saved,...[].concat(c.saved||[]).filter(bkId)])];if(!S.targets?.length&&Array.isArray(c.targets))S.targets=c.targets.filter(t=>t&&typeof t.univ==='string'&&typeof t.dept==='string').slice(0,3).map(t=>({univ:t.univ.slice(0,60),dept:t.dept.slice(0,60)}));return {r:add.length,p:pl.length}};
-const bkOut=()=>{const at=new Date().toISOString(),data={reports:S.reports.filter(r=>!r.sample),plans:S.plans,saved:S.saved,targets:S.targets||[]},u=URL.createObjectURL(new Blob([JSON.stringify({app:'ENGRAM',v:1,at,data},null,1)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=`engram-기록-${at.slice(0,10)}.json`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1e4);S.backupAt=at;save();renderHint();log('backup_out',{n:data.reports.length});toast('파일로 저장했습니다. 내려받은 파일을 안전한 곳에 두십시오','ok')};
+add.forEach(r=>{const ps=[...new Set([r.parent,...r.bases])];r.parent=null;r.bases=[];ps.forEach((p,i)=>{if(p&&by(p)&&!up(p,r.id)){if(i)r.bases.push(p);else r.parent=p}});if(r.ans&&!by(r.ans))delete r.ans});
+S.saved=[...new Set([...S.saved,...[].concat(c.saved||[]).filter(bkId)])];if(!S.targets?.length&&Array.isArray(c.targets))S.targets=c.targets.filter(t=>t&&typeof t.univ==='string'&&typeof t.dept==='string').slice(0,3).map(t=>({univ:t.univ.slice(0,60),dept:t.dept.slice(0,60)}));S.storyNames={...c.storyNames,...S.storyNames};return {r:add.length,p:pl.length}};
+const bkOut=()=>{const at=new Date().toISOString(),data={reports:S.reports.filter(r=>!r.sample),plans:S.plans,saved:S.saved,targets:S.targets||[],storyNames:S.storyNames||{}},u=URL.createObjectURL(new Blob([JSON.stringify({app:'ENGRAM',v:1,at,data},null,1)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=`engram-기록-${at.slice(0,10)}.json`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1e4);S.backupAt=at;save();renderHint();log('backup_out',{n:data.reports.length});toast('파일로 저장했습니다. 내려받은 파일을 안전한 곳에 두십시오','ok')};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-bk]');if(!b)return;if(b.dataset.bk==='out')bkOut();else $('#bkIn').click()});
 $('#bkIn').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;let n=null;if(file.size<5e6)try{n=bkMerge(JSON.parse(await file.text()))}catch(_){}if(!n){toast('ENGRAM에서 저장한 파일이 아니어서 불러오지 못했습니다','err');return}if(!save(true))return;log('backup_in',n);renderHint();if(!$('#v-my').hidden)renderMy();toast(n.r||n.p?`탐구 ${n.r}개와 준비 중인 수행평가 ${n.p}개를 불러왔습니다`:'새로 더할 기록이 없습니다. 모두 이미 있습니다','ok')};
 let askFrom=null; /* 질문에서 시작한 올리기: 그 질문을 남긴 탐구 */
@@ -1443,12 +1477,8 @@ ${r.sample?'':`<section class="dsec"><h3>포트폴리오 메모</h3><p class="dm
 ${can.length?`<label class="dlab">기초 탐구 더 잇기<select id="addBase"><option value="">고르지 않음</option>${can.map(x=>`<option value="${esc(x.id)}">${esc(x.title)}</option>`).join('')}</select></label>`:''}</details>
 <button type="button" class="btn acc" id="pfSave">메모 저장</button></section>`}
 ${nc.length?`<section class="dsec"><h3>이어 갈 다음 탐구</h3>${nc.map((c,i)=>`<div class="nxr"><div><span class="small mute">${esc(c.x.subj)}</span><br><b class="small">${esc(c.x.title)}</b></div><div class="row" style="flex-wrap:nowrap"><button class="btn" data-start="${esc(c.x.id)}" data-rank="${i+1}">시작</button><button class="btn ghost" data-save="${esc(c.x.id)}" data-rank="${i+1}">${(S.saved||[]).includes(c.x.id)?'찜함':'찜'}</button></div></div>`).join('')}</section>`:''}`};
-/* TODO(줄거리, 제안): 이야기 하나를 고르면 활동을 인과 순서로 세워 위에서 아래로 읽게 하기. 한 활동 사이에는 학생이 확인한 이유 한 줄.
-   '그래서 ○○했습니다'를 앱이 먼저 써 주지 않기. 학생이 실제로 하지 않은 말이 면접까지 갈 수 있음.
-   이유 바로 위에는 그 선의 근거 문장(fromText)을 놓기. 다른 문장을 놓으면 앱이 인과를 지어낸 것처럼 읽힘. 이유가 없으면 비었다고 두고 그 자리에 입력칸을 두기.
-   한 활동 아래에 할 활동을 점선으로 이어 붙이고, 지금 할 것 하나에만 큰 버튼. 곁가지는 옆 줄로 빼기. '실제로 그래서 한 활동일 때만 이어 주십시오' 안내를 꼭 넣기. */
 const renderMy=()=>{const mine=S.reports.filter(r=>!r.sample);$('#myHome').innerHTML=homeSum();$('#hLede').hidden=!!mine.length;$('.hsteps2').style.display=mine.length?'none':'';renderPlan();$('#gSub').textContent=S.reports.length?'':'아직 내 탐구가 없어 견본 흐름을 보여 줍니다. 보고서를 올리면 내 흐름으로 바뀝니다.';
-renderHint();
+renderTodo();renderHint();
 $('#myStat').innerHTML=myStatus(shown());renderGap();skyShow();
 drawTree($('#mySvg'),shown(),{sel:sel||focus,fresh,bands:true,click:gClick,fit:innerWidth>=600&&innerWidth<1024});
 const r=byId(sel),host=$('#myDetailHost');host.innerHTML=r&&isPhone()?'<div id="detail"></div>':''; /* 휴대폰: 노드 펼침은 바텀 시트로 */
@@ -1477,9 +1507,9 @@ const dn=$('#dNext');if(dn)dn.onclick=()=>{const t=(r.pf?.next||'').trim();detFu
 $('#sheet').classList.toggle('full',detFull);$('#sheetX').textContent=detFull?'‹ 뒤로':'닫기';$('#sheetX').setAttribute('aria-label',detFull?'뒤로':'닫고 그래프로 돌아가기');setArrows(sel||focus);
 $('#detail').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{sel=b.dataset.go;renderMy();if(isPhone())$('#sheetT').focus();else $(`[data-node="${CSS.escape(sel)}"]`)?.focus()});
 const ps=$('#pfSave');if(ps)ps.onclick=()=>{const nb=$('#addBase')?.value;if(nb){if(!r.parent)r.parent=nb;else r.bases=[...(r.bases||[]),nb];log('base_added',{report_id:r.id,base_id:nb},1)}const rel=$('#detail [name=pfRel]:checked')?.value,why=$('#pfWhy')?.value.trim(),next=$('#pfNext').value.trim(),qs=($('#pfQs')?.value||'').trim();
-if(rel)r.rel=rel;if(why!==undefined)r.why=why;r.pf={next,qs};log('portfolio_saved',{report_id:r.id,rel:r.rel||null,has_why:!!r.why,has_next:!!next,q_n:qs?qs.split('\n').filter(Boolean).length:0},1); /* 적은 글은 로그에 남기지 않음 */
+if(rel)r.rel=rel;if(why!==undefined){r.why=why;if(r.lk?.[r.parent])r.lk[r.parent].why=why}r.pf={next,qs};log('portfolio_saved',{report_id:r.id,rel:r.rel||null,has_why:!!r.why,has_next:!!next,q_n:qs?qs.split('\n').filter(Boolean).length:0},1); /* 적은 글은 로그에 남기지 않음 */
 const okSave=save(true);memoSaved=okSave?{id:r.id,t:Date.now()}:null;renderMy();if(okSave)$('#pfNext')?.focus()};
-pfFlush=()=>{const n=$('#sheet #pfNext');if(!n)return;const w=$('#sheet #pfWhy'),q=$('#sheet #pfQs'),nx=n.value.trim(),qs=q?q.value.trim():(r.pf?.qs||''),why=w?w.value.trim():(r.why||'');if(nx===(r.pf?.next||'')&&qs===(r.pf?.qs||'')&&why===(r.why||''))return;r.why=why;r.pf={next:nx,qs};save(true)}; /* 닫기·Esc·밀기·뒤로에서 적던 메모를 잃지 않게 */ /* 실패 때는 save(true)의 실패 토스트 */
+pfFlush=()=>{const n=$('#sheet #pfNext');if(!n)return;const w=$('#sheet #pfWhy'),q=$('#sheet #pfQs'),nx=n.value.trim(),qs=q?q.value.trim():(r.pf?.qs||''),why=w?w.value.trim():(r.why||'');if(nx===(r.pf?.next||'')&&qs===(r.pf?.qs||'')&&why===(r.why||''))return;r.why=why;if(r.lk?.[r.parent])r.lk[r.parent].why=why;r.pf={next:nx,qs};save(true)}; /* 닫기·Esc·밀기·뒤로에서 적던 메모를 잃지 않게 */ /* 실패 때는 save(true)의 실패 토스트 */
 if(isPhone())sheetOpen(r.title,host,$('#focusGo'),zoomClose);
 $('#detail').querySelectorAll('[data-save]').forEach(b=>b.onclick=()=>{const id=b.dataset.save,k=S.saved.indexOf(id);if(k>=0){S.saved.splice(k,1);b.textContent='찜';if(save(true))toast('찜을 풀었습니다.');return}S.saved.push(id);log('topic_saved',{report_id:r.id,topic_id:id,rank:+b.dataset.rank},1);b.textContent='찜함';if(save(true))toast('찜했습니다','ok')});
 $('#detail').querySelectorAll('[data-start]').forEach(b=>b.onclick=()=>{const t=LIB.find(x=>x.id===b.dataset.start);const nr={id:'r'+Date.now().toString(36),title:t.title,subject:t.subj,unit:'',term:r.term,q:'',body:'',acts:[],parent:r.id,created:new Date().toISOString(),status:'plan'};
@@ -1575,19 +1605,19 @@ const limitsOf=md=>{const a=[...new Set(String(md||'').split('\n').filter(x=>!/^
 return a.map((x,i)=>({x,i,s:(OWN_RE.test(x)?2:0)+(n<6||i>n*.6?2:0)+(/한계|부족|오차|통제하지/.test(x)?1:0)})).filter(o=>o.x.length>=12&&o.x.length<=200&&/[다요음함][.!]?$/.test(o.x)&&LIMIT_RE.test(o.x)&&(n<6||OWN_RE.test(o.x))&&o.s>=3).sort((p,q)=>q.s-p.s||q.i-p.i).slice(0,3).sort((p,q)=>p.i-q.i).map(o=>o.x)};
 const nextQs=ls=>[...new Set(ls.flatMap(x=>NEXT_Q.filter(([re])=>re.test(x)).map(p=>p[1])))].slice(0,3);
 console.assert(limitsOf('# 한계\n표본이 3명이라 한계가 있다. 평균은 8이었다.').length===1&&nextQs(['표본이 3명이라 한계가 있다.'])[0]==='○○의 수를 늘려도 같은 결과가 나올까?'&&!nextQs([]).length,'한계 → 질문');
-const renderStep2=()=>{const c=linkCands(pending),lim=limitsOf(convMd),nq=nextQs(lim);let pick=-1,rel='',why=S.plans.find(p=>p.id===planId&&p.from===askFrom)?.how||'',nextT='',whyBad=false,ansFor=askFrom;
+const renderStep2=()=>{const c=linkCands(pending),lim=limitsOf(convMd),nq=nextQs(lim);let pick=-1,rel='',why=S.plans.find(p=>p.id===planId&&p.from===askFrom)?.how||'',nextT='',whyBad=false,ansFor=askFrom;if(ansFor)rel='next';
 if(askFrom&&byId(askFrom)){pick=c.findIndex(x=>x.r.id===askFrom);if(pick<0)pick=c.push({r:byId(askFrom),score:0,shared:[]})-1} /* 질문에서 시작했으면 그 탐구를 미리 고름 */
 $('#step1').hidden=true;const s2=$('#step2');s2.hidden=false;upStep(3);
 const own=S.reports.filter(r=>!r.sample),bef=new Set(own.map(r=>r.subject)),aft=new Set([...bef,pending.subject]),newly=[...new Set(tgU().flatMap(({u})=>u.courses.recommended.flatMap(recSplit).filter(i=>!recGap(i,bef).ok&&recGap(i,aft).ok)))];
-const rest=()=>own.filter(r=>r.id!==pending.id&&r.status==='done'&&!c.some(x=>x.r.id===r.id));
+const rest=()=>own.filter(r=>r.id!==pending.id&&r.status==='done'&&before(r,pending)&&!c.some(x=>x.r.id===r.id));
 const paint=(focusIdx)=>{s2.innerHTML=`${newly.length?`<p class="small">이 탐구로 목표 학과 권장 과목 중 ${newly.map(i=>`‘${esc(i)}’`).join(', ')}이(가) 처음 채워졌습니다.</p>`:''}<h1 tabindex="-1">어느 탐구에서 이어졌습니까?</h1><p id="candDesc">${c.some(x=>x.shared.length)?`“${esc(pending.title)}”과 가장 가까운 이전 탐구입니다. 하나를 고르거나 새로 시작합니다.`:own.length?'개념이 겹치는 이전 탐구를 찾지 못했습니다. 이어진 탐구가 있으면 아래에서 직접 고르십시오.':'아직 이어 붙일 내 탐구가 없습니다. 첫 탐구로 저장합니다.'}</p>
 <div role="radiogroup" aria-labelledby="candDesc">
-${c.map((x,i)=>`<button type="button" class="cand" role="radio" data-i="${i}" aria-checked="${pick===i}" aria-pressed="${pick===i}" tabindex="${pick===i?0:-1}"><span class="rank">${i+1}</span><span><span class="small mute">${esc(x.r.subject)} ${x.r.sample?tg('예시'):''}</span><br><b>${esc(x.r.title)}</b><br><span class="small">${x.shared.length?'겹치는 개념: '+x.shared.map(esc).join(', '):'직접 고른 탐구'}</span>${x.r.pf?.next?`<br><span class="small">그때 궁금했던 것: ${esc(x.r.pf.next)}</span>`:''}</span></button>`).join('')}
+${c.map((x,i)=>`<button type="button" class="cand" role="radio" data-i="${i}" aria-checked="${pick===i}" aria-pressed="${pick===i}" tabindex="${pick===i?0:-1}"><span class="rank">${i+1}</span><span><span class="small mute">${esc(x.r.subject)} ${x.r.sample?tg('예시'):''}</span><br><b>${esc(x.r.title)}</b><br><span class="small">${x.shared.length?'겹치는 개념: '+x.shared.map(esc).join(', '):x.ask>=.3?'남긴 질문과 닮았습니다':'직접 고른 탐구'}</span>${x.r.pf?.next?`<br><span class="small">그때 궁금했던 것: ${esc(x.r.pf.next)}</span>`:''}</span></button>`).join('')}
 <button type="button" class="cand" role="radio" data-i="-1" aria-checked="${pick===-1}" aria-pressed="${pick===-1}" tabindex="${pick===-1?0:-1}"><span class="rank">0</span><span><b>이어진 탐구 없음</b><br><span class="small">새 탐구로 시작합니다</span></span></button>
 </div>
 ${rest().length?`<label style="margin-top:8px">다른 탐구에서 고르기<select id="linkOther"><option value="">고르지 않음</option>${rest().map(x=>`<option value="${esc(x.id)}">${esc(x.title)}</option>`).join('')}</select></label>`:''}
-${pick>=0?`<fieldset style="margin-top:12px"><legend>이전 탐구와 어떻게 이어졌습니까? (고르지 않아도 됩니다)</legend><div class="seg" role="radiogroup">${Object.entries(REL).map(([k,l])=>`<label class="row"><input type="radio" name="linkRel" value="${k}" ${rel===k?'checked':''}> ${l}</label>`).join('')}</div>
-<p class="small mute" style="margin:4px 0 0">심화: 같은 주제를 더 깊이 · 확장: 비슷한 방법을 다른 대상에 · 융합: 다른 과목을 섞어서</p></fieldset>
+${pick>=0?`<fieldset style="margin-top:12px"><legend>앞 탐구의 무엇 때문에 하게 됐습니까? (고르지 않아도 됩니다)</legend><div class="seg" role="radiogroup">${Object.entries(KIND).map(([k,l])=>`<label class="row"><input type="radio" name="linkRel" value="${k}" ${rel===k?'checked':''}> ${l}</label>`).join('')}</div>
+<p class="small mute" style="margin:4px 0 0">실제로 그래서 한 탐구일 때만 이어 주십시오. 소재만 같다면 ‘이어진 탐구 없음’도 맞는 답입니다.</p></fieldset>
 ${c[pick].r.pf?.next?`<label class="row"><input type="checkbox" id="linkAns" ${ansFor===c[pick].r.id?'checked':''}> <span>그때 남긴 질문 ‘${esc(c[pick].r.pf.next)}’에 이 탐구로 답했습니다</span></label>`:''}<label style="margin-top:8px">왜 이어졌는지 한 줄로<input id="linkWhy" maxlength="60" value="${esc(why)}" aria-describedby="whyErr" ${whyBad?'aria-invalid="true"':''} placeholder="예: 반감기를 알면 정점 시간을 설명할 수 있어서"></label>
 <p id="whyErr" class="err" role="alert" style="margin-top:var(--s2)" ${whyBad?'':'hidden'}>앞 탐구의 무엇이 이번 탐구로 이어졌는지 한 줄로 적어 주십시오.</p>`:''}
 <h2 style="font-size:1.125rem;margin:var(--s5) 0 var(--s2)">다음에 무엇이 궁금합니까?</h2>
@@ -1598,7 +1628,7 @@ ${nq.length?`<div class="row" role="group" aria-label="질문 틀">${nq.map(x=>`
 <div class="row" style="margin-top:10px"><button class="btn acc" id="confirm">${queue.length?'저장하고 다음 파일':'저장하고 이어진 탐구 보기'}</button><button class="btn ghost" id="back">뒤로</button></div>`;
 const opts=[...c.map((_,i)=>i),-1];
 s2.querySelectorAll('[name=linkRel]').forEach(x=>x.onchange=()=>rel=x.value);const lw=$('#linkWhy');if(lw)lw.oninput=()=>{why=lw.value;if(whyBad&&why.trim()){whyBad=false;$('#whyErr').hidden=true;lw.removeAttribute('aria-invalid')}};
-const la=$('#linkAns');if(la)la.onchange=()=>ansFor=la.checked?c[pick].r.id:null;
+const la=$('#linkAns');if(la)la.onchange=()=>{ansFor=la.checked?c[pick].r.id:null;if(la.checked&&!rel){rel='next';s2.querySelector('[name=linkRel][value=next]').checked=true}};
 const ln=$('#linkNext');ln.oninput=()=>{nextT=ln.value;if(!nextT.includes('○○')){$('#nextErr').hidden=true;ln.removeAttribute('aria-invalid')}};s2.querySelectorAll('[data-nq]').forEach(x=>x.onclick=()=>{nextT=ln.value=x.dataset.nq;ln.focus();const i=nextT.indexOf('○○');if(i>=0)ln.setSelectionRange(i,i+2)});
 const lo=$('#linkOther');if(lo)lo.onchange=()=>{const r=byId(lo.value);if(!r)return;c.push({r,score:0,shared:[]});pick=c.length-1;paint(pick)};
 s2.querySelectorAll('.cand').forEach(b=>{b.onclick=()=>{pick=+b.dataset.i;paint(pick)};b.onkeydown=e=>{const k=e.key;if(!['ArrowDown','ArrowRight','ArrowUp','ArrowLeft'].includes(k))return;e.preventDefault();const p=opts.indexOf(+b.dataset.i);pick=opts[(p+(k==='ArrowDown'||k==='ArrowRight'?1:opts.length-1))%opts.length];paint(pick)}});
@@ -1608,7 +1638,7 @@ $('#confirm').onclick=()=>{if(pick>=0&&!why.trim()){whyBad=true;$('#whyErr').hid
 if(nextT.includes('○○')){$('#nextErr').hidden=false;ln.setAttribute('aria-invalid','true');ln.focus();return}
 if(nextT.trim())pending.pf={next:nextT.trim(),qs:''};
 askFrom=null;
-if(pick>=0){pending.parent=c[pick].r.id;if(ansFor===c[pick].r.id&&c[pick].r.pf?.next)pending.ans=ansFor;if(rel)pending.rel=rel;if(why.trim())pending.why=why.trim();log('link_selected',{report_id:pending.id,chosen_report_id:c[pick].r.id,rank:pick+1,rel:rel||null,has_why:!!why.trim()})}
+if(pick>=0){pending.parent=c[pick].r.id;if(ansFor===c[pick].r.id&&c[pick].r.pf?.next)pending.ans=ansFor;if(why.trim())pending.why=why.trim();pending.lk={[pending.parent]:{kind:rel,why:why.trim()}};log('link_selected',{report_id:pending.id,chosen_report_id:c[pick].r.id,rank:pick+1,rel:rel||null,has_why:!!why.trim()})}
 else log('link_skipped',{report_id:pending.id});
 {const i=S.plans.findIndex(p=>p.id===planId);if(i>=0){pending.q??=S.plans[i].q;S.plans.splice(i,1)}planId=null}S.reports.push(pending);fresh=pick>=0?pending.id:null;pendingFocus=skyId=pending.id;sel=null;pending=null;const okS=save(true);navigator.storage?.persist?.().catch(()=>{});s2.hidden=true;$('#step1').hidden=false;const more=nextFile();if(more)upStep(1);else location.hash='my';if(okS)toast(fresh?'이어진 탐구 +1':'새 탐구로 저장했습니다','ok')}};paint()};
 
@@ -1686,10 +1716,9 @@ n:[['t03',1,[],'늦게 마시면 잠이 안 온다는 말이 맞는지 궁금했
 story:'설문 문항을 한 번 잘못 만들어서 처음부터 다시 했습니다. 그 뒤로는 무엇을 재는지 먼저 정하고 자료를 모았습니다.',
 review:'주제보다 자료를 어떻게 모았는지 적어 두는 게 나중에 더 도움이 되었습니다.'}];
 const snNodes=p=>p.n.map(([tid,g,from,why],i)=>{const t=LIB.find(x=>x.id===tid);return {id:p.id+'_'+i,title:t.title,subject:t.subj,tags:t.tags,short:t.short,parent:from.length?p.id+'_'+from[0]:null,bases:from.slice(1).map(k=>p.id+'_'+k),created:String(i),status:'done',_g:'고'+g,why,topic:tid}});
-/* TODO(작은 구조도): 선만 있으면 무슨 그림인지 모름. 점을 과목 천체로 찍고 고1·고2·고3 자리를 표시하기. 모이는 길, 갈라지는 길, 갈라졌다 만나는 길이 구별되면 충분. */
 /* 목록의 작은 구조도: 글씨 없이 선만 */
-const miniMap=p=>{const ns=snNodes(p),pos={};[1,2,3].forEach((g,gi)=>{const col=ns.filter(r=>r._g==='고'+g);col.forEach((r,k)=>pos[r.id]=[8+gi*40,(k+1)*64/(col.length+1)])});
-return `<svg class="mini" viewBox="0 0 96 64" aria-hidden="true">${ns.flatMap(r=>[r.parent,...r.bases].filter(Boolean).map(a=>`<line x1="${pos[a][0]}" y1="${pos[a][1]}" x2="${pos[r.id][0]}" y2="${pos[r.id][1]}"/>`)).join('')}</svg>`};
+const miniMap=p=>{const ns=snNodes(p),pos={};[1,2,3].forEach((g,gi)=>{const col=ns.filter(r=>r._g==='고'+g);col.forEach((r,k)=>pos[r.id]=[12+gi*36+(col.length>3?(k%2?7:-7):0),(k+1)*62/(col.length+1),Math.min(.42,1.7/col.length)])});
+return `<svg class="mini" viewBox="0 0 96 74" aria-hidden="true"><rect width="96" height="74" rx="6" fill="#05060c"/>${ns.flatMap(r=>[r.parent,...r.bases].filter(Boolean).map(a=>`<line x1="${pos[a][0]}" y1="${pos[a][1]}" x2="${pos[r.id][0]}" y2="${pos[r.id][1]}"/>`)).join('')}${ns.map(r=>skyStar(subjCat(r.subject),pos[r.id][0],+pos[r.id][1].toFixed(1),pos[r.id][2])).join('')}${[1,2,3].map((g,i)=>`<text x="${12+i*36}" y="71">고${g}</text>`).join('')}</svg>`};
 /* 내 탐구와 개념이 많이 겹치는 선배를 위에 */
 /* 찾기 검색: 입력한 말과 닿는 개념만 칩으로(LEX). 결과는 주제(LIB) 위, 선배 아래. 순위는 rankAll(개인화) */
 const rankAll=(reports,sort)=>{const d=reports.filter(r=>r.status==='done');const mine=new Set(d.flatMap(rTags));const subs=new Set(d.map(r=>r.subject));
@@ -1923,7 +1952,7 @@ const ALIAS={'':'my',home:'my',graph:'my',intro:'home',seniors:'find',creators:'
 const route=()=>{if(!$('#sheet').hidden)sheetClose(true);zs=null;const [v00,sub]=location.hash.slice(1).split('/');const v0=ALIAS[v00]??v00,v=VIEWS.includes(v0)?v0:'my';const tab=v==='ask'?(TABS.includes(sub)?sub:'mine'):null;
 VIEWS.forEach(x=>$('#v-'+x).hidden=x!==v);document.body.classList.toggle('on-new',v==='new');if(v!==lastV&&!firstRoute)$('#v-'+v).animate(RM()?[{opacity:0},{opacity:1}]:[{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:160,easing:EO});document.querySelectorAll('#nav a,#tabbar a').forEach(a=>a.getAttribute('href')==='#'+(v==='new'?'':v==='profile'?'settings':v==='senior'?'find':v)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
 if(tab){TABS.forEach(t=>$('#ask-'+t).hidden=t!==tab);document.querySelectorAll('#askNav a').forEach(a=>a.getAttribute('href')==='#ask/'+tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
-zSave=null;focus=null;sel=null;$('#stL').hidden=$('#stR').hidden=$('#focusGo').hidden=true;if(v==='my'&&pendingFocus){if(skyView!=='sky')focus=pendingFocus;pendingFocus=null}
+zSave=null;focus=null;sel=null;$('#stL').hidden=$('#stR').hidden=$('#focusGo').hidden=true;if(v==='my'&&pendingFocus){if(skyView==='tree')focus=pendingFocus;pendingFocus=null}
 log('page_view',tab?{view:v,tab}:{view:v});if(v==='new')upLabels();else askFrom=planId=null;if(v==='find')renderFind();if(v==='profile'){renderProfile();renderUniv()}if(v==='senior')renderSenior(sub);if(v==='my'){renderMy();if(sub==='gap')requestAnimationFrame(()=>$('#myGap').scrollIntoView({block:'start'}));if(sub==='flow')requestAnimationFrame(()=>$('#flowH').scrollIntoView({block:'start'}))}if(v==='ask')renderAsk(tab);if(v==='column')renderCr();
 const sameView=v===lastV&&tab; /* 묻기 안에서 탭만 바뀌면 위로 올리지 않고 탭 제목으로 초점 */
 const hd=$(sameView?'#ask-'+tab+' h2':'#v-'+v+' h1');
