@@ -428,7 +428,11 @@
     }
     return pdfjsPromise;
   }
-  // PDF에는 문단 정보가 없어 화면 줄마다 끊긴다. 오른쪽 끝까지 찬 줄과 큰 글자 제목 줄은 다음 줄과 잇는다
+  // 한글로 끝나고 한글로 이어지는 줄 사이에 띄어쓰기가 있었는지 짐작한다. 낱말 가운데서 끊긴 줄은 붙이고, 조사·어미로 끝난 줄은 띄운다
+  const TAIL = /^(다|요|음|함|까|는|은|을|를|가|에|의|로|고|며|면|서|지|여|된|될|에서|에게|으로|부터|까지|와|과|도|만|였다|했다|한다|된다|이다)(?=[\s.,?!)]|$)/;
+  const joint = (a, b) => (!TAIL.test(b) && /[고서지는은을를에의로과와도면며게이가]$/.test(a) ? ' ' : '');
+  // PDF에는 문단 정보가 없어 화면 줄마다 끊긴다. 다음 줄 첫 낱말이 들어갈 자리가 없던 줄과 큰 글자 제목 줄은 다음 줄과 잇는다
+  // 목록 기호에서 '다.'는 뺀다: 문장 끝 '있 / 다.'로 끊긴 줄이 훨씬 많다
   function pdfLines(items) {
     const L = [];
     let cur = null;
@@ -448,8 +452,8 @@
       const n = ls[i + 1], t = l.t.trim();
       out += t;
       if (!n) return;
-      const same = Math.abs(l.h - n.h) < 0.6, full = l.r > right * 0.95 && t.length > 15 && !/[다요음함][.!?]$/.test(t), big = l.h > body * 1.15 && t.length < 60;
-      out += same && (full || big) && !/^([-•·○●■◦*]|\d+[.)]|[가-하][.)]|[ⅠⅡⅢⅣⅤ])/.test(n.t.trim()) ? (/\s$/.test(l.t) || /^\s/.test(n.t) || big || !/[가-힣]$/.test(t) ? ' ' : '') : '\n';
+      const same = Math.abs(l.h - n.h) < 0.6, full = l.r + (n.t.trim().split(/\s/)[0].length + 0.5) * l.h > right && t.length > 15 && !/[다요음함][.!?]$/.test(t), big = l.h > body * 1.15 && t.length < 60;
+      out += same && (full || big) && !/^([-•·○●■◦*]|\d+[.)]|[가나라마바사아자차카타파하][.)]|[ⅠⅡⅢⅣⅤ])/.test(n.t.trim()) ? (/\s$/.test(l.t) || /^\s/.test(n.t) || big || !/[가-힣]$/.test(t) || !/^[가-힣]/.test(n.t) ? ' ' : joint(t, n.t)) : '\n';
     });
     return out;
   }
