@@ -481,6 +481,8 @@ body.on-new .hup,body.on-new #tabbar{display:none!important}body.on-new{padding-
 <!-- 내 탐구 -->
 <!-- TODO(갈래 펼치기): 보고서 하나만 올려도 갈 수 있는 길 4개를 점선으로 보여 주기(내가 한 것은 실선). 방향: 더 깊이·다른 과목·조건 바꾸기·선배의 길. 누르면 질문 한 줄과 준비물, "이걸로 할게"는 예정 탐구로 저장.
      출처: ①지금은 주제 목록을 개념 태그로 연결 ②자료를 산 뒤엔 선배 갈래 2 + 주제 목록 2 ③데이터가 쌓이면 학생들이 실제 고른 길. 고른 것만 기록(안 고른 후보는 기록하지 않음). 갈래마다 출처 표시. -->
+<!-- TODO(챙길 것, 제안): 홈에 관리할 일을 세 줄만. ① 아직 안 이어진 탐구 몇 개 → 묶기 ② 이은 이유가 빈 곳 몇 군데 → 적기 ③ 쓰던 탐구 → 이어 쓰기. 없으면 그 줄은 숨김.
+     점수나 달성률은 쓰지 않음. '떨어진 별'처럼 불합격이 떠오르는 말도 피하기. -->
 <section id="v-my" hidden>
 <h1 tabindex="-1" class="vh">ENGRAM 홈</h1>
 <div id="hLede"><p class="lede">이번 탐구에서 풀지 못한 질문이 다음 탐구의 시작이 됩니다.</p>
@@ -1095,13 +1097,23 @@ const isAtt=(k,id)=>S.attach.some(a=>a.k===k&&a.id===id);
 const togAtt=(k,id)=>{const on=!isAtt(k,id);S.attach=on?[...S.attach,{k,id}]:S.attach.filter(a=>!(a.k===k&&a.id===id));log('item_attached',{kind:k,id,on});return on};
 const attBtn=(b,k,id,off)=>{if(b)b.onclick=()=>{const on=togAtt(k,id);b.setAttribute('aria-pressed',on);b.textContent=on?'자료로 붙였습니다':off}};
 
+/* TODO(인과로 잇기, 제안): 소재가 같은지보다 '앞 탐구의 어떤 문장이 뒤 탐구를 불렀는지'로 고르기. 아래 다섯 가지 중 하나가 두 문장에서 맞물릴 때만 후보로 올림.
+   ① 남긴 질문을 이어받음: 앞의 다음 질문 ↔ 뒤의 제목·질문   ② 한계를 풀려고 함: 앞의 한계 ↔ 뒤의 질문·한 일
+   ③ 앞 결과를 가져다 씀: 앞의 제목·결과 ↔ 뒤가 쓴 자료·모델·실험   ④ 이유를 파고듦: 앞에서 본 현상 ↔ 뒤의 '왜'   ⑤ 조건을 바꿔 봄: '~에 따른' ↔ 조건만 다른 '~에 따른'
+   소재만 같으면 잇지 말고 학생에게 묻기. 물을 때는 두 문장을 위아래로 놓고 '이것 때문에 했나요?' 하고 맞아요 / 아니요 / 이유 적기. */
+/* 참고(재 본 값): 앱의 예시 12개에서 첫 후보가 실제 앞 탐구인 수는 지금 식 10개 중 3개, 인과 식 10개 중 9개. 규칙을 만들 때 본 예시라 실제 보고서에서는 더 낮을 수 있음.
+   지금 식은 같은 과목에 0.2를 더해서 과목을 넘는 연결이 밀림. 과목 점수는 빼는 쪽을 권함. */
 /* 연결 점수 (rule_v0): 태그 자카드 0.6 + 같은 과목 0.2 + 최근성 0.2 */
 const jacc=(a,b)=>{const A=new Set(a),B=new Set(b);const i=[...A].filter(x=>B.has(x)).length;const u=new Set([...a,...b]).size;return u?i/u:0};
 const rTags=r=>[...new Set([...(r.tags||[]),...tagsOf(r.title+' '+(r.q||'')+' '+(r.body||''))])]; /* 새 기록은 본문 대신 파일에서 찾은 개념(tags)을 씀 */
+/* TODO(앞뒤 순서): 먼저 한 탐구만 후보로. 지금은 나중에 한 탐구도 앞 탐구 후보로 나옴. 올린 시각(created)이 아니라 한 학기(term)로 비교하고, 같은 학기면 학생에게 묻기. 이러면 원처럼 도는 연결도 안 생김.
+   글만 보고 앞뒤를 맞히게 하면 예시 13개 중 8개만 맞음. 학기가 비어 있으면 추측하지 말고 물어볼 것. */
 const linkCands=nr=>{const nt=rTags(nr);const now=Date.now();
 return S.reports.filter(r=>!r.sample&&r.id!==nr.id&&r.status==='done').map(r=>{const t=rTags(r);const shared=t.filter(x=>nt.includes(x));
 const sc=.6*jacc(nt,t)+.2*(r.subject===nr.subject?1:0)+.2*Math.max(0,1-(now-new Date(r.created))/(180*864e5));
 return {r,score:+sc.toFixed(3),shared}}).filter(c=>c.shared.length).sort((a,b)=>b.score-a.score).slice(0,3)}; /* 개념이 하나도 안 겹치면 후보로 내지 않음 */
+/* TODO(할 활동 순서, 제안): 후보를 점수순으로만 늘어놓지 말고 '앞 결과가 있어야 할 수 있는 것'은 뒤로. 순서: ① 지금 바로 할 수 있는 것 ② 하던 이야기를 잇는 것 ③ 끝나면 다른 활동이 열리는 것.
+   아직 못 하는 활동은 숨기지 말고 '앞에서 모은 값이 있어야 할 수 있습니다'처럼 까닭을 적기. */
 const nextCands=r=>{const t=rTags(r);const done=new Set(S.reports.map(x=>x.title));
 return LIB.filter(x=>!done.has(x.title)).map(x=>{const sh=x.tags.filter(g=>t.includes(g));return {x,score:+(sh.length/x.tags.length*.7+(x.subj!==r.subject?.3:0)*(sh.length?1:0)).toFixed(3),sh}})
 .sort((a,b)=>b.score-a.score).slice(0,3)};
@@ -1229,7 +1241,11 @@ if(zs.id===id&&!tween.h){vbSet(svg,zs.cur=tgt);return} /* 다시 그린 뒤 같�
 zs.id=id;tween(svg,zs.cur,tgt,()=>{tween.h=0})};
 /* 내 탐구 트리(기획서 A~E): 학년 구역 안에 탐구를 시간순 타임라인으로 두고(GitHub Primer Timeline 모양),
    노드는 제목·과목·관계·연결 이유만(React Flow 기본 노드 모양). 누르면 그 자리에서 펼침 */
+/* TODO(관계 이름): 심화·확장·융합은 결과를 부르는 말이라 '왜 이어졌는지'가 안 남음. 위의 인과 다섯 가지를 같이 저장하는 걸 제안. 옛 기록의 deep·wide·fuse는 지우지 말고 그대로 읽히게. */
 const REL={deep:'심화',wide:'확장',fuse:'융합'};
+/* TODO(이유는 선마다): 지금은 이유(why)가 탐구마다 하나라서 앞 탐구가 둘이면 어느 쪽 이유인지 알 수 없음. 견본 s1~s4는 선 16개 중 8개가 여기에 걸림.
+   제안 모양: links:[{from, kind, why, fromText, toText, ok}]. kind는 인과 종류, fromText·toText는 근거 문장, ok는 학생이 확인했는지. 옛 parent·bases·why는 불러올 때 links로 옮기고 원래 값은 남겨 두기.
+   별자리판, 학년별 흐름, 자세히가 모두 이 links 하나만 보고 그려야 화면마다 선이 달라지지 않음. */
 const basesOf=r=>[r.parent,...(r.bases||[])].map(id=>byId(id)).filter(Boolean);
 const deepsOf=r=>shown().filter(x=>x.parent===r.id||(x.bases||[]).includes(r.id)).sort((a,b)=>a.created<b.created?-1:1);
 const GRADE=r=>/^[123]-/.test(r.term||'')?'고'+r.term[0]:'학년 미정';
@@ -1279,6 +1295,9 @@ const myTarget=()=>{const t=tgts()[0];if(!t)return null;const u=uData(t);return 
 /* 별자리판(이슈 #13 시안): 방향=과목, 가운데→바깥=고1→고3, 별 크기=이어진 탐구 수. 고른 별이 맨 위로 오게 각도를 다시 계산함(판을 돌리면 이름도 기울어서) */
 let skyId=null,skyView='sky';
 /* 과목과 뜻이 통하는 실제 별자리: [이름, 별 자리, 선]. 적경·적위(d3-celestial 성도 자료, J2000)를 심사도법으로 옮긴 값 */
+/* TODO(이야기별 별자리, 제안): 지금은 과목마다 별자리 하나라 '내 탐구가 이야기 몇 개로 이어지는지'는 안 보임. 보는 방법에 '이야기별'을 하나 더 두고, 이어진 탐구끼리 별자리 하나로 묶기. 천체(과목)는 지금 것을 그대로 씀.
+   묶는 순서: ① 앞 탐구가 없는 것에서 가장 긴 길을 하나 고름 ② 남은 것에서 다시 가장 긴 길 ③ 혼자 남은 탐구는 이어진 이야기에 넣고, 이어진 곳이 없으면 따로 모아 둠.
+   이야기 이름은 학생이 바꿀 수 있게. 처음 이름은 그 이야기에 가장 많이 나온 개념으로. */
 const SKY={공통:['북두칠성',[[.85,-.48],[1,-.07],[.45,.27],[.19,.02],[-.25,.08],[-.6,.11],[-1,.48]],[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[3,0]]],
 물리학:['천칭자리',[[.54,-.33],[-.07,-1],[-.51,-.47],[-.51,.84],[-.54,1],[.21,.56]],[[0,1],[1,2],[2,3],[3,4],[2,0],[0,5]]],
 화학:['컵자리',[[-.32,-.97],[.12,-.82],[.31,-.23],[1,.31],[.56,.97],[.16,.36],[.11,.2],[-.59,.31],[-1,.14]],[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,8],[2,6]]],
@@ -1313,6 +1332,7 @@ const skyStar=(c,x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k.toFixed(2
 const skyMix=r=>{const c=subjCat(r.subject),f=(r.fields||[]).filter(x=>SKY[x]&&x!==c);return c==='공통'&&f.length<2?[]:f};
 const skyDraw=()=>{const svg=$('#skySvg'),W=Math.min($('#skyFig').clientWidth,620);if(!W)return;const rs=shown(),{cells,pos:P,H}=skyLay(rs,W),ids=new Set(rs.map(r=>r.id)),on=skyLink(skyId,rs),fs=W<420?13:14;
 const E=rs.flatMap(r=>[r.parent,...(r.bases||[])].filter(p=>ids.has(p)).map(p=>[p,r.id])),deg={},near=new Set([skyId,...E.filter(e=>e.includes(skyId)).flat()]);E.flat().forEach(i=>deg[i]=(deg[i]||0)+1);
+/* TODO(별 밝기, 제안): 지금 크기는 이어진 개수. 탐구의 규모는 밝기 세 단계로 따로 보여 주기. 셀 수 있는 것만 씀: 자료를 직접 모았는지, 자료 개수, 걸린 기간. 잘했는지를 재는 점수처럼 보이면 빼는 게 나음. */
 const size=r=>(W<420?.9:1.05)+Math.min(4,deg[r.id]||0)*.1+(r.id===skyId?.3:0),rad=r=>size(r)*11+(skyMix(r).length?11:0),lit=new Set([byId(skyId)].filter(Boolean).flatMap(r=>skyMix(r).length?[subjCat(r.subject),...skyMix(r)]:[]));
 let o=SKY_DEFS;
 cells.forEach(k=>{k.lines.forEach(([a,b])=>o+=`<line x1="${k.stars[a][0]}" y1="${k.stars[a][1]}" x2="${k.stars[b][0]}" y2="${k.stars[b][1]}" class="skyl${lit.has(k.c)?' skylit':''}"/>`);k.off.forEach(([x,y])=>o+=`<circle cx="${x}" cy="${y}" r="2" class="skye"/>`)});
@@ -1336,6 +1356,7 @@ $('#skySvg').onclick=e=>{const g=e.target.closest('[data-id]');if(g)skyPick(g.da
 $('#skySvg').onkeydown=e=>{const g=e.target.closest('[data-id]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();skyPick(g.dataset.id,true)}};
 $('#skySel').onclick=e=>{const k=e.target.closest('[data-sky]'),o=e.target.closest('[data-open]'),n=e.target.closest('[data-from]');if(k)skyPick(k.dataset.sky);else if(o)zoomOpen(o.dataset.open);else if(n)startQ(n.dataset.from)};
 let skyW0=0;new ResizeObserver(()=>{const w=$('#skyFig').clientWidth;if(!w||w===skyW0||skyView!=='sky'||!skyId)return;skyW0=w;requestAnimationFrame(skyDraw)}).observe($('#skyFig'));
+/* TODO(질문에서 잇기): 여기 모인 '다음 질문'이 인과로 잇기의 가장 센 근거임. 새 보고서를 올리면 이 질문들과 먼저 견주고, 맞으면 '그때 남긴 질문에 답한 탐구입니까?' 하고 묻기. */
 /* 풀지 못한 내 질문: 직접 적은 '다음 질문' 가운데, 뒤 탐구에서 답했다고 표시(ans)하지 않은 것 */
 let askFrom=null; /* 질문에서 시작한 올리기: 그 질문을 남긴 탐구 */
 const openQs=()=>{const mine=S.reports.filter(r=>!r.sample),done=new Set(mine.map(r=>r.ans).filter(Boolean));return mine.filter(r=>r.pf?.next&&!done.has(r.id)).sort((a,b)=>(a.term||'9').localeCompare(b.term||'9')||(a.created<b.created?-1:1))};
@@ -1368,6 +1389,9 @@ ${r.sample?'':`<section class="dsec"><h3>포트폴리오 메모</h3><p class="dm
 ${can.length?`<label class="dlab">기초 탐구 더 잇기<select id="addBase"><option value="">고르지 않음</option>${can.map(x=>`<option value="${esc(x.id)}">${esc(x.title)}</option>`).join('')}</select></label>`:''}</details>
 <button type="button" class="btn acc" id="pfSave">메모 저장</button></section>`}
 ${nc.length?`<section class="dsec"><h3>이어 갈 다음 탐구</h3>${nc.map((c,i)=>`<div class="nxr"><div><span class="small mute">${esc(c.x.subj)}</span><br><b class="small">${esc(c.x.title)}</b></div><div class="row" style="flex-wrap:nowrap"><button class="btn" data-start="${esc(c.x.id)}" data-rank="${i+1}">시작</button><button class="btn ghost" data-save="${esc(c.x.id)}" data-rank="${i+1}">${(S.saved||[]).includes(c.x.id)?'찜함':'찜'}</button></div></div>`).join('')}</section>`:''}`};
+/* TODO(줄거리, 제안): 이야기 하나를 고르면 활동을 인과 순서로 세워 위에서 아래로 읽게 하기. 한 활동 사이에는 '그래서 ○○했습니다' 한 줄.
+   '그래서' 바로 위에는 그 선의 근거 문장(fromText)을 놓기. 다른 문장을 놓으면 앱이 인과를 지어낸 것처럼 읽힘. 이유가 없으면 비었다고 두고 그 자리에 입력칸을 두기.
+   한 활동 아래에 할 활동을 점선으로 이어 붙이고, 지금 할 것 하나에만 큰 버튼. 곁가지는 옆 줄로 빼기. '실제로 그래서 한 활동일 때만 이어 주십시오' 안내를 꼭 넣기. */
 const renderMy=()=>{const mine=S.reports.filter(r=>!r.sample);$('#myHome').innerHTML=homeSum();$('#hLede').hidden=!!mine.length;$('.hsteps2').style.display=mine.length?'none':'';$('#myOpen').innerHTML=openHtml();$('#gSub').textContent=S.reports.length?'':'아직 내 탐구가 없어 견본 흐름을 보여 줍니다. 보고서를 올리면 내 흐름으로 바뀝니다.';
 $('#myHint').textContent=mine.length?'기록은 이 브라우저에만 저장됩니다.':'';$('#myHint').hidden=!mine.length;
 $('#myStat').innerHTML=myStatus(shown());renderGap();skyShow();
@@ -1486,6 +1510,8 @@ if(bad){bad.focus();return} /* 빠진 칸을 한꺼번에 보이고 첫 칸으�
 pending={id:'r'+Date.now().toString(36),title:fd.get('title').trim(),subject:fd.get('subject'),unit:fd.get('unit'),term:fd.get('term'),tags:tagsOf(f.title.value+' '+convMd),summary:'',file:file?(file.name.split('.').pop()||'').toLowerCase().replace(/[^\w]/g,'').slice(0,8)||null:null,fields:fieldPick.value,fieldSource:fieldPick.source,parent:null,created:new Date().toISOString(),status:'done'};
 log('report_submitted',{report_id:pending.id,subject:pending.subject,term:pending.term,has_file:!!file,fields_n:pending.fields.length,field_source:pending.fieldSource});
 renderStep2()};
+/* TODO(문장 나누기): 한계 말고도 네 가지를 더 찾으면 인과로 잇기에 바로 쓸 수 있음. 질문 / 한 일(쟀다, 설문했다, 모았다) / 알게 된 것(증가했다, 가장 높았다) / 한계 / 다음 질문(궁금하다, 해 보고 싶다).
+   문장은 지금처럼 화면에만 보이고, 학생이 확인한 문장만 저장하기. */
 /* 한계 문장에서 다음 질문으로: 문장은 화면에만 보이고 저장하지 않음. 질문 틀은 정해 둔 문구이고 학생이 고쳐 씀 */
 const LIMIT_RE=/한계|부족|오차|아쉬|보완|궁금|후속|통제하지|못\s*(하였|했|한)/,OWN_RE=/본\s*(탐구|연구|실험)|이번|해당\s*모델|표본|측정|장비|후속|추후|향후|실험을|통제/;
 const NEXT_Q=[[/표본|인원|명뿐|명만|참여자|피험자|\d\s*명이라/,'○○의 수를 늘려도 같은 결과가 나올까?'],[/반복|횟수|한 번만/,'○○ 측정을 여러 번 반복해도 결과가 그대로일까?'],[/통제|조건(?!부)|변인/,'○○ 조건을 똑같이 맞추면 결과가 달라질까?'],[/오차|정밀|노이즈|센서|기기|장비/,'○○ 값을 더 정밀하게 재면 결과가 달라질까?'],[/기간이|시간이 부족|시간적|단기간/,'○○ 변화를 더 오래 보면 결과가 달라질까?'],[/모델|시뮬레이션|가정/,'실제 ○○ 자료에 대 보면 이 모델이 맞을까?']];
@@ -1582,6 +1608,7 @@ let unT;$('#unQ').addEventListener('input',()=>{clearTimeout(unT);unT=setTimeout
    n의 한 줄: [주제 id, 학년, 앞 탐구 순번들, 이어진 이유] */
 const SENIOR_SAMPLE=true; /* 지금 선배 데이터는 모두 견본. 실제 원문이 들어오면 false로 두고 consent로만 판단 */
 if(!SENIOR_SAMPLE)$('#introSmp')?.remove();
+/* TODO(선배 자료 모양): 선배 자료도 이유를 선마다 받기. 앞 탐구가 둘인 곳은 이유도 둘. 원문을 받을 때 '앞 탐구에서 무엇 때문에 이걸 하게 됐습니까?'를 선마다 묻고, 답이 없으면 빈칸으로 둘 것. */
 const SENIOR=[
 {id:'s1',univ:'○○대학교',dept:'약학과',grade:'3학년',consent:{ok:false,date:''},kw:['카페인','약물동태','분할 투여'],
 n:[['t10',1,[],'마시던 음료의 라벨이 궁금해서 시작했습니다.'],['t08',1,[],'몸의 반응을 직접 재 보고 싶었습니다.'],['t01',2,[0],'라벨의 함량이 몸에 얼마나 남는지 식으로 옮겼습니다.'],['t02',2,[0,1],'심박이 왜 달라지는지 작용 기전으로 내려갔습니다.'],['t07',3,[2,3],'반감기 모델과 기전을 합쳐 나눠 마시는 경우를 비교했습니다.']],
@@ -1604,6 +1631,7 @@ n:[['t03',1,[],'늦게 마시면 잠이 안 온다는 말이 맞는지 궁금했
 story:'설문 문항을 한 번 잘못 만들어서 처음부터 다시 했습니다. 그 뒤로는 무엇을 재는지 먼저 정하고 자료를 모았습니다.',
 review:'주제보다 자료를 어떻게 모았는지 적어 두는 게 나중에 더 도움이 되었습니다.'}];
 const snNodes=p=>p.n.map(([tid,g,from,why],i)=>{const t=LIB.find(x=>x.id===tid);return {id:p.id+'_'+i,title:t.title,subject:t.subj,tags:t.tags,short:t.short,parent:from.length?p.id+'_'+from[0]:null,bases:from.slice(1).map(k=>p.id+'_'+k),created:String(i),status:'done',_g:'고'+g,why,topic:tid}});
+/* TODO(작은 구조도): 선만 있으면 무슨 그림인지 모름. 점을 과목 천체로 찍고 고1·고2·고3 자리를 표시하기. 모이는 길, 갈라지는 길, 갈라졌다 만나는 길이 구별되면 충분. */
 /* 목록의 작은 구조도: 글씨 없이 선만 */
 const miniMap=p=>{const ns=snNodes(p),pos={};[1,2,3].forEach((g,gi)=>{const col=ns.filter(r=>r._g==='고'+g);col.forEach((r,k)=>pos[r.id]=[8+gi*40,(k+1)*64/(col.length+1)])});
 return `<svg class="mini" viewBox="0 0 96 64" aria-hidden="true">${ns.flatMap(r=>[r.parent,...r.bases].filter(Boolean).map(a=>`<line x1="${pos[a][0]}" y1="${pos[a][1]}" x2="${pos[r.id][0]}" y2="${pos[r.id][1]}"/>`)).join('')}</svg>`};
@@ -1647,6 +1675,7 @@ const topicOpen=(id,trig)=>{const t=LIB.find(x=>x.id===id),c=rankAll(S.reports,'
 h.innerHTML=`<div class="tdet"><h3 style="font-size:1.25rem;margin:0 0 var(--s2)">${esc(t.title)}</h3><p class="small mute">${subjIcon(t.subj,18)} ${esc(t.subj)} · ${esc(t.tags.join(', '))}</p>${t.why?`<p class="small" style="margin:var(--s1) 0"><b>왜</b> ${esc(t.why)}</p>`:''}${t.method?`<p class="small" style="margin:var(--s1) 0"><b>방법</b> ${esc(t.method)}</p>`:''}${t.data?`<p class="small" style="margin:var(--s1) 0"><b>쓸 자료</b> ${esc(t.data)}</p>`:''}${c?`<p class="small mute">${esc(c.pwhy)}</p>`:''}<button type="button" class="btn acc" id="tStart">이 주제로 시작</button></div>`;
 sheetOpen(t.title,h,trig,()=>{h.innerHTML='';$('#sheet').classList.remove('full');$('#sheetX').textContent='닫기';$('#sheetX').setAttribute('aria-label','닫고 그래프로 돌아가기')});$('#sheet').classList.add('full');$('#sheetX').textContent='‹ 뒤로';$('#sheetX').setAttribute('aria-label','뒤로');$('#tStart').onclick=()=>{const dup=S.reports.find(r=>r.title===t.title&&r.status==='plan');if(dup){pendingFocus=dup.id;sheetClose(true);location.hash='my';toast('이미 이 주제로 시작한 탐구가 있습니다. 그 탐구를 엽니다.','ok');return}const nr={id:'r'+Date.now().toString(36),title:t.title,subject:t.subj,unit:'',term:'',q:'',body:'',acts:[],parent:null,created:new Date().toISOString(),status:'plan'};
 S.reports.push(nr);log('topic_started',{topic_id:t.id,from:'find',new_report_id:nr.id},1);const okS=save(true);sheetClose(true);location.hash='my';if(okS)toast('내 탐구에 추가했습니다.','ok')}};
+/* TODO(선배들의 별자리, 제안): 선배 한 명을 이야기별 별자리로 놓고, 내가 이미 한 탐구에는 '나도 했습니다'를 붙이기. 마지막 줄은 '안 해 본 탐구는 ○○입니다'와 내 이야기에 이어 보는 버튼. 견본인 동안은 지금처럼 견본이라고 표시하기. */
 const renderSeniors=(keep=null)=>{const mine=new Set(S.reports.filter(r=>!r.sample).flatMap(rTags)),me=meGet(),dep=(S.targets||[]).map(t=>t.dept),score=p=>snNodes(p).flatMap(r=>r.tags).filter(g=>mine.has(g)).length+snNodes(p).filter(r=>me.fields.includes(catOf(r.subject))||me.courses.includes(r.subject)).length+(dep.some(d=>d.includes(p.dept.replace(/(학과|학부|과)$/,'')))?5:0);
 $('#snList').innerHTML=SENIOR.filter(p=>!keep||keep(p)).sort((a,b)=>score(b)-score(a)).map(p=>`<a class="card sncard" href="#senior/${esc(p.id)}"><span class="sninfo"><b>${esc(p.univ)} ${esc(p.dept)}</b><span class="small mute">${/^고/.test(p.grade)?'':'대학 '}${esc(p.grade)}${SENIOR_SAMPLE?' '+SMP:''}</span><span>${p.kw.map(tg).join('')}</span></span>${miniMap(p)}</a>`).join('')};
 let snId=null,snSel=null;
