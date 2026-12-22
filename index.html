@@ -1716,7 +1716,7 @@ svg.onkeydown=e=>{const g=e.target.closest('[data-sn]');if(g&&(e.key==='Enter'||
 $('#glFig').addEventListener('keydown',e=>{const m={ArrowLeft:[-12,0],ArrowRight:[12,0],ArrowUp:[0,8],ArrowDown:[0,-8]}[e.key];if(m){e.preventDefault();const id=document.activeElement?.dataset?.sn;GL.lon+=m[0]/GL.k;GL.lat=Math.max(-60,Math.min(60,GL.lat+m[1]/GL.k));glDraw();if(id)(svg.querySelector(`[data-sn="${id}"]`)||svg).focus()}else if(e.key==='+'||e.key==='=')glZoom(1.3);else if(e.key==='-')glZoom(1/1.3)});
 $('#glIn').onclick=()=>glZoom(1.4);$('#glOut').onclick=()=>glZoom(1/1.4);
 $('#glCard').onclick=e=>{const b=e.target.closest('[data-glgo]');if(!b)return;const n=+b.dataset.glgo,l=glList();if(!n)return glFly(null,true);const i=l.indexOf(GL.sel);glFly(l[i<0?0:(i+n+l.length)%l.length]);log('globe_next',{});$(`#glCard [data-glgo="${n}"]`)?.focus({preventScroll:true})};
-new ResizeObserver(()=>{const w=$('#glFig').clientWidth;if(w&&w!==glW)requestAnimationFrame(glDraw)}).observe($('#glFig'));
+new ResizeObserver(()=>{const w=$('#glFig').clientWidth;if(w&&w!==glW)requestAnimationFrame(()=>{glDraw();glIntro()})}).observe($('#glFig'));
 $('#snViewB').onclick=()=>{snView=snView==='globe'?'list':'globe';log('senior_view',{view:snView});snPaint()};
 $('#findTab').onclick=e=>{const b=e.target.closest('[data-ft]');if(!b)return;findTab=b.dataset.ft;log('find_tab',{tab:findTab});tabPaint()}}
 /* 찾기의 두 칸 */
