@@ -389,6 +389,8 @@ input,select,textarea{background:var(--bg);border-color:#c9cdd8;border-radius:10
 .pgo{min-height:44px;display:block}.pg h1{font-size:1.75rem;margin:0 0 var(--s2)}.pg ol,.pg .pgs{list-style:none;margin:var(--s4) 0 0;padding:0}.pg ol>li,.pg .pgs>li{padding:var(--s4) 0;border-top:1px solid var(--line);break-inside:avoid}.pg li p{margin:0 0 var(--s1)!important}.pg li h2{font-size:1.125rem;margin:0 0 var(--s2)}.pg b{margin-right:var(--s1)}.pgq ul{margin:var(--s1) 0 0;padding-left:1.2em}.pg.noq .pgq{display:none}
 @media print{body.prn>*:not(#sheet),body.prn .sheet-h,body.prn .grab,body.prn .noprint{display:none!important}body.prn{overflow:visible!important}body.prn #sheet{position:static!important;display:block!important;transform:none!important;width:auto!important;max-width:none!important;height:auto!important;max-height:none!important;overflow:visible!important;box-shadow:none!important}body.prn #sheetBody{overflow:visible!important;height:auto!important;max-height:none!important;padding:0!important}}
 .acro span{white-space:nowrap}.irule{list-style:none;padding-left:0!important}#myHint.due{margin:var(--s4) 0;padding:var(--s4);border-radius:var(--r-card);background:var(--card);color:var(--ink);font-size:1rem}#homeAdd ol{margin:var(--s2) 0;padding-left:1.4em}#snHead p{margin:0 0 var(--s4)}#snHead .snm{margin-bottom:var(--s2)}#snHead .snm .tag{margin-left:var(--s1)}
+#firstMore{display:none;min-height:44px}.first.noplan #firstMore{display:block;margin-bottom:var(--s2)}.first.noplan:not(.more) #bulkD,.first.noplan:not(.more) #myPlan{display:none}
+.helpl{margin:var(--s8) 0 0!important;max-width:none!important;text-align:center}.helpl .linkb{min-height:44px}.helpl+.foot{margin-top:var(--s2)}.hlp{display:grid;gap:var(--s3)}.hlp h1{margin:0;font-size:1.75rem}.hlp p{margin:0!important}.hlp textarea{margin-top:var(--s1)}
 /* 까만 버튼은 화면마다 하나: 본문에 주요 버튼이 있으면 머리의 올리기는 물러남 */
 body:not(.on-my) .hup,body.first .hup,body:has(#planF:not([hidden])) .hup,body:has(#bulkD[open]) .hup{background:var(--card)!important;color:var(--ink)!important}
 /* 목록과 설정은 상자 대신 가는 줄 */
@@ -479,8 +481,9 @@ body:not(.on-my) .hup,body.first .hup,body:has(#planF:not([hidden])) .hup,body:h
 <!-- 내 탐구 -->
 <section id="v-my" hidden>
 <h1 tabindex="-1" class="vh">ENGRAM 홈</h1>
-<div id="hLede"><p class="lede">이번 탐구에서 풀지 못한 질문이 다음 탐구의 시작이 돼요.</p>
+<div id="hLede"><p class="lede">지금까지 한 탐구를 적으면 다음에 할 탐구를 찾아 줘요.</p>
 </div>
+<button type="button" class="linkb" id="firstMore" aria-expanded="false">다르게 시작하기</button>
 <div id="myPlan"></div>
 <form id="planF" hidden novalidate>
 <h2 tabindex="-1">새 수행평가 준비</h2>
@@ -494,7 +497,7 @@ body:not(.on-my) .hup,body.first .hup,body:has(#planF:not([hidden])) .hup,body:h
 <div class="row"><button class="btn acc">저장</button><button type="button" class="btn ghost" id="planX">그만두기</button></div>
 </form>
 <div id="myOpen"></div>
-<div class="snh"><h2 id="flowH">탐구 흐름</h2><div class="skytab" role="group" aria-label="보는 방법"><button type="button" data-view="story" aria-pressed="true">이야기별</button><button type="button" data-view="subject" aria-pressed="false">과목별</button></div></div>
+<div class="snh"><h2 id="flowH">탐구 흐름</h2><div class="skytab" role="group" aria-label="묶는 방법"><button type="button" data-view="story" aria-pressed="true">이야기로</button><button type="button" data-view="subject" aria-pressed="false">과목으로</button></div></div>
 <p class="small mute" id="gSub"></p>
 <div class="skyw" id="skyW"><div id="skyL"><div id="skyNav"></div><div id="skyFig"><svg id="skySvg" role="group" aria-label="내 탐구 별자리판. 가운데가 고1, 바깥이 고3"></svg></div><p class="skykey" id="skyKey"></p><p class="small mute skyg" id="skyNote"></p><div class="skyb2"><button type="button" class="linkb" id="skyMore" hidden></button><button type="button" class="linkb" id="skyPlay">순서대로 켜 보기</button></div></div><div id="skySel"></div></div>
 <form id="quickF" novalidate><h3>방금 한 탐구 적어 두기</h3><div class="qrow"><input name="title" maxlength="140" aria-label="탐구 이름" placeholder="탐구 이름" aria-describedby="quickErr"><select name="subject" aria-label="과목"></select><select name="term" aria-label="학년·학기 (선택)"><option value="">학기 (선택)</option><option>1-1</option><option>1-2</option><option>2-1</option><option>2-2</option><option>3-1</option><option>3-2</option></select><button class="btn">별 더하기</button></div><p class="err" id="quickErr" role="alert" hidden></p><p class="small mute"><span id="quickH">이름과 과목만 적으면 혼자인 별로 들어가요. 이을 곳은 나중에 골라요.</span> <a href="#new">파일로 올리기</a></p></form>
@@ -657,6 +660,7 @@ body:not(.on-my) .hup,body.first .hup,body:has(#planF:not([hidden])) .hup,body:h
 
 
 <div id="gPopHost"></div>
+<p class="helpl"><button type="button" class="linkb" id="helpB">쓰다가 막혔나요? 알려 주세요</button></p>
 <footer class="foot"><a href="#intro">소개</a><span aria-hidden="true">·</span><a href="#column">칼럼</a><span aria-hidden="true">·</span><a href="privacy.html">개인정보처리방침</a><span aria-hidden="true">·</span><a href="terms.html">이용약관</a><span aria-hidden="true">·</span><span>© ENGRAM</span></footer>
 </main>
 <div id="toasts" role="status" aria-live="polite"></div>
@@ -1409,8 +1413,10 @@ ${own?`<section class="dsec"><label class="dlab dask">아직 풀리지 않은 �
 <details class="dmore"><summary>탐구 정보 고치기</summary><form id="edF" novalidate><label class="dlab">탐구 주제<input name="title" maxlength="140" value="${esc(r.title)}" aria-describedby="edErr"></label><p class="err" id="edErr" role="alert" hidden></p><label class="dlab">과목<select name="subject">${subjOptions()}</select></label><label class="dlab">단원<input name="unit" maxlength="40" value="${esc(r.unit||'')}"></label><label class="dlab">학년·학기<select name="term">${r.term?'':'<option value="">고르지 않음</option>'}${['1-1','1-2','2-1','2-2','3-1','3-2'].map(x=>`<option${x===r.term?' selected':''}>${x}</option>`).join('')}</select></label><div class="row"><button class="btn">고친 내용 저장</button></div></form>${r.file?`<p class="small mute">올린 파일: ${esc(r.file)} 파일</p>`:''}<button type="button" class="linkb" id="delRep">이 탐구 지우기</button></details>
 <p class="small mute dsv" id="pfSt" role="status">적은 것은 바로 이 브라우저에 저장돼요.</p></section>`:''}`};
 /* 탐구가 하나도 없을 때: 적는 칸을 맨 위로, 견본 통계는 숨김. 첫 별이 켜지면 제자리로 */
-const firstPaint=on=>{const b=document.body;if(b.classList.contains('first')===on)return;b.classList.toggle('first',on);$(on?'#myPlan':'#myTodo').before($('#quickF'),$('#bulkD'));$('#quickF h3').textContent=on?'첫 탐구를 적어 보세요':'방금 한 탐구 적어 두기';$('#quickH').textContent=on?'이름과 과목만 적으면 별이 켜지고, 거기서 갈 수 있는 길을 보여 줘요.':'이름과 과목만 적으면 혼자인 별로 들어가요. 이을 곳은 나중에 골라요.'};
-const renderMy=()=>{skyMode(null);const mine=S.reports.filter(r=>!r.sample);$('#myHome').innerHTML=homeSum();$('#hLede').hidden=!!mine.length;firstPaint(!mine.length);renderPlan();$('#gSub').textContent=S.reports.length?'':'견본이에요. 첫 탐구를 적으면 내 별로 바뀌어요.';
+const firstPaint=on=>{const b=document.body;if(b.classList.contains('first')===on)return;b.classList.toggle('first',on);b.classList.remove('more');$(on?'#firstMore':'#myTodo').before($('#quickF'));$(on?'#myPlan':'#myTodo').before($('#bulkD'));$('#quickF h3').textContent=on?'첫 탐구를 적어 보세요':'방금 한 탐구 적어 두기';$('#quickH').textContent=on?'이름과 과목만 적으면 별이 켜지고, 거기서 갈 수 있는 길을 보여 줘요.':'이름과 과목만 적으면 혼자인 별로 들어가요. 이을 곳은 나중에 골라요.'};
+/* 처음에는 입구 하나만. 나머지는 눌러야 보임 */
+$('#firstMore').onclick=e=>{const on=document.body.classList.toggle('more');e.currentTarget.setAttribute('aria-expanded',on);e.currentTarget.textContent=on?'접기':'다르게 시작하기'};
+const renderMy=()=>{skyMode(null);const mine=S.reports.filter(r=>!r.sample);$('#myHome').innerHTML=homeSum();$('#hLede').hidden=!!mine.length;firstPaint(!mine.length);document.body.classList.toggle('noplan',!S.plans.length);renderPlan();$('#gSub').textContent=S.reports.length?'':'견본이에요. 첫 탐구를 적으면 내 별로 바뀌어요.';
 renderTodo();renderHint();
 $('#myStat').innerHTML=myStatus(shown());renderGap();skyShow();
 const r=byId(sel),host=$('#myDetailHost');host.innerHTML=r?'<div id="detail"></div>':'';
@@ -1747,6 +1753,13 @@ const snPaint=()=>{const g=snView==='globe';$('#glBox').hidden=!g;$('#snList').h
 /* 찾는 낱말이 바뀌면 맞는 별자리를 켜고, 하나도 안 보이면 맞는 쪽으로 돌림 */
 const glFilter=keep=>{glKeep=keep;const l=glAll().filter(glOn);if(GL.sel&&!l.includes(GL.sel)){GL.sel=null;GL.k=1;GL.lat=4}if(keep&&l.length&&!GL.sel&&!l.some(d=>glP(d.lon,d.lat)[2]>.6))GL.lon=l[0].lon};
 const topicSheet=(title,h,trig)=>{sheetOpen(title,h,trig,()=>{h.innerHTML='';$('#sheet').classList.remove('full');$('#sheetX').textContent='닫기';$('#sheetX').setAttribute('aria-label','닫기')});$('#sheet').classList.add('full');$('#sheetX').textContent='‹ 뒤로';$('#sheetX').setAttribute('aria-label','뒤로');$('#sheetBody').scrollTop=0};
+/* 막혔어요: 받는 서버가 없어 학생이 공유 창이나 복사로 직접 보냄. 탐구 제목은 넣지 않고, 함께 가는 것을 그대로 보여 줌 */
+const helpInfo=()=>{const u=navigator.userAgent,dev=/KAKAOTALK/i.test(u)?'카톡 안 브라우저':/iP(hone|ad|od)/.test(u)?'아이폰·아이패드':/Android/.test(u)?'안드로이드':'컴퓨터',v={my:'내 별',new:'올리기',find:'선배 별',senior:'선배 한 명',profile:'설정',column:'칼럼',home:'소개'}[[...document.querySelectorAll('section[id^="v-"]')].find(x=>!x.hidden)?.id.slice(2)]||'다른 화면';return `화면: ${v} / 기기: ${dev} / 창 크기: ${innerWidth}x${innerHeight}`};
+$('#helpB').onclick=e=>{const info=helpInfo(),h=$('#gPopHost');h.innerHTML=`<form class="hlp" novalidate><h1>막힌 곳 알리기</h1><label>무엇을 하다가 어디서 막혔나요?<textarea id="hlT" rows="4" maxlength="500" aria-describedby="hlE hlI" placeholder="예: 파일을 골랐는데 다음으로 안 넘어가요"></textarea></label><p class="err" id="hlE" role="alert" hidden></p><p class="small mute" id="hlI">함께 가는 것: ${esc(info)}. 탐구 내용은 넣지 않아요. 이름, 학교, 연락처는 적지 마세요.</p><div class="row">${navigator.share?'<button class="btn acc" data-hl="share">카톡 등으로 보내기</button>':''}<button class="btn ${navigator.share?'ghost':'acc'}" data-hl="copy">글로 복사</button></div><p class="small mute">ENGRAM을 알려 준 사람이나 운영자에게 보내 주세요. 운영자 연락처는 <a href="terms.html" target="_blank" rel="noopener">이용약관의 ‘문의와 분쟁’</a>에 있어요.</p></form>`;
+topicSheet('막힌 곳 알리기',h,e.currentTarget);$('#hlT').focus();log('help_open',{});
+h.firstChild.onsubmit=async ev=>{ev.preventDefault();const ta=$('#hlT'),t=ta.value.trim(),er=$('#hlE'),bad=!t?'막힌 곳을 한 줄로 적어 주세요.':guardText(t),by=ev.submitter?.dataset.hl;er.textContent=bad;er.hidden=!bad;if(bad){ta.focus();return}
+const text='[ENGRAM 막혔어요]\n'+t+'\n\n'+info;log('help_sent',{by});if(by==='share'){try{await navigator.share({text});sheetClose()}catch(_){}return}
+try{await navigator.clipboard.writeText(text);toast('복사했어요. 메시지에 붙여 넣어 보내 주세요','ok')}catch(_){ta.value=text;ta.focus();ta.select();toast(document.execCommand('copy')?'복사했어요. 메시지에 붙여 넣어 보내 주세요':'글을 골라 두었어요. 길게 눌러 복사해 주세요.')}}};
 const topicOpen=(id,trig,from=null)=>{const t=LIB.find(x=>x.id===id),c=rankAll(S.reports,'link').map(personal).find(x=>x.x.id===id);if(!t)return;const h=$('#gPopHost');
 h.innerHTML=`<div class="tdet"><h3 style="font-size:1.25rem;margin:0 0 var(--s2)">${esc(t.title)}</h3><p class="small mute">${subjIcon(t.subj,18)} ${esc(t.subj)} · ${esc(t.tags.join(', '))}</p>${t.why?`<p class="small" style="margin:var(--s1) 0"><b>왜</b> ${esc(t.why)}</p>`:''}${t.method?`<p class="small" style="margin:var(--s1) 0"><b>방법</b> ${esc(t.method)}</p>`:''}${t.data?`<p class="small" style="margin:var(--s1) 0"><b>쓸 자료</b> ${esc(t.data)}</p>`:''}${NEED[t.id]?`<p style="margin:var(--s1) 0">${needHtml(t)}</p>`:''}${c?`<p class="small mute">${esc(c.pwhy)}</p>`:''}<div class="row">${S.plans.some(p=>p.q===t.title)?'<p class="small mute">준비 목록에 있는 주제예요.</p>':'<button type="button" class="btn acc" id="tStart">이 주제로 준비하기</button>'}<button type="button" class="btn ghost" id="tSave" aria-pressed="${S.saved.includes(t.id)}">${S.saved.includes(t.id)?'찜함':'찜'}</button></div></div>`;
 topicSheet(t.title,h,trig);const ts=$('#tStart');if(ts)ts.onclick=()=>{sheetClose(true);location.hash='my';if(from)roadId='';if(planTopic(t,from,from?'road':'find'))toast('준비 중인 수행평가에 넣었어요','ok');renderMy();scrollTo(0,0)};
