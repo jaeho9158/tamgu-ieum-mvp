@@ -1,6 +1,6 @@
 // '내 별자리 건네기' 파일을 검사해 index.html의 LIB와 SENIOR에 넣을 줄로 바꿈.
 // 쓰는 법: node tools/senior-in.mjs 받은파일.json   (파일 없이 돌리면 자체 점검)
-// 사람이 꼭 할 일: 제목과 이유를 읽고 이름·학교·학생부 문장이 없는지 확인. 화면의 '견본' 표시는 아직 전체 스위치(SENIOR_SAMPLE)라 견본과 섞이면 사람마다 나눠야 함.
+// 사람이 꼭 할 일: 제목과 이유를 읽고 이름·학교·학생부 문장이 없는지 확인. 화면의 '견본' 표시는 id로 갈림: 여기서 나온 r_ 는 견본 표시가 붙지 않음.
 import fs from 'fs';
 import assert from 'assert';
 const str = (x, n) => typeof x === 'string' && x.length <= n;
@@ -22,16 +22,16 @@ export function convert(d, key) {
   const cnt = {}; d.n.forEach((x) => x.tags.forEach((t) => (cnt[t] = (cnt[t] || 0) + 1)));
   return {
     lib: d.n.map((x, i) => safe({ id: id(i), title: x.title, subj: x.subject, tags: x.tags, why: why(x) }) + ','),
-    senior: safe({ id: 'r_' + key, real: true, univ: '실제 선배', dept: d.dept, grade: d.grade, consent: { ok: false, date: d.at }, kw: Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]).slice(0, 3), n: d.n.map((x, i) => [id(i), x.g, x.from.map((f) => f.i), why(x), [...new Set(x.mix || [])]]), story: '', review: d.note }) + ',',
+    senior: safe({ id: 'r_' + key, real: true, univ: '실제 선배', dept: d.dept, grade: d.grade, consent: { ok: false, date: d.at }, kw: Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]).slice(0, 3), n: d.n.map((x, i) => [id(i), x.g, x.from.map((f) => f.i), why(x), [...new Set(x.mix || [])], x.left]), story: '', review: d.note }) + ',',
   };
 }
 if (process.argv[2]) {
   const r = convert(JSON.parse(fs.readFileSync(process.argv[2], 'utf8')), Date.now().toString(36));
   console.log('// LIB 끝에\n' + r.lib.join('\n') + '\n\n// SENIOR 끝에 (consent.ok는 원문 열람 동의라 false로 둠)\n' + r.senior);
 } else {
-  const ok = { app: 'ENGRAM-senior', v: 1, at: '2026-12-22', dept: '화학과', grade: '고3', note: '', consent: { own: true, show: true, guardian: true }, n: [{ title: '가</script>', subject: '화학', g: 1, tags: ['효소'], from: [], left: '' }, { title: '나', subject: '대수', g: 2, tags: ['효소'], from: [{ i: 0, why: '이유' }], left: '', mix: ['생명과학'] }] };
+  const ok = { app: 'ENGRAM-senior', v: 1, at: '2026-12-22', dept: '화학과', grade: '고3', note: '', consent: { own: true, show: true, guardian: true }, n: [{ title: '가</script>', subject: '화학', g: 1, tags: ['효소'], from: [], left: '' }, { title: '나', subject: '대수', g: 2, tags: ['효소'], from: [{ i: 0, why: '이유' }], left: '왜?', mix: ['생명과학'] }] };
   const r = convert(ok, 't');
-  assert(!r.lib[0].includes('</script>') && JSON.parse(r.senior.slice(0, -1)).n[1][3] === '이유' && JSON.parse(r.senior.slice(0, -1)).n[1][4][0] === '생명과학');
+  assert(!r.lib[0].includes('</script>') && JSON.parse(r.senior.slice(0, -1)).n[1][3] === '이유' && JSON.parse(r.senior.slice(0, -1)).n[1][4][0] === '생명과학' && JSON.parse(r.senior.slice(0, -1)).n[1][5] === '왜?');
   assert.throws(() => convert({ ...ok, n: [ok.n[0], { ...ok.n[1], mix: ['<b>'] }] }, 't'));
   assert.throws(() => convert({ ...ok, consent: { own: true } }, 't'));
   assert.throws(() => convert({ ...ok, n: [ok.n[1], ok.n[0]] }, 't'));
