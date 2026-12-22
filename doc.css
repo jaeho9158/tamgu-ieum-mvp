@@ -1,7 +1,7 @@
 /* Hallmark · doc pages (privacy, terms) · theme: genius club (by request) · scope: app */
 /* index.html :root와 같은 값. 문서 화면(처리방침·약관) 전용 */
-:root{color-scheme:light;--bg:#faf9f6;--ink:#151412;--mute:#4d4940;--line:#e4e0d6;--line-strong:#8a8272;--card:#ffffff;--soft:#fdf0cf;--acc:#875700;--gold:#c78400;
---sans:"IBM Plex Sans KR",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;--serif:"Noto Serif KR","Apple SD Gothic Neo",serif;
+:root{color-scheme:light;--bg:#fff;--ink:#0d0f14;--mute:#565c6b;--line:#e6e8ed;--line-strong:#868d9c;--card:#f5f6f8;--soft:#e9ebf0;--acc:#0d0f14;--gold:#ffdc1f;
+--sans:"Gothic A1",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;--disp:var(--sans);
 --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:20px;--s6:24px;--s8:32px;--r-card:16px;--r-ctl:12px}
 *{box-sizing:border-box;min-width:0}
 html{overflow-x:clip;scroll-padding-top:72px}
@@ -9,11 +9,11 @@ body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.75 var(--sans);w
 a{color:var(--acc)}a:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:2px}a:active{opacity:.7}
 header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
 .bar{max-width:1240px;margin:auto;display:flex;align-items:center;padding:var(--s2) max(4vw,var(--s4))}
-.brand{display:inline-flex;align-items:center;gap:var(--s2);font:700 20px/1 Georgia,"Times New Roman",var(--serif);letter-spacing:.06em;color:var(--ink);text-decoration:none;min-height:44px}
+.brand{display:inline-flex;align-items:center;gap:var(--s2);font:800 20px/1 var(--disp);letter-spacing:.01em;color:var(--ink);text-decoration:none;min-height:44px}
 .mark{width:32px;height:32px;flex:none}
 main{max-width:68ch;margin:auto;padding:clamp(var(--s6),5vw,48px) max(5vw,var(--s4)) var(--s8)}
-h1,h2{text-wrap:balance}h1{font:700 clamp(1.75rem,4.5vw,2.5rem)/1.2 var(--serif);letter-spacing:-.02em;margin:0 0 var(--s2)}
-h2{font:700 1.25rem/1.4 var(--serif);margin:var(--s8) 0 var(--s3);padding-top:var(--s4);border-top:1px solid var(--line)}
+h1,h2{text-wrap:balance}h1{font:800 clamp(1.75rem,4.5vw,2.5rem)/1.2 var(--disp);letter-spacing:-.02em;margin:0 0 var(--s2)}
+h2{font:800 1.25rem/1.4 var(--disp);margin:var(--s8) 0 var(--s3);padding-top:var(--s4);border-top:1px solid var(--line)}
 h3{font:600 1.0625rem/1.5 var(--sans);margin:var(--s5) 0 var(--s2)}
 p,li{margin:0 0 var(--s2)}
 ul,ol{padding-left:var(--s6);margin:0 0 var(--s4)}
