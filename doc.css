@@ -30,3 +30,5 @@ th{background:var(--soft);font-weight:600}
 @media(max-width:600px){table,tbody,tr,td{display:block}tr:first-child{display:none}tr{padding:var(--s2) 0;border-bottom:1px solid var(--line)}tr:last-child{border-bottom:0}td{border:0;padding:var(--s1) var(--s4)}td::before{content:attr(data-label);display:block;font-size:.8125rem;font-weight:600;color:var(--mute)}}
 .foot{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s3);justify-content:center;max-width:68ch;margin:var(--s8) auto var(--s4);padding:var(--s4) max(5vw,var(--s4)) 0;border-top:1px solid var(--line);font-size:.8125rem;color:var(--mute)}.foot a{color:var(--mute)}
 @media(max-width:420px){.brand{font-size:.9375rem;letter-spacing:0}.mark{width:24px;height:24px}}
+/* PC: 왼쪽에 따라오는 목차, 오른쪽에 본문. 머리 막대와 같은 폭 */
+@media(min-width:1000px){main{max-width:1240px;padding-inline:max(4vw,var(--s4));display:grid;grid-template-columns:280px minmax(0,1fr);column-gap:64px}main>*{grid-column:2}main>.toc{grid-column:1;grid-row:1/span 200;align-self:start;position:sticky;top:88px;margin:0;max-height:calc(100vh - 112px);overflow:auto}.toc ol{columns:auto}.foot{max-width:1240px}}
