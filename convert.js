@@ -428,6 +428,31 @@
     }
     return pdfjsPromise;
   }
+  // PDF에는 문단 정보가 없어 화면 줄마다 끊긴다. 오른쪽 끝까지 찬 줄과 큰 글자 제목 줄은 다음 줄과 잇는다
+  function pdfLines(items) {
+    const L = [];
+    let cur = null;
+    for (const it of items) {
+      if (!('str' in it)) continue;
+      if (!cur) cur = { t: '', h: 0, r: 0 };
+      cur.t += it.str;
+      if (it.str.trim()) { cur.h = Math.max(cur.h, it.height || 0); cur.r = Math.max(cur.r, it.transform[4] + (it.width || 0)); }
+      if (it.hasEOL) { L.push(cur); cur = null; }
+    }
+    if (cur) L.push(cur);
+    const ls = L.filter((l) => l.t.trim());
+    if (!ls.length) return '';
+    const right = Math.max(...ls.map((l) => l.r)), hs = ls.flatMap((l) => Array(Math.min(l.t.trim().length, 200)).fill(l.h)).sort((a, b) => a - b), body = hs[hs.length >> 1];
+    let out = '';
+    ls.forEach((l, i) => {
+      const n = ls[i + 1], t = l.t.trim();
+      out += t;
+      if (!n) return;
+      const same = Math.abs(l.h - n.h) < 0.6, full = l.r > right * 0.95 && t.length > 15 && !/[다요음함][.!?]$/.test(t), big = l.h > body * 1.15 && t.length < 60;
+      out += same && (full || big) && !/^([-•·○●■◦*]|\d+[.)]|[가-하][.)]|[ⅠⅡⅢⅣⅤ])/.test(n.t.trim()) ? (/\s$/.test(l.t) || /^\s/.test(n.t) || big || !/[가-힣]$/.test(t) ? ' ' : '') : '\n';
+    });
+    return out;
+  }
   async function pdf(buf, warnings) {
     let lib;
     try { lib = await loadPdfjs(); } catch (e) { fail('PDF 읽기 도구를 불러오지 못했습니다. 페이지를 새로 고친 뒤 다시 시도해 주십시오.'); }
@@ -449,9 +474,7 @@
       var pages = [];
       for (let i = 1; i <= doc.numPages; i++) {
         const tc = await Promise.race([doc.getPage(i).then((p) => p.getTextContent()), timeout]);
-        let s = '';
-        for (const it of tc.items) if ('str' in it) s += it.str + (it.hasEOL ? '\n' : '');
-        pages.push(s.split('\n').map((l) => l.trim()).filter(Boolean).join('\n'));
+        pages.push(pdfLines(tc.items));
       }
     } finally {
       clearTimeout(timer);

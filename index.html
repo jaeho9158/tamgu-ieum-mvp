@@ -1416,12 +1416,12 @@ log('report_submitted',{report_id:pending.id,subject:pending.subject,term:pendin
 renderStep2()};
 /* 한계 문장에서 다음 질문으로: 문장은 화면에만 보이고 저장하지 않음. 질문 틀은 정해 둔 문구이고 학생이 고쳐 씀 */
 const LIMIT_RE=/한계|부족|오차|아쉬|보완|궁금|후속|통제하지|못\s*(하였|했|한)/,OWN_RE=/본\s*(탐구|연구|실험)|이번|해당\s*모델|표본|측정|장비|후속|추후|향후|실험을|통제/;
-const NEXT_Q=[[/표본|인원|명뿐|명만|참여자|피험자|\d\s*명이라/,'대상을 늘려도 같은 결과가 나올까?'],[/반복|횟수|한 번/,'여러 번 반복해도 결과가 그대로일까?'],[/통제|조건(?!부)|변인/,'통제하지 못한 조건을 고정하면 결과가 달라질까?'],[/오차|정밀|노이즈|센서|기기|장비/,'더 정밀하게 재면 결과가 달라질까?'],[/기간이|시간이 부족|시간적|단기간/,'더 긴 기간을 보면 결과가 달라질까?'],[/모델|시뮬레이션|가정/,'실제 자료에 대 보면 이 모델이 맞을까?']];
+const NEXT_Q=[[/표본|인원|명뿐|명만|참여자|피험자|\d\s*명이라/,'○○의 수를 늘려도 같은 결과가 나올까?'],[/반복|횟수|한 번만/,'○○ 측정을 여러 번 반복해도 결과가 그대로일까?'],[/통제|조건(?!부)|변인/,'○○ 조건을 똑같이 맞추면 결과가 달라질까?'],[/오차|정밀|노이즈|센서|기기|장비/,'○○ 값을 더 정밀하게 재면 결과가 달라질까?'],[/기간이|시간이 부족|시간적|단기간/,'○○ 변화를 더 오래 보면 결과가 달라질까?'],[/모델|시뮬레이션|가정/,'실제 ○○ 자료에 대 보면 이 모델이 맞을까?']];
 /* 서론의 일반론('인류의 한계')이 아니라 내 탐구의 한계를 고름: 내 탐구를 가리키는 말이 있거나 글 뒤쪽에 있는 완결된 문장만 */
 const limitsOf=md=>{const a=[...new Set(String(md||'').split('\n').filter(x=>!/^\s*[#|]/.test(x)).flatMap(sents).map(x=>x.replace(/^[>*\-\s]+|[*_`]/g,'').trim()))],n=a.length;
 return a.map((x,i)=>({x,i,s:(OWN_RE.test(x)?2:0)+(n<6||i>n*.6?2:0)+(/한계|부족|오차|통제하지/.test(x)?1:0)})).filter(o=>o.x.length>=12&&o.x.length<=200&&/[다요음함][.!]?$/.test(o.x)&&LIMIT_RE.test(o.x)&&(n<6||OWN_RE.test(o.x))&&o.s>=3).sort((p,q)=>q.s-p.s||q.i-p.i).slice(0,3).sort((p,q)=>p.i-q.i).map(o=>o.x)};
 const nextQs=ls=>[...new Set(ls.flatMap(x=>NEXT_Q.filter(([re])=>re.test(x)).map(p=>p[1])))].slice(0,3);
-console.assert(limitsOf('# 한계\n표본이 3명이라 한계가 있다. 평균은 8이었다.').length===1&&nextQs(['표본이 3명이라 한계가 있다.'])[0]==='대상을 늘려도 같은 결과가 나올까?'&&!nextQs([]).length,'한계 → 질문');
+console.assert(limitsOf('# 한계\n표본이 3명이라 한계가 있다. 평균은 8이었다.').length===1&&nextQs(['표본이 3명이라 한계가 있다.'])[0]==='○○의 수를 늘려도 같은 결과가 나올까?'&&!nextQs([]).length,'한계 → 질문');
 const renderStep2=()=>{const c=linkCands(pending),lim=limitsOf(convMd),nq=nextQs(lim);let pick=-1,rel='',why='',nextT='',whyBad=false,ansFor=askFrom;
 if(askFrom&&byId(askFrom)){pick=c.findIndex(x=>x.r.id===askFrom);if(pick<0)pick=c.push({r:byId(askFrom),score:0,shared:[]})-1} /* 질문에서 시작했으면 그 탐구를 미리 고름 */
 $('#step1').hidden=true;const s2=$('#step2');s2.hidden=false;upStep(3);
@@ -1440,17 +1440,19 @@ ${c[pick].r.pf?.next?`<label class="row"><input type="checkbox" id="linkAns" ${a
 <h2 style="font-size:1.125rem;margin:var(--s5) 0 var(--s2)">다음에 무엇이 궁금합니까?</h2>
 ${lim.length?`<p class="small mute" style="margin:0">파일에서 찾은 문장입니다. 저장하지 않습니다.</p><ul class="small statu">${lim.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
 ${nq.length?`<div class="row" role="group" aria-label="질문 틀">${nq.map(x=>`<button type="button" class="btn ghost" data-nq="${esc(x)}">${esc(x)}</button>`).join('')}</div>`:''}
-<label style="margin-top:8px">다음 질문 (선택)<input id="linkNext" maxlength="60" value="${esc(nextT)}" placeholder="이번 탐구에서 다 풀지 못한 것"></label>
+<label style="margin-top:8px">다음 질문 (선택)<input id="linkNext" maxlength="60" value="${esc(nextT)}" placeholder="이번 탐구에서 다 풀지 못한 것" aria-describedby="nextErr"></label>
+<p id="nextErr" class="err" role="alert" style="margin-top:var(--s2)" hidden>○○ 자리를 내 탐구의 대상으로 바꿔 적어 주십시오.</p>
 <div class="row" style="margin-top:10px"><button class="btn acc" id="confirm">${queue.length?'저장하고 다음 파일':'저장하고 이어진 탐구 보기'}</button><button class="btn ghost" id="back">뒤로</button></div>`;
 const opts=[...c.map((_,i)=>i),-1];
 s2.querySelectorAll('[name=linkRel]').forEach(x=>x.onchange=()=>rel=x.value);const lw=$('#linkWhy');if(lw)lw.oninput=()=>{why=lw.value;if(whyBad&&why.trim()){whyBad=false;$('#whyErr').hidden=true;lw.removeAttribute('aria-invalid')}};
 const la=$('#linkAns');if(la)la.onchange=()=>ansFor=la.checked?c[pick].r.id:null;
-const ln=$('#linkNext');ln.oninput=()=>nextT=ln.value;s2.querySelectorAll('[data-nq]').forEach(x=>x.onclick=()=>{nextT=ln.value=x.dataset.nq;ln.focus()});
+const ln=$('#linkNext');ln.oninput=()=>{nextT=ln.value;if(!nextT.includes('○○')){$('#nextErr').hidden=true;ln.removeAttribute('aria-invalid')}};s2.querySelectorAll('[data-nq]').forEach(x=>x.onclick=()=>{nextT=ln.value=x.dataset.nq;ln.focus();const i=nextT.indexOf('○○');if(i>=0)ln.setSelectionRange(i,i+2)});
 const lo=$('#linkOther');if(lo)lo.onchange=()=>{const r=byId(lo.value);if(!r)return;c.push({r,score:0,shared:[]});pick=c.length-1;paint(pick)};
 s2.querySelectorAll('.cand').forEach(b=>{b.onclick=()=>{pick=+b.dataset.i;paint(pick)};b.onkeydown=e=>{const k=e.key;if(!['ArrowDown','ArrowRight','ArrowUp','ArrowLeft'].includes(k))return;e.preventDefault();const p=opts.indexOf(+b.dataset.i);pick=opts[(p+(k==='ArrowDown'||k==='ArrowRight'?1:opts.length-1))%opts.length];paint(pick)}});
 if(focusIdx!==undefined)s2.querySelector(`.cand[data-i="${focusIdx}"]`)?.focus();else s2.querySelector('h1').focus();
 $('#back').onclick=()=>{s2.hidden=true;$('#step1').hidden=false;$('#v-new h1').focus()};
 $('#confirm').onclick=()=>{if(pick>=0&&!why.trim()){whyBad=true;$('#whyErr').hidden=false;lw.setAttribute('aria-invalid','true');lw.focus();return}
+if(nextT.includes('○○')){$('#nextErr').hidden=false;ln.setAttribute('aria-invalid','true');ln.focus();return}
 if(nextT.trim())pending.pf={next:nextT.trim(),qs:''};
 askFrom=null;
 if(pick>=0){pending.parent=c[pick].r.id;if(ansFor===c[pick].r.id&&c[pick].r.pf?.next)pending.ans=ansFor;if(rel)pending.rel=rel;if(why.trim())pending.why=why.trim();log('link_selected',{report_id:pending.id,chosen_report_id:c[pick].r.id,rank:pick+1,rel:rel||null,has_why:!!why.trim()})}
