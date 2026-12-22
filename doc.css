@@ -1,6 +1,6 @@
 /* Hallmark · doc pages (privacy, terms) · theme: genius club (by request) · scope: app */
 /* index.html :root와 같은 값. 문서 화면(처리방침·약관) 전용 */
-:root{color-scheme:light;--bg:#f8f5ee;--ink:#151412;--mute:#5c564c;--line:#ddd5c4;--line-strong:#8a8272;--card:#ffffff;--soft:#ece1c8;--acc:#86662a;--gold:#b08d4a;
+:root{color-scheme:light;--bg:#faf9f6;--ink:#151412;--mute:#4d4940;--line:#e4e0d6;--line-strong:#8a8272;--card:#ffffff;--soft:#fdf0cf;--acc:#875700;--gold:#c78400;
 --sans:"IBM Plex Sans KR",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;--serif:"Noto Serif KR","Apple SD Gothic Neo",serif;
 --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:20px;--s6:24px;--s8:32px;--r-card:16px;--r-ctl:12px}
 *{box-sizing:border-box;min-width:0}
