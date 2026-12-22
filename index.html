@@ -1361,14 +1361,19 @@ let clsBusy=false,clsAgain=false;
 /* 분야 자동 분류는 껐음(1위 적중 39개 중 14개). 학생이 분야를 직접 고름 */
 /* 파일 글에서 제목·질문·본문·과목을 뽑아 빈 칸만 채움(사용자가 적은 건 안 덮음). 결과는 사용자가 확인 단계에서 고침 */
 const autoFill=md=>{const ls=md.split('\n').filter(x=>!/^\s*#/.test(x)).map(x=>x.replace(/^[#>*\-\s]+|[*_`]/g,'').trim()).filter(Boolean),plain=ls.join(' ');
-const h=(md.match(/^#{1,2}\s+(.+)$/m)||[])[1],title=(h||ls[0]||'').replace(/[*_`]/g,'').trim().slice(0,80);
-const sent=ls.flatMap(sents),q=sent.find(x=>/\?$/.test(x)&&x.length<=140)||sent.find(x=>/(궁금|알아보|확인하|목적)/.test(x)&&x.length<=140)||'';
-const set=(el,k,v)=>{const cur=el.value.trim();if(!cur||cur===(autoVals[k]||''))el.value=v;autoVals[k]=v};set(f.title,'title',(h||q||ls[0]||'').replace(/[*_`]/g,'').trim().slice(0,140)); /* 탐구 주제 = 파일 제목, 없으면 질문 문장. 비었거나 지난번 자동값 그대로일 때만 새 파일 값으로 */
+const set=(el,k,v)=>{const cur=el.value.trim();if(!cur||cur===(autoVals[k]||''))el.value=v;autoVals[k]=v};set(f.title,'title',guessTitle(md)); /* 탐구 주제 = '탐구 주제' 칸, 없으면 양식 머리글을 뺀 첫 줄. 비었거나 지난번 자동값 그대로일 때만 새 파일 값으로 */
 if(!f.subject.dataset.picked){f.subject.value='';upSubj.sync();unitSync();const g=guessSubj(curFile?.name||'',plain);if(g){f.subject.value=g;unitSync();const c=catOf(g);if(c&&c!=='공통'&&!fieldPick.value.includes(c))fieldPick.set([...fieldPick.value,c])}} /* 직접 고른 과목은 그대로 */
 if(!f.term.value)f.term.value=guessTerm((curFile?.name||'')+' '+plain.slice(0,300))};
 /* 과목·학기 짐작: 하나로 분명할 때만 채우고, 아니면 비워 둠. 학생이 확인 단계에서 고침 */
-const AMBIG=['정보','기하','대수']; /* 본문에서 다른 뜻으로 자주 쓰여 파일 이름에서만 봄 */
-const guessSubj=(name,text)=>{const a=mentions(normT(name));if(a.length)return a.length===1?a[0]:'';const b=mentions(normT(text).slice(0,200)).filter(x=>!AMBIG.includes(x));return b.length===1?b[0]:''};
+const AMBIG=['정보','기하','대수','융합과학 탐구']; /* 본문에서 다른 뜻으로 자주 쓰여 파일 이름에서만 봄 */
+const OLD_SUBJ=[[/(^|[^가-힣])수학\s*(1|Ⅰ|I)(?![\dⅠI])/,'대수'],[/(^|[^가-힣])수학\s*(2|Ⅱ|II)(?!\d)/,'미적분Ⅰ']]; /* 2015 교육과정 이름 → 내용이 같은 지금 과목 */
+const subjIn=t=>{t=normT(t).replace(/\d{2,}/g,'#').replace(/\S*계열\s*\([^)]*\)/g,' ');const o=OLD_SUBJ.filter(([re])=>re.test(t)).map(x=>x[1]);return [...new Set([...mentions(t),...o])]}; /* 학번·연도 숫자가 '통합과학1'처럼 붙는 것과 '○○ 계열(화학·생명)' 소개를 뺌 */
+const guessSubj=(name,text)=>{const a=subjIn(name.replace(/물리(?!학)/,'물리학').replace(/융합과학\s*탐구\s*프로젝트/,''));if(a.length)return a.length===1?a[0]:'';const b=subjIn(text.slice(0,200)).filter(x=>!AMBIG.includes(x));return b.length===1?b[0]:''};
+/* 제목 짐작: 학교 양식의 머리글·이름 칸은 건너뜀 */
+const FORM_RE=/^\s*(붙임|목차|초록|팀명|비고|학\s*년|학\s*번|성\s*명|이\s*름|제출일|관련\s*(교과|도서)|도서명|희망|[ⅠⅡⅢⅣ]|\d{4}(\s|\.|학년도|년)|\d{4,5}\b)|수행\s*평가|평가지|양식|^\S{0,12}\s*(독서\s*)?(탐구|보고서)$|서술하시오|주십시오|주세요/;
+const guessTitle=md=>{const ls=String(md||'').split('\n').map(x=>x.replace(/^[#>*\-\s|]+|[*_`|]/g,'').trim()).filter(Boolean).slice(0,60),fin=i=>{let t=ls[i].replace(/^([<「『])\s*([^<>「」『』]*?)\s*[>」』]$/,'$2').trim();if(/(대한|위한|통한|이용한|활용한|관한|따른|의|및|와|과|을|를)$/.test(t)&&ls[i+1]&&ls[i+1].length<=60&&!FORM_RE.test(ls[i+1]))t+=' '+ls[i+1];return t.slice(0,140)};
+for(let i=0;i<ls.length;i++){const m=ls[i].match(/^(\d+\.\s*)?(탐구\s*주제|주\s*제|제\s*목)\s*(명)?\s*([:：]\s*(.*))?$/);if(!m)continue;if(m[5]){ls[i]=m[5];return fin(i)}if(ls[i+1]&&ls[i+1].length>=6&&!FORM_RE.test(ls[i+1]))return fin(i+1)}
+const k=ls.slice(0,15).findIndex(x=>x.length>=6&&!FORM_RE.test(x));return k<0?(ls[0]||'').slice(0,140):fin(k)};
 const guessTerm=t=>{t=normT(t);const y=(t.match(/([1-3])\s*학년(?!도)/)||[])[1],h=(t.match(/([12])\s*학기/)||[])[1];return y&&h?y+'-'+h:''};
 const isRecord=n=>/생활기록부|학생부|생기부/.test(n);
 const normT=t=>String(t||'').normalize('NFC').replace(/[\u200B-\u200D\u2060\uFEFF]/g,'');
@@ -1410,9 +1415,11 @@ pending={id:'r'+Date.now().toString(36),title:fd.get('title').trim(),subject:fd.
 log('report_submitted',{report_id:pending.id,subject:pending.subject,term:pending.term,has_file:!!file,fields_n:pending.fields.length,field_source:pending.fieldSource});
 renderStep2()};
 /* 한계 문장에서 다음 질문으로: 문장은 화면에만 보이고 저장하지 않음. 질문 틀은 정해 둔 문구이고 학생이 고쳐 씀 */
-const LIMIT_RE=/한계|부족|오차|아쉬|보완|궁금|후속|통제하지/;
-const NEXT_Q=[[/표본|인원|명뿐|명만|참여자|피험자/,'대상을 늘려도 같은 결과가 나올까?'],[/반복|횟수|한 번/,'여러 번 반복해도 결과가 그대로일까?'],[/통제|조건|변인|환경/,'통제하지 못한 조건을 고정하면 결과가 달라질까?'],[/오차|정밀|정확|센서|기기|도구/,'더 정밀하게 재면 결과가 달라질까?'],[/기간|시간이|장기/,'더 긴 기간을 보면 결과가 달라질까?'],[/모델|시뮬레이션|이론|가정/,'실제 자료에 대 보면 이 모델이 맞을까?']];
-const limitsOf=md=>[...new Set(String(md||'').split('\n').filter(x=>!/^\s*[#|]/.test(x)).flatMap(sents).map(x=>x.replace(/^[>*\-\s]+|[*_`]/g,'').trim()))].filter(x=>x.length>=12&&x.length<=200&&LIMIT_RE.test(x)).slice(0,3);
+const LIMIT_RE=/한계|부족|오차|아쉬|보완|궁금|후속|통제하지|못\s*(하였|했|한)/,OWN_RE=/본\s*(탐구|연구|실험)|이번|해당\s*모델|표본|측정|장비|후속|추후|향후|실험을|통제/;
+const NEXT_Q=[[/표본|인원|명뿐|명만|참여자|피험자|\d\s*명이라/,'대상을 늘려도 같은 결과가 나올까?'],[/반복|횟수|한 번/,'여러 번 반복해도 결과가 그대로일까?'],[/통제|조건(?!부)|변인/,'통제하지 못한 조건을 고정하면 결과가 달라질까?'],[/오차|정밀|노이즈|센서|기기|장비/,'더 정밀하게 재면 결과가 달라질까?'],[/기간이|시간이 부족|시간적|단기간/,'더 긴 기간을 보면 결과가 달라질까?'],[/모델|시뮬레이션|가정/,'실제 자료에 대 보면 이 모델이 맞을까?']];
+/* 서론의 일반론('인류의 한계')이 아니라 내 탐구의 한계를 고름: 내 탐구를 가리키는 말이 있거나 글 뒤쪽에 있는 완결된 문장만 */
+const limitsOf=md=>{const a=[...new Set(String(md||'').split('\n').filter(x=>!/^\s*[#|]/.test(x)).flatMap(sents).map(x=>x.replace(/^[>*\-\s]+|[*_`]/g,'').trim()))],n=a.length;
+return a.map((x,i)=>({x,i,s:(OWN_RE.test(x)?2:0)+(n<6||i>n*.6?2:0)+(/한계|부족|오차|통제하지/.test(x)?1:0)})).filter(o=>o.x.length>=12&&o.x.length<=200&&/[다요음함][.!]?$/.test(o.x)&&LIMIT_RE.test(o.x)&&(n<6||OWN_RE.test(o.x))&&o.s>=3).sort((p,q)=>q.s-p.s||q.i-p.i).slice(0,3).sort((p,q)=>p.i-q.i).map(o=>o.x)};
 const nextQs=ls=>[...new Set(ls.flatMap(x=>NEXT_Q.filter(([re])=>re.test(x)).map(p=>p[1])))].slice(0,3);
 console.assert(limitsOf('# 한계\n표본이 3명이라 한계가 있다. 평균은 8이었다.').length===1&&nextQs(['표본이 3명이라 한계가 있다.'])[0]==='대상을 늘려도 같은 결과가 나올까?'&&!nextQs([]).length,'한계 → 질문');
 const renderStep2=()=>{const c=linkCands(pending),lim=limitsOf(convMd),nq=nextQs(lim);let pick=-1,rel='',why='',nextT='',whyBad=false,ansFor=askFrom;
@@ -1456,7 +1463,8 @@ const UNIV=[{"univ":"서울대학교","dept":"의과대학","courses":{"recommen
 const SUB_LEN=[...SUBJECTS].sort((a,b)=>b.length-a.length);
 const nsp=x=>x.replace(/\s+/g,'').replace(/II/g,'Ⅱ').replace(/I(?![A-Za-z])/g,'Ⅰ');
 const mentions=t=>{const f=[];t=nsp(t);for(const n of SUB_LEN){const k=nsp(n);if(t.includes(k)){f.push(n);t=t.split(k).join('')}}return f};
-console.assert(guessTerm('2025. 2학년 1학기 보고서')==='2-1'&&guessTerm('2025학년도 1학기')===''&&guessSubj('물리학 보고서.pdf','')==='물리학'&&guessSubj('','개인 정보를 다룬다')===''&&guessSubj('물리학 화학.pdf','')==='','과목·학기 짐작');
+console.assert(guessTerm('2025. 2학년 1학기 보고서')==='2-1'&&guessTerm('2025학년도 1학기')===''&&guessSubj('물리학 보고서.pdf','')==='물리학'&&guessSubj('','개인 정보를 다룬다')===''&&guessSubj('물리학 화학.pdf','')===''&&guessSubj('','통합과학 1630 이름')===''&&guessSubj('수학1 보고서.hwp','')==='대수'&&guessSubj('','공학 계열(화학·생명) 꿈나무')==='','과목·학기 짐작');
+console.assert(guessTitle('2025. 2학년 1학기 수학\n수학 주제 탐구\n탐구 주제\n지수함수로 본 신호 감쇠')==='지수함수로 본 신호 감쇠'&&guessTitle('주 제 : 벡터를 활용한 뇌파 분석')==='벡터를 활용한 뇌파 분석'&&guessTitle('인공와우의 원리\n본문')==='인공와우의 원리','제목 짐작');
 /* v2 권장 과목 한 줄('진로선택(수학): 기하, 미적분Ⅱ')을 비교 단위로 나눔: 앞 구분은 떼고, 'N과목 이상'·'또는'은 한 줄 그대로, 쉼표로 늘어놓은 과목은 하나씩 */
 const recSplit=item=>{const m=item.match(/^\s*(일반선택|진로선택|융합선택)\(([^)]*)\)\s*:\s*(.+)$/);if(!m)return [item];const body=m[3].replace(/II/g,'Ⅱ').trim(),tag=m[1]==='진로선택'&&m[2]==='과학'?'과학 진로선택 ':'';
 if(/과목\s*이상/.test(body))return [(mentions(body).length?'':tag)+body];if(/또는/.test(body)||!/,/.test(body))return [body];return body.split(/\s*,\s*/).filter(Boolean)};
