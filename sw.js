@@ -3,7 +3,7 @@
    끄고 싶으면 이 파일을 self.registration.unregister()만 하는 것으로 바꿔 올리면 됨 */
 const C = 'engram-1';
 const CORE = ['./', 'classify.js', 'sky-art.js', 'topic-detail.js', 'convert.js', 'manifest.webmanifest', 'icons/icon-192.png',
-  ...['med', 'care', 'pharm', 'bio', 'chem', 'math', 'phys', 'earth', 'ai', 'eng'].map((x) => `icons/sky/${x}.webp`)];
+  ...['med', 'care', 'pharm', 'bio', 'chem', 'math', 'phys', 'earth', 'ai', 'eng', 'plan', 'test', 'write', 'next'].map((x) => `icons/sky/${x}.webp`)];
 self.addEventListener('install', (e) => { self.skipWaiting(); e.waitUntil(caches.open(C).then((c) => c.addAll(CORE))); });
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x.startsWith('engram-') && x !== C).map((x) => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', (e) => {
