@@ -2,7 +2,7 @@
    그래서 새로 올린 화면이 옛 파일에 가려지지 않음. 학생이 적은 기록은 여기 담지 않음(localStorage에만 있음).
    끄고 싶으면 이 파일을 self.registration.unregister()만 하는 것으로 바꿔 올리면 됨 */
 const C = 'engram-1';
-const CORE = ['./', 'classify.js', 'sky-art.js', 'convert.js', 'manifest.webmanifest', 'icons/icon-192.png'];
+const CORE = ['./', 'classify.js', 'sky-art.js', 'topic-detail.js', 'convert.js', 'manifest.webmanifest', 'icons/icon-192.png'];
 self.addEventListener('install', (e) => { self.skipWaiting(); e.waitUntil(caches.open(C).then((c) => c.addAll(CORE))); });
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x.startsWith('engram-') && x !== C).map((x) => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', (e) => {
