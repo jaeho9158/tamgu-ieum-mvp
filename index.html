@@ -768,7 +768,7 @@ console.assert(SUBJ_TIERS.flatMap(g=>g[1]).length===SUBJECTS.length&&SUBJECTS.ev
 const subjOptions=(only)=>SUBJ_TIERS.map(([g,l])=>{l=only?l.filter(x=>only.has(x)):l;return l.length?`<optgroup label="${g}">${l.map(x=>`<option>${x}</option>`).join('')}</optgroup>`:''}).join('');
 
 /* 태그 사전: 본문에서 찾아 연결 점수에 씀 */
-const LEX={'카페인':['카페인','커피'],'심박수':['심박','맥박'],'약물동태':['반감기','혈중','투여','약물'],'농도':['농도','묽힘','희석'],'효소':['효소','아밀레이스','카탈레이스'],
+const LEX={'카페인':['카페인','커피 섭취','커피를 마'],'심박수':['심박','맥박'],'약물동태':['반감기','혈중','투여','약물'],'농도':['농도','묽힘','희석'],'별빛':['별빛','별의 색','별의 표면','항성'],'효소':['효소','아밀레이스','카탈레이스'],
 '온도':['온도','°C','℃'],'pH':['pH','산성','염기성','지시약','중화'],'반응속도':['반응 속도','반응속도','초기 속도','효소 속도','분해 속도'],'지수함수':['지수함수','지수적','미분방정식','로그함수'],
 '항상성':['항상성','자율신경','호르몬'],'통계':['통계','평균','표준편차','t검정','회귀','유의확률'],'수면':['수면','잠'],'신경전달':['도파민','아데노신','수용체','시냅스','뉴런','뇌파'],
 '파동':['파동','진동','주파수','음파','소리','소음'],'유체':['유체','흐름','유속','맥동'],'압력':['압력','누르'],'막':['막','계면활성제','비누'],'확산':['확산','장벽','통과'],'자기장':['자기장','코일','전류','전자석'],'산화환원':['산화','환원','부식'],'시뮬레이션':['시뮬레이션','코딩','파이썬'],'분류':['분류','임계값','분할'],'영상처리':['영상','이미지'],'회귀':['회귀','추세선'],'확률':['확률','경우의 수'],'노화':['노화'],'분자구조':['분자 구조','구조식'],'행렬':['행렬','선형대수'],'분자 크기':['분자량','분자 크기']};
@@ -1010,7 +1010,26 @@ const LIB=[
 {"id":"r21","short":"지수함수로 본 신호 감쇠","title":"지수함수 모델로 본 신경세포의 신호 전달 감쇠","subj":"대수","tags":["지수함수","신호 감쇠","신경세포"],"why":"신경세포의 전기 신호가 축삭을 따라가며 약해지는 현상을 교과서의 지수함수로 표현해 볼 수 있어요.","method":"거리에 따라 막전위가 줄어드는 식을 지수함수로 세우고, 길이 상수에 따라 감쇠 정도가 어떻게 달라지는지 그래프로 비교해요."},
 {"id":"r22","short":"파킨슨병 조기 진단 프로그램","title":"파킨슨병 조기 진단 프로그램 만들기","subj":"정보","tags":["프로그램 개발","파킨슨병","조기 진단"],"why":"고령화로 늘어나는 파킨슨병을 조기에 알아챌 수 있도록 증상 정보를 입력받아 판단하는 프로그램을 직접 만들어 볼 수 있어요.","method":"떨림, 경직, 느린 움직임 같은 증상을 입력 항목으로 정하고, 입력값에 따라 위험도를 알려 주는 프로그램을 설계해 개발 보고서로 정리해요."},
 {"id":"r23","short":"생성형 AI의 발전","title":"생성형 AI는 어떻게 발전해 왔는가: 챗GPT를 중심으로","subj":"정보","tags":["생성형 AI","인공신경망","정보 사회"],"why":"챗GPT 같은 생성형 AI가 어떤 역사를 거쳐 지금에 이르렀는지 정리하며 정보 기술이 삶을 바꾸는 방식을 볼 수 있어요.","method":"생성형 AI의 발전 단계를 시기별로 정리하고, 챗GPT의 작동 원리와 사회적 영향을 자료로 조사해 보고서로 써요."},
-{"id":"r24","short":"중화열 실험 설계","title":"섞는 비율에 따라 중화열은 얼마나 달라질까","subj":"통합과학1","tags":["중화 반응","중화열","실험 설계"],"why":"산과 염기가 만나 물이 생길 때 나오는 열이 두 용액의 비율에 따라 어떻게 달라지는지 직접 확인해 볼 수 있어요.","method":"염산과 수산화 나트륨 수용액의 부피 비율을 다섯 가지로 바꾸고 총 부피는 같게 둔 채, 시온 안료의 색 변화로 최고 온도를 비교해요."}
+{"id":"r24","short":"중화열 실험 설계","title":"섞는 비율에 따라 중화열은 얼마나 달라질까","subj":"통합과학1","tags":["중화 반응","중화열","실험 설계"],"why":"산과 염기가 만나 물이 생길 때 나오는 열이 두 용액의 비율에 따라 어떻게 달라지는지 직접 확인해 볼 수 있어요.","method":"염산과 수산화 나트륨 수용액의 부피 비율을 다섯 가지로 바꾸고 총 부피는 같게 둔 채, 시온 안료의 색 변화로 최고 온도를 비교해요."},
+/* 흔한 탐구 다음에 이어 갈 주제. 첫 개념은 앞 탐구에 나오는 낱말이라 추천이 이어짐 */
+{id:'y01',title:'창문을 연 넓이에 따라 이산화 탄소가 줄어드는 빠르기도 달라질까?',subj:'대수',tags:['이산화탄소','졸음','환기','지수함수'],why:'높다는 것을 알았으니 낮추는 방법을 숫자로 따져 봐요.',method:'모두 나간 교실에서 측정기 값을 5분마다 적고, 바깥 농도를 뺀 값이 지수함수처럼 주는지 봐요. 측정기가 있어야 해요.'},
+{id:'y02',title:'식초를 열 배 묽히면 pH도 1만큼 오를까?',subj:'화학 반응의 세계',tags:['식초','산성','pH','농도'],why:'농도와 산의 세기가 다르다는 것을 확인해요.',method:'식초를 열 배씩 묽혀 pH를 재고, 1보다 덜 오르는 까닭을 약산의 이온화 평형으로 설명해요.'},
+{id:'y03',title:'설탕을 같은 몰수로 녹이면 어는점이 소금만큼 내려갈까?',subj:'물질과 에너지',tags:['소금물','어는점','농도'],why:'녹인 양이 아니라 입자 수가 어는점을 정하는지 봐요.',method:'몰랄농도를 같게 한 설탕물과 소금물을 얼음과 소금을 섞은 통에서 얼리며 온도를 재고, 녹은 입자 수로 비교해요.'},
+{id:'y04',title:'빛이 두 배 밝아지면 광합성도 두 배 빨라질까?',subj:'세포와 물질대사',tags:['광합성','이산화탄소','빛'],why:'이산화 탄소 다음 변인으로 빛을 바꿔 봐요.',method:'시금치 잎 조각을 묽은 탄산수소 나트륨 용액에 가라앉히고, 전등 거리를 바꾸며 절반이 떠오르는 시간을 재요.'},
+{id:'y05',title:'세균이 20분마다 둘로 나뉘면 하루 뒤에는 몇 마리일까?',subj:'대수',tags:['세균','지수함수','손씻기'],why:'센 결과를 늘어나는 식으로 옮겨 봐요.',method:'지수함수로 계산해 말이 안 되게 커지는 것을 확인하고, 먹이의 한계를 넣은 식과 스프레드시트로 비교해요.'},
+{id:'y06',title:'자주색 양배추의 색으로 pH를 숫자로 읽을 수 있을까?',subj:'화학',tags:['지시약','pH','양배추'],why:'색 이름으로 하던 구별을 숫자로 바꿔요.',method:'pH를 아는 용액에 지시약을 넣어 같은 조명에서 찍고, 색 값과 pH의 그래프로 레몬즙과 비눗물의 pH를 짐작해요.'},
+{id:'y07',title:'속이 빈 통과 꽉 찬 통, 어느 쪽이 먼저 굴러 내려올까?',subj:'역학과 에너지',tags:['경사면','가속도','회전'],why:'미끄러지는 물체에서 구르는 물체로 넓혀요.',method:'지름이 비슷한 빈 통과 찬 통을 같은 경사면에서 굴려 시간을 재고, 회전에 쓰인 에너지로 설명해요. 회전 식은 심화예요.'},
+{id:'y08',title:'소리 나는 곳에서 두 배 멀어지면 몇 데시벨 줄어들까?',subj:'대수',tags:['소음','파동','데시벨'],why:'잰 소리 크기를 로그로 설명해요.',method:'운동장에서 1, 2, 4, 8 m의 소리 크기를 앱으로 재고, 두 배마다 약 6 dB이라는 이론값, 교실에서 잰 값과 비교해요.'},
+{id:'y09',title:'태양광 패널은 뜨거워지면 전압이 낮아질까?',subj:'전자기와 양자',tags:['태양광','패널','온도'],why:'각도 다음 변인으로 온도를 바꿔 봐요.',method:'작은 패널에 같은 빛을 비추고, 차게 한 때와 햇볕에 데운 때의 전압을 표면 온도와 함께 재요.'},
+{id:'y10',title:'메뉴마다 잔반이 다르다고 말하려면 며칠을 재야 할까?',subj:'확률과 통계',tags:['급식','잔반','통계'],why:'얻은 결과를 믿어도 되는지 따져요.',method:'모은 잔반량에서 날짜를 5, 10, 20일씩 무작위로 뽑아 평균이 얼마나 흔들리는지 비교해요.'},
+{id:'y11',title:'로또 한 장에서 돌려받는 돈은 평균 얼마일까?',subj:'확률과 통계',tags:['로또','당첨','확률','시뮬레이션'],why:'당첨 확률에서 기댓값으로 넘어가요.',method:'공개된 회차별 당첨금과 등수별 확률로 기댓값을 구하고, 천 번 사는 시뮬레이션의 평균과 비교해요.'},
+{id:'y12',title:'버스가 평균 10분마다 오는데 왜 10분 가까이 기다릴 때가 많을까?',subj:'확률과 통계',tags:['버스','배차','확률'],why:'간격의 평균과 기다리는 시간의 평균이 왜 다른지 봐요.',method:'잰 도착 간격에서 아무 때나 정류장에 간다고 무작위로 뽑아 평균 대기 시간을 구하고, 간격이 고른 때와 비교해요.'},
+{id:'y13',title:'비가 오면 미세먼지는 정말 줄어들까?',subj:'데이터 과학',tags:['미세먼지','날씨','통계','공개 자료'],why:'날씨 가운데 비 하나를 골라 깊이 봐요.',method:'에어코리아 농도와 기상청 강수 자료로 비 오기 전날과 다음 날을 비교하고, 바람이 센 날은 따로 봐요.',data:'에어코리아, 기상청'},
+{id:'y14',title:'P파와 S파가 온 시각만으로 지진 난 곳을 찾을 수 있을까?',subj:'지구시스템과학',tags:['지진파','지진','파동','공개 자료'],why:'두 파의 속도 차이를 진앙 찾기에 써요.',method:'공개된 지진 기록에서 세 관측소의 두 파 도착 시각 차로 거리를 구하고, 지도에 원 셋을 그려 발표된 진앙과 비교해요.',data:'공개 지진 기록'},
+{id:'y15',title:'별빛의 가장 밝은 파장으로 표면 온도를 구할 수 있을까?',subj:'행성우주과학',tags:['별빛','스펙트럼','온도','공개 자료'],why:'눈으로 본 색을 파장으로 바꿔 재요.',method:'공개된 별 스펙트럼에서 가장 밝은 파장을 읽어 빈의 법칙으로 온도를 구하고, 알려진 값과 비교해요.',data:'공개 별 스펙트럼'},
+{id:'y16',title:'버릇을 배우는 가위바위보 프로그램은 사람을 이길까?',subj:'정보',tags:['가위바위보','파이썬','시뮬레이션'],why:'정해 둔 규칙에서 배우는 규칙으로 바꿔요.',method:'상대가 방금 낸 것 다음에 무엇을 내는지 세어 가장 흔한 것을 예측하게 하고, 무작위 프로그램과 승률을 비교해요.'},
+{id:'y17',title:'초파리와 사람의 눈 만드는 유전자는 얼마나 닮았을까?',subj:'생물의 유전',tags:['초파리','염기서열','유전자','공개 자료'],why:'서열을 비교한 것을 유전자가 하는 일로 넓혀요.',method:'NCBI에서 초파리 eyeless와 사람 PAX6의 단백질 서열을 받아 무료 정렬 도구로 닮은 비율과 많이 닮은 구간을 비교해요.',data:'NCBI'},
+{id:'y18',title:'식사 뒤 혈당은 오를 때와 내릴 때 어느 쪽이 빠를까?',subj:'생명과학',tags:['혈당','항상성','호르몬'],why:'혈당이 바뀌는 까닭을 호르몬으로 설명해요.',method:'교과서나 논문에 공개된 혈당 그래프에서 값을 읽어 기울기를 비교하고, 인슐린과 글루카곤의 작용으로 설명해요. 직접 피를 뽑지 않아요.'},
 ];
 
 
@@ -1329,16 +1348,17 @@ svg.setAttribute('width',W);svg.setAttribute('height',W+14);svg.innerHTML=o;if(!
 $('#skyDefs').innerHTML=SKY_DEFS+'<defs><radialGradient id="skgy"><stop offset="0" stop-color="#ffe14a" stop-opacity=".55"/><stop offset="1" stop-color="#ffe14a" stop-opacity="0"/></radialGradient></defs>';
 /* 갈래 펼치기: 고른 내 별에서 갈 수 있는 길 넷까지. 주제 목록과 선배 흐름에서 겹치는 개념으로 고르고 출처를 적는다. 조건 바꾸기는 학생이 적는다. 저장하는 것은 고른 길뿐 */
 let roadId=null;const roadOn=r=>!!r&&!skySn&&!r.sample&&!r.plan&&!r.topic&&(roadId===r.id||roadId===null&&ownReps().length===1&&!S.plans.length);
-/* 추천 점수: 겹치는 개념 하나 1점, 어느 탐구에나 나오는 흔한 개념은 0.4점, 제목에 같은 낱말 0.8점, 설명에만 있으면 0.4점. REC점이 안 되면 권하지 않음 */
+/* 추천 점수: 겹치는 개념 하나 1점, 어느 탐구에나 나오는 흔한 개념은 0.4점, 주제의 개념과 같은 낱말 1점, 제목에 같은 낱말 0.8점, 설명에만 있으면 0.4점. REC점이 안 되면 권하지 않음 */
 const GEN=new Set(['온도','압력','파동','확산','막','pH','통계','시뮬레이션','분류','확률','회귀','행렬','영상처리','분자 크기','농도','공개 자료']),REC=.8;
-const RSTOP=/^(탐구|실험|비교|분석|변화|영향|미치|측정|관찰|확인|조사|만들기|만든|구하기|계산|따른|따라|대한|통한|위한|이용|활용|사용|관계|차이|원리|조건|방법|종류|정도|함량|효과|시간|모델|모델링|모형|결과|학교|교실|학생|우리|주변|생활|보고서|수행평가|표면|내부|주기|길이|세기|자료|공개|간격|스마트폰|속도|크기|활성|작용|반응|성적|농도|온도|물체|운동|프로그램|전압|감은|각도|거리|얼마나|어떻게|무엇|어느|어떤|누가|언제|빨리|많이|정말|다른|같은|아직)$/;
+const RSTOP=/^(탐구|실험|비교|분석|변화|영향|미치|측정|관찰|확인|조사|만들기|만든|구하기|계산|따른|따라|대한|통한|위한|이용|활용|사용|관계|차이|원리|조건|방법|종류|정도|함량|효과|시간|모델|모델링|모형|결과|학교|교실|학생|우리|주변|생활|보고서|수행평가|표면|내부|주기|길이|세기|자료|공개|간격|스마트폰|속도|크기|활성|작용|반응|성적|농도|온도|물체|운동|프로그램|파이썬|전압|감은|각도|거리|얼마나|어떻게|무엇|어느|어떤|누가|언제|빨리|많이|정말|다른|같은|아직)$/;
 const co2=t=>t.replace(/[이일]산화 ?탄소/g,'이산화탄소'),recWords=t=>[...new Set(co2(t).replace(/[^가-힣A-Za-z0-9]+/g,' ').split(' ').map(w=>/[가-힣]{3,}/.test(w)?w.replace(/(에서|으로|부터|까지|에게|이|가|은|는|을|를|의|와|과|에|로|도|만)$/,''):w.replace(/^([가-힣])[의은는을를와]$/,'$1')).filter(w=>w.length>1&&!RSTOP.test(w)&&!/[가-힣](까|면|요|게|는)$/.test(w)))];
-const LTXT=LIB.map(x=>co2([x.title,x.why,x.method].join(' '))),gSum=l=>l.reduce((a,g)=>a+(GEN.has(g)?.4:1),0);
-const recOf=(r,t=rTags(r),ws=recWords([r.title,r.q,r.pf?.next].filter(Boolean).join(' ')))=>LIB.map((x,i)=>{const sh=x.tags.filter(g=>t.includes(g)),w=ws.filter(w=>LTXT[i].includes(w)&&!GEN.has(w)&&!sh.some(g=>g.includes(w)||(LEX[g]||[]).some(l=>l.includes(w)||w.includes(l))));
-return {x,sh,w,s:gSum(sh)+w.reduce((a,w)=>a+(x.title.includes(w)?.8:.4),0)-(NEED[x.id]?.05:0)-(TDET[x.id]?.hold?.1:0)}});
+/* 낱말 첫머리부터 맞을 때만: '습도'가 '침습도'에 걸리지 않게 */
+const hd=t=>' '+co2(t).replace(/[^가-힣A-Za-z0-9]+/g,' '),LTXT=LIB.map(x=>hd([x.title,x.why,x.method].join(' '))),LHD=LIB.map(x=>hd(x.title)),gSum=l=>l.reduce((a,g)=>a+(GEN.has(g)?.4:1),0);
+const recOf=(r,t=rTags(r),ws=recWords([r.title,r.q,r.pf?.next].filter(Boolean).join(' ')))=>LIB.map((x,i)=>{const sh=x.tags.filter(g=>t.includes(g)),tw=w=>x.tags.some(g=>hd(g).includes(' '+w)),w=ws.filter(w=>(LTXT[i].includes(' '+w)||tw(w))&&!GEN.has(w)&&!sh.some(g=>!(GEN.has(g)&&tw(w))&&(g.includes(w)||(LEX[g]||[]).some(l=>l.includes(w)||w.includes(l)))));
+return {x,sh,w,s:gSum(sh)+w.reduce((a,w)=>a+(tw(w)?1:LHD[i].includes(' '+w)?.8:.4),0)-(NEED[x.id]?.05:0)-(TDET[x.id]?.hold?.1:0)}});
 const roadsOf=r=>{const t=rTags(r),c=subjCat(r.subject),used=new Set([...S.reports.map(x=>x.title),...S.plans.map(p=>p.q)]),free=x=>x&&!used.has(x.title),top=l=>l.filter(o=>o.s>=REC&&free(o.x)).sort((a,b)=>b.s-a.s);
 const sn=top(SENIOR.flatMap(p=>{const n=snNodes(p);return n.flatMap(b=>[b.parent,...b.bases].map(i=>n.find(a=>a.id===i)).filter(Boolean).map(a=>({p,x:LIB.find(x=>x.id===b.topic),a,s:gSum(rTags(a).filter(g=>t.includes(g)))})))}))[0],pool=top(recOf(r,t)).filter(o=>o.x!==sn?.x);
-const src=o=>o.sh.length?`겹치는 개념: ${o.sh.join(', ')}`:`겹치는 말: ${o.w.join(', ')}`,deep=pool.find(o=>subjCat(o.x.subj)===c),other=pool.find(o=>subjCat(o.x.subj)!==c);
+const src=o=>`겹치는 것: ${[...new Set([...o.w,...o.sh])].slice(0,3).join(', ')}`,deep=pool.find(o=>subjCat(o.x.subj)===c),other=pool.find(o=>subjCat(o.x.subj)!==c);
 /* 맞는 것이 없으면 억지로 잇지 않고 같은 과목이라고 밝힘 */
 const same=deep||other||sn?[]:pick3(r.subject).filter(free).slice(0,2);
 return [deep&&{k:'더 깊이',x:deep.x,src:src(deep)},other&&{k:'다른 과목',x:other.x,src:src(other)},...same.map(x=>({k:'같은 과목',x,src:''})),{k:'조건 바꾸기'},sn&&{k:'선배의 길',x:sn.x,src:`${isSmp(sn.p)?'견본 ':''}선배가 ‘${sn.a.title}’ 다음에 한 탐구`}].filter(Boolean)};
@@ -1889,7 +1909,7 @@ const res=[],S=new Set(),T=new Set(),take=f=>{const k=out.findIndex(f);if(k<0)re
 while(out.length)take(x=>!S.has(x.subj)&&!T.has((x.tags||[])[0]))||take(x=>!T.has((x.tags||[])[0]))||take(()=>1);
 return res};
 const tpOf=id=>LIB.find(x=>x.id===id),chList=()=>tpList(CHAINS[chI].i.map(id=>tpRow(tpOf(id))));
-const chRest=()=>{const ch=x=>CHAINS.some(c=>c.i.includes(x.id)),all=[...Object.keys(HOOK).map(tpOf).sort((a,b)=>ch(a)-ch(b)),...exPick().filter(x=>!HOOK[x.id]).sort((a,b)=>!!TDET[a.id]?.hold-!!TDET[b.id]?.hold)].filter(x=>!S.saved.includes(x.id)&&!CHAINS[chI].i.includes(x.id)),n=8+exMore*16;return `${tpList(all.slice(0,n).map(x=>tpRow(x)))}${n>=all.length?'':'<button type="button" class="btn ghost" id="exMore">더 보기</button>'}`};
+const chRest=()=>{const ch=x=>CHAINS.some(c=>c.i.includes(x.id)),all=[...Object.keys(HOOK).map(tpOf).sort((a,b)=>ch(a)-ch(b)),...exPick().filter(x=>!HOOK[x.id]).sort((a,b)=>(b.id[0]==='y')-(a.id[0]==='y')||!!TDET[a.id]?.hold-!!TDET[b.id]?.hold)].filter(x=>!S.saved.includes(x.id)&&!CHAINS[chI].i.includes(x.id)),n=8+exMore*16;return `${tpList(all.slice(0,n).map(x=>tpRow(x)))}${n>=all.length?'':'<button type="button" class="btn ghost" id="exMore">더 보기</button>'}`};
 const exList=()=>`${chainSky()}<div class="chn"><button type="button" id="chP" aria-label="앞 별자리"${chI?'':' disabled'}><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M13 3L6 10l7 7"/></svg></button><h2 class="fh" id="chT" aria-live="polite">${chHead()}</h2><button type="button" id="chN" aria-label="다음 별자리"${chI<CHAINS.length-1?'':' disabled'}><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 3l7 7-7 7"/></svg></button></div><div id="chB">${chList()}</div><h2 class="fh">다른 주제</h2><div id="chO">${chRest()}</div>`;
 /* 내 탐구에 많이 나온 개념으로 바로 찾기 */
 const mineChips=()=>{const n={};S.reports.filter(r=>!r.sample).forEach(r=>rTags(r).forEach(t=>n[t]=(n[t]||0)+1));const l=Object.keys(n).sort((a,b)=>n[b]-n[a]).slice(0,6);return l.length?`<div class="row" role="group" aria-label="내 별로 찾기">${l.map(t=>`<button type="button" class="btn ghost" data-sugg="${esc(t)}">${esc(t)}</button>`).join('')}</div>`:''};
