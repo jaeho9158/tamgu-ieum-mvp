@@ -400,7 +400,7 @@ html body .hup{background:var(--card)!important;color:var(--ink)!important}
 @media(max-width:360px){#skyNav button{font-size:.75rem}}
 
 #up2[hidden]{display:none!important}#upMore{border-top:1px solid var(--line)}#upMore{margin-bottom:var(--s4)}#upMore>summary{min-height:48px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;color:var(--mute);list-style:none}#upMore>summary::-webkit-details-marker{display:none}#upMore>summary::after{content:'';width:9px;height:9px;margin-right:var(--s2);border:solid var(--mute);border-width:0 2px 2px 0;transform:rotate(45deg)}#upMore[open]>summary::after{transform:rotate(-135deg)}#upMore>*+*{margin-top:var(--s3)}.fhint{font-weight:400;font-size:.875rem;color:var(--mute)}
-#v-profile .acrow .btn{width:auto;flex:none;min-height:44px}#v-profile .hmore>summary::after{margin-left:auto;flex:none}#v-profile .hmore>summary{white-space:nowrap;min-height:56px;font-size:1.0625rem;font-weight:700;text-decoration:none;gap:var(--s2)}.hmore>summary>span{margin-left:auto;font-weight:400;font-size:.875rem;color:var(--mute);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#v-profile .hmore>summary:has(span)::after{margin-left:var(--s2)}.stb{padding:var(--s1) 0 var(--s5)}.stb>p{margin:0 0 var(--s3)}#v-profile .hmore,#v-profile .hmore:last-of-type{border:0}#v-profile .hmore:last-child{margin-top:var(--s6)}#v-profile .hmore:last-child>summary{font-weight:400;color:var(--mute)}
+#v-profile .acrow .btn{width:auto;flex:none;min-height:44px}#v-profile .hmore>summary::after{margin-left:auto;flex:none}#v-profile .hmore>summary{white-space:nowrap;min-height:56px;font-size:1.0625rem;font-weight:700;text-decoration:none;gap:var(--s2)}.hmore>summary>span{margin-left:auto;font-weight:400;font-size:.875rem;color:var(--mute);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#v-profile .hmore>summary:has(span)::after{margin-left:var(--s2)}.stb{padding:var(--s1) 0 var(--s5)}.stb>p{margin:0 0 var(--s3)}.stb>p:empty{display:none}.stb :is(.unac,.unlist):empty{margin:0}.stb:has(>details:last-child){padding-bottom:var(--s3)}#v-profile .hmore,#v-profile .hmore:last-of-type{border:0}#v-profile .hmore:last-child{margin-top:var(--s6)}#v-profile .hmore:last-child>summary{font-weight:400;color:var(--mute)}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -469,7 +469,7 @@ html body .hup{background:var(--card)!important;color:var(--ink)!important}
 <details id="homeAdd" class="hmore"><summary>홈 화면에 추가하기</summary><div class="stb"><p><b>아이폰</b> 홈 화면의 앱은 사파리와 기록을 나눠 쓰지 않아요. 이 순서로 옮겨 주세요.</p><ol><li>위의 ‘기록 저장하고 옮기기’에서 ‘파일로 저장’을 눌러요.</li><li>사파리의 공유 버튼에서 ‘홈 화면에 추가’를 골라요.</li><li>새로 생긴 아이콘으로 열고 같은 곳의 ‘불러오기’로 그 파일을 골라요.</li></ol><p><b>안드로이드</b> 크롬 메뉴에서 ‘홈 화면에 추가’를 고르면 돼요. 기록은 그대로 있어요.</p></div></details>
 <details class="hmore"><summary>후배에게 건네기</summary><div class="stb"><p>내 탐구 흐름을 이름 없이 보여 줄 수 있어요. 무엇이 나가는지 한 줄씩 확인해요.</p><button type="button" class="btn ghost" id="giveB">내 별자리 건네기</button></div></details>
 <details class="hmore"><summary>지니어스 클럽 계정</summary><div class="stb"><p id="tokLine"></p><div class="row" id="acctRow"></div><p class="small mute" id="acctMsg"></p></div></details>
-<details class="hmore"><summary>이 기기 기록 모두 지우기</summary><div class="stb"><p><button type="button" class="linkb" id="wipeAll">이 기기 기록 모두 지우기</button></p><p class="small mute">공용·학교 PC라면 다 쓴 뒤 지워 주세요. 이 브라우저에 저장된 ENGRAM 기록이 모두 사라져요.</p></div></details>
+<details class="hmore"><summary>이 기기 기록 모두 지우기</summary><div class="stb"><p>공용·학교 PC라면 다 쓴 뒤 지워 주세요.</p><button type="button" class="btn ghost" id="wipeAll">모두 지우기</button></div></details>
 </div>
 </section>
 
@@ -718,7 +718,7 @@ const CONNECT_READY=true; /* 서버 /engram/connect 배포 전에는 false: 버�
 const acctPaint=()=>{const row=$('#acctRow'),m=$('#acctMsg');if(!row)return;tokPaint();
 if(!CONNECT_READY){row.innerHTML='<button type="button" class="btn" disabled aria-disabled="true">지니어스 클럽 로그인 (준비 중)</button><button type="button" class="btn" disabled aria-disabled="true">가입하기 (준비 중)</button>';m.textContent='지니어스 클럽 계정 연결은 준비 중이에요. 지금은 기록이 이 브라우저에만 저장돼요.';return}
 const on=!!tokGet();row.innerHTML=(on?'<button type="button" class="btn ghost" id="acctBtn">연결 끊기</button>':'<button type="button" class="btn acc" id="acctBtn">지니어스 클럽으로 연결</button>')+(on?'':'<button type="button" class="btn ghost" id="acctSignup">가입하기</button>');
-m.textContent=on?'계정이 연결됐어요. 카드 서버 저장은 곧 추가되며, 지금은 기록이 이 브라우저에만 저장돼요.':'지니어스 클럽 계정으로 써요. 지금은 기록이 이 브라우저에만 저장돼요.';
+m.textContent=on?'계정이 연결됐어요. 카드 서버 저장은 곧 추가되며, 지금은 기록이 이 브라우저에만 저장돼요.':'';
 const su=$('#acctSignup');if(su)su.onclick=()=>engramConnect(true);$('#acctBtn').onclick=()=>{if(!tokGet())return engramConnect();API.logout().catch(()=>{}).finally(()=>{tokDel();acctPaint()})}};
 const KEY='tgieum.v3';
 
@@ -2139,7 +2139,7 @@ try{const [t,u]=await Promise.all([API.tokens(),API.unlocks()]);if(!t||typeof t.
 /* 같은 요청을 다시 보내도 서버가 한 번만 차감함 */
 const tokUnlock=async id=>{const r=await API.unlock(id);if(!r||!r.unlocked)throw 'fail';TOK.balance=Math.max(0,r.balance|0);TOK.unlocked.add(id);tokPaint();return r};
 const tokLineTxt=()=>TOK.ready?`남은 토큰 ${TOK.balance}개`:''; /* 잔액을 못 받았으면 빈 값 → 줄 숨김 */
-const tokPaint=()=>{{const e=$('#snTok');if(e){const t=tokLineTxt();e.textContent=t;e.hidden=!t}}const l=$('#tokLine');if(!l)return;l.innerHTML=!tokGet()?'<span class="small">연결하지 않아도 지금 있는 기능은 모두 쓸 수 있어요.</span>':TOK.ready?`<b>토큰 ${TOK.balance}개</b>`:'<span class="small mute">토큰 잔액은 준비 중이에요.</span>'};
+const tokPaint=()=>{{const e=$('#snTok');if(e){const t=tokLineTxt();e.textContent=t;e.hidden=!t}}const l=$('#tokLine');if(!l)return;l.innerHTML=!tokGet()?'연결하지 않아도 모두 쓸 수 있어요. 기록은 아직 이 브라우저에만 저장돼요.':TOK.ready?`<b>토큰 ${TOK.balance}개</b>`:'<span class="small mute">토큰 잔액은 준비 중이에요.</span>'};
 const LOCK_IC='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 /* 원문 열람: 선배 동의(consent.ok, consent.date)가 있는 원문만 버튼을 보임. 견본은 화면 흐름 확인용으로만 보임 */
 const canOpen=p=>p.consent&&p.consent.ok||isSmp(p);
