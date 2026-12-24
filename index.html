@@ -1647,7 +1647,7 @@ pfFlush=()=>{if(memoRead(r))save(true)}; /* 닫기·Esc·뒤로에서 적던 메
 $('#detail').querySelectorAll('[data-unlink]').forEach(b=>b.onclick=()=>arm(b,'이 탐구와 이은 선과 이유를 지워요.','끊기',()=>{memoRead(r);unlink(r,b.dataset.unlink);log('edge_cut',{report_id:r.id},1);if(save(true))toast('이음을 끊었어요','ok');renderMy()}));
 const ed=$('#edF');if(ed){ed.subject.value=r.subject;ed.onsubmit=e=>{e.preventDefault();const t=ed.title.value.trim(),er=$('#edErr');er.textContent=!t?'탐구 주제를 한 줄로 적어 주세요.':isRecordText(t)?'학생부 서식 말이 들어 있어요. 내 탐구 주제로 바꿔 적어 주세요.':'';er.hidden=!er.textContent;if(er.textContent){ed.title.focus();return}
 memoRead(r);const o=catOf(r.subject),n=catOf(ed.subject.value);if(o!==n&&r.fields)r.fields=[...new Set([...(TgClassify.SUBJECTS.includes(n)?[n]:[]),...r.fields.filter(x=>x!==o)])];if(t!==r.title)delete r.short;Object.assign(r,{title:t,subject:ed.subject.value,unit:ed.unit.value.trim(),term:ed.term.value});log('report_edited',{report_id:r.id},1);if(save(true))toast('고친 내용을 저장했어요','ok');renderMy()}}
-const dr=$('#delRep');if(dr)dr.onclick=()=>arm(dr,'이 탐구와 적어 둔 메모를 지워요. 되돌릴 수 없어요.','지우기',()=>{pfFlush=null;delRep(r.id);log('report_deleted',{},1);const ok=save(true);sheetClose(true);$('#sheet').classList.remove('full');zSave=sel=null;renderMy();scrollTo(0,0);if(ok)toast('탐구를 지웠어요','ok')});
+const dr=$('#delRep');if(dr)dr.onclick=()=>arm(dr,'이 탐구와 적어 둔 메모를 지워요. 되돌릴 수 없어요.','지우기',()=>{pfFlush=null;delRep(r.id);log('report_deleted',{},1);const ok=save(true);sheetClose(true);$('#sheet').classList.remove('full');zSave=sel=null;renderMy();scrollTo(0,0);$('#v-my h1').focus({preventScroll:true});if(ok)toast('탐구를 지웠어요','ok')});
 sheetOpen(r.title,host,null,zoomClose);};
 
 /* 올리기 */
