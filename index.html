@@ -1679,7 +1679,9 @@ let clsBusy=false,clsAgain=false;
 const autoFill=md=>{const ls=md.split('\n').filter(x=>!/^\s*#/.test(x)).map(x=>x.replace(/^[#>*\-\s]+|[*_`]/g,'').trim()).filter(Boolean),plain=ls.join(' ');
 const set=(el,k,v)=>{const cur=el.value.trim();if(!cur||cur===(autoVals[k]||''))el.value=v;autoVals[k]=v};set(f.title,'title',guessTitle(md)); /* 탐구 주제 = '탐구 주제' 칸, 없으면 양식 머리글을 뺀 첫 줄. 비었거나 지난번 자동값 그대로일 때만 새 파일 값으로 */
 if(!f.subject.dataset.picked){f.subject.value='';upSubj.sync();unitSync();const g=guessSubj(curFile?.name||'',plain);if(g){f.subject.value=g;unitSync();subjField()}} /* 직접 고른 과목은 그대로 */
-if(!f.term.value)f.term.value=guessTerm((curFile?.name||'')+' '+plain.slice(0,300))};
+if(!f.term.value)f.term.value=autoVals.term=guessTerm((curFile?.name||'')+' '+plain.slice(0,300))};
+/* 다른 파일을 고르면 앞 파일에서 읽어 채운 값은 비움. 못 읽는 파일일 때 앞 파일의 제목으로 저장되는 것을 막음. 학생이 적거나 고른 값은 둠 */
+const autoDrop=()=>{['title','term'].forEach(k=>{if(autoVals[k]&&f[k].value.trim()===autoVals[k])f[k].value=''});if(autoVals.title!==undefined&&!f.subject.dataset.picked){f.subject.value='';upSubj.sync();unitSync()}autoVals={};$('#autoNote').hidden=true};
 /* 과목·학기 짐작: 하나로 분명할 때만 채우고, 아니면 비워 둠. 학생이 확인 단계에서 고침 */
 const AMBIG=['정보','기하','대수','융합과학 탐구']; /* 본문에서 다른 뜻으로 자주 쓰여 파일 이름에서만 봄 */
 const OLD_SUBJ=[[/(^|[^가-힣])수학\s*(1|Ⅰ|I)(?![\dⅠI])/,'대수'],[/(^|[^가-힣])수학\s*(2|Ⅱ|II)(?!\d)/,'미적분Ⅰ']]; /* 2015 교육과정 이름 → 내용이 같은 지금 과목 */
@@ -1708,7 +1710,7 @@ const blockFile=msg=>{$('#fileConv').hidden=true;const nm=curFile?.name||'';if(q
 f.file.onchange=()=>{const fs=[...f.file.files].sort((a,b)=>(guessTerm(a.name)||'9').localeCompare(guessTerm(b.name)||'9'));qTot=fs.length;curFile=fs[0]||null;queue=fs.slice(1);qPaint();loadFile(curFile)};
 /* 파일 변환 코드는 파일을 고를 때 받음. 실패하면 다음에 다시 시도 */
 let cvP=null;const needConvert=()=>cvP||(cvP=new Promise((ok,no)=>{const s=document.createElement('script');s.src='convert.js';s.onload=ok;s.onerror=()=>{cvP=null;s.remove();no()};document.head.append(s)}));
-const loadFile=async file=>{convBusy(false);$('#fileErr').hidden=true;f.file.removeAttribute('aria-invalid');const st=$('#fileConv'),seq=++convSeq;convMd='';
+const loadFile=async file=>{convBusy(false);autoDrop();$('#fileErr').hidden=true;f.file.removeAttribute('aria-invalid');const st=$('#fileConv'),seq=++convSeq;convMd='';
 if(!file){st.hidden=true;{const hp=$('#upField p');if(hp)hp.hidden=false}return}
 if(isRecord(file.name)){log('upload_blocked',{reason:'filename_student_record'});blockFile('파일 이름에 학생부라는 말이 있어 읽지 않았어요. 내가 쓴 보고서라면 파일 이름을 바꿔 다시 골라 주세요.');return}
 st.hidden=false;st.textContent='파일을 글자로 바꾸는 중이에요…';
