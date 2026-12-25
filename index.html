@@ -2030,7 +2030,8 @@ const artSrc=(id,small)=>`icons/sky/${id}${small?'':'-big'}.webp`;
 /* 자세한 그림은 확대한 만큼 서서히 진해짐. 확대가 시작될 때 보이는 별자리 것만 받고(날아가는 동안에는 고른 것만), 받기 전에는 단순한 그림을 그대로 둠.
    자세한 그림을 제 크기(1100px)로 놓고 줄여 보여야 확대하는 동안에도 흐려지지 않음 */
 const mpBig=a=>{if(!a||a.u)return;a.u=artSrc(a.id);a.b.src=a.u;a.b.decode().then(()=>{a.ok=1;MP.fly=true;mpSet();MP.fly=false}).catch(()=>{a.u=''})};
-const mpDet=T=>{const u=Math.max(0,Math.min(1,(MP.k-T)/(Math.max(T*1.25,Math.min(T*1.7,MP.k2*.95))-T)));MP.im?.forEach(a=>{const [x,y]=MP.at[a.id];if(u&&!a.u&&!MP.fly&&Math.abs(x+230-MP.x)*MP.k<MP.w/2+230*MP.k&&Math.abs(y+220-MP.y)*MP.k<MP.h/2+220*MP.k)mpBig(a);const d=a.ok?u:0;if(d===a.d)return;a.d=d;a.b.style.setProperty('--d',Math.min(1,d*2).toFixed(3));a.s.style.setProperty('--d',Math.min(1,2-d*2).toFixed(3))})};
+/* 선배를 고르면 이어진 별자리까지 담느라 배율이 작아짐. 그때도 고른 것과 이어진 것은 너비 130px쯤부터 세밀한 그림을 씀 */
+const mpDet=T=>{const uk=Math.max(0,Math.min(1,(MP.k-T)/(Math.max(T*1.25,Math.min(T*1.7,MP.k2*.95))-T))),un=nkP?Math.max(uk,Math.min(1,(MP.k-.28)/.05)):uk;MP.im?.forEach(a=>{const [x,y]=MP.at[a.id],c=a.s.parentNode.classList,u=c.contains('on')||c.contains('lk')?un:uk;if(u&&!a.u&&!MP.fly&&Math.abs(x+230-MP.x)*MP.k<MP.w/2+230*MP.k&&Math.abs(y+220-MP.y)*MP.k<MP.h/2+220*MP.k)mpBig(a);const d=a.ok?u:0;if(d===a.d)return;a.d=d;a.b.style.setProperty('--d',Math.min(1,d*2).toFixed(3));a.s.style.setProperty('--d',Math.min(1,2-d*2).toFixed(3))})};
 /* 멈춘 뒤에 글자와 별을 선명하게 다시 그림. mv를 떼면 휴대폰은 조각 마흔 개를 통째로 다시 그리므로, 배율이 바뀌었을 때만 떼었다가 바로 다시 붙임. 끌기만 할 때 떼면 끌 때마다 처음과 끝이 끊김. 칼럼 지도도 같이 씀 */
 let mpT=0;const mpRest=(m=$('#nkMap'),o=MP,ms=200)=>{clearTimeout(mpT);mpT=setTimeout(()=>{if(o.sk===o.k&&m.classList.contains('mv'))return;o.sk=o.k;m.classList.remove('mv');requestAnimationFrame(()=>requestAnimationFrame(()=>m.classList.add('mv')))},ms)};
 const mpMove=()=>{$('#nkMap').classList.add('mv');mpSet();mpRest()};
