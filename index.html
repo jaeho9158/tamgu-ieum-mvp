@@ -426,6 +426,7 @@ html body :is(#v-column:has(.crp),#v-year,#v-pack,#v-new){max-width:760px!import
 :is(.in #glCard,#cmC.in) :is(.small,.small.mute){font-size:.9375rem!important}
 .nkl{font-size:1.125rem}.nkn{font-size:.9375rem}.nkst>span{font-size:1.0625rem}.nkl,.nkst>span{text-shadow:0 0 3px #0b0d15,0 0 3px #0b0d15,0 0 6px #0b0d15,0 0 10px #0b0d15}
 .small,.tag{font-size:.9375rem}.tpdo{font-size:1.0625rem}@media(min-width:900px){.on-map #findSj .sjt{gap:var(--s3)}}
+#v-my h1,#chT{text-wrap:balance}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -2055,11 +2056,11 @@ const SN_NOTE='‘실제 학생 보고서 바탕’이라고 적힌 것만 실�
 $('#snNt').textContent=SN_NOTE;
 const renderFind=()=>{const q=$('#findQ').value.trim();if(!q&&!findSubj&&!findCat){fc=null;$('#findChips').innerHTML='';$('#findStatus').textContent='';$('#findMine').innerHTML=mineChips();$('#findTopics').innerHTML=savedList()+exList();$('#nSn').textContent=$('#nTp').textContent='';nkKeep=null;renderSeniors();tabPaint();chFix();return 0}
 $('#findMine').innerHTML='';
-const ks=q?chipScore(q):[];if(fc&&!ks.includes(fc))fc=null;const hitQ=(txt,tags)=>!q?true:fc?tags.includes(fc):txt.includes(q)||tags.some(g=>g.includes(q)||(LEX[g]||[]).some(w=>w.includes(q)||q.includes(w))),hit=(txt,tags,subs)=>hitQ(txt,tags)&&(findSubj?subs.includes(findSubj):!findCat||subs.some(x=>catOf(x)===findCat));
+const ks=q?chipScore(q):[];if(fc&&!ks.includes(fc))fc=null;const one=q.length===1&&new RegExp(`(^|[^가-힣A-Za-z])${q.replace(/[^가-힣A-Za-z0-9]/,'\\$&')}(?=$|[^가-힣A-Za-z]|[은는이가을를의에로과와도])`),hitQ=(txt,tags)=>!q?true:fc?tags.includes(fc):one?one.test(txt)||tags.includes(q):txt.includes(q)||tags.some(g=>g.includes(q)||(LEX[g]||[]).some(w=>w.includes(q)||q.includes(w))),hit=(txt,tags,subs)=>hitQ(txt,tags)&&(findSubj?subs.includes(findSubj):!findCat||subs.some(x=>catOf(x)===findCat));
 $('#findChips').innerHTML=ks.map(k=>`<button type="button" class="btn ghost" aria-pressed="${k===fc}" data-chip="${esc(k)}">${esc(k)}</button>`).join('');
-const ts=rankAll(S.reports,'link').map(personal).sort((a,b)=>b.ps-a.ps||!!TDET[a.x.id]?.hold-!!TDET[b.x.id]?.hold).filter(c=>hit([c.x.title,c.x.subj,...(HOOK[c.x.id]||[])].join(' '),c.x.tags,[c.x.subj]));
+const ts=rankAll(S.reports,'link').map(personal).map(c=>({...c,far:!hit([c.x.title,c.x.subj,...(HOOK[c.x.id]||[])].join(' '),c.x.tags,[c.x.subj])})).filter(c=>!c.far||q&&!fc&&hit(c.x.method+' '+c.x.why,[],[c.x.subj])).sort((a,b)=>a.far-b.far||b.ps-a.ps||!!TDET[a.x.id]?.hold-!!TDET[b.x.id]?.hold); /* 방법과 까닭 글에만 있는 낱말(기저귀)도 찾되 뒤에 둠 */
 const sk=p=>hit([p.univ,p.dept,...p.kw,...snNodes(p).map(r=>r.title)].join(' '),[...p.kw,...snNodes(p).flatMap(r=>r.tags)],snNodes(p).map(r=>r.subject)),sn=SENIOR.filter(sk).length;
-$('#findTopics').innerHTML=ts.length?`<h2 class="fh">탐구 주제 ${ts.length}개</h2>${tpList(ts.map(c=>tpRow(c.x,c.pwhy.startsWith('이미')?c.pwhy:'')))}`:`<p class="small mute" style="margin:var(--s3) 0">맞는 탐구 주제가 없어요. 위에서 다른 과목을 고르거나 다른 낱말로 찾아 보세요.</p><span class="row" style="margin-bottom:var(--s6)"><button type="button" class="btn ghost" id="findClear">조건 지우기</button>${findSugg().map(k=>`<button type="button" class="btn ghost" data-sugg="${esc(k)}">${esc(k)}</button>`).join('')}</span>`;$('#nSn').textContent=sn;$('#nTp').textContent=ts.length;
+$('#findTopics').innerHTML=ts.length?`<h2 class="fh">탐구 주제 ${ts.length}개</h2>${tpList(ts.map(c=>tpRow(c.x,c.pwhy.startsWith('이미')?c.pwhy:'')))}`:`<p class="small mute" style="margin:var(--s3) 0">${findSubj||findCat?'위에서 다른 과목을 고르거나 ':''}다른 낱말로 찾아 보세요.</p><span class="row" style="margin-bottom:var(--s6)"><button type="button" class="btn ghost" id="findClear">조건 지우기</button>${findSugg().map(k=>`<button type="button" class="btn ghost" data-sugg="${esc(k)}">${esc(k)}</button>`).join('')}</span>`;$('#nSn').textContent=sn;$('#nTp').textContent=ts.length;
 $('#findStatus').textContent=!ts.length&&!sn?'맞는 것이 없어요.':ks.length?'입력한 말과 닿는 개념이에요. 누르면 그 개념으로 좁혀요.':'';
 renderSeniors(sk);if(!sn)$('#snList').innerHTML=`<p class="small mute">${findSubj||findCat?'이 과목의 예시는 아직 없어요.':'맞는 선배 탐구가 없어요.'}</p>`;nkKeep=sk;tabPaint();return ts.length+sn};
 /* 선배 별 지도: 화면을 채우는 밤하늘 한 장을 끌고 확대함. 멀리서는 계열 상징 별자리(sky-art.js), 가까이 가면 노란 별 하나가 선배 한 명, 더 가면 그 선배의 탐구 별.
