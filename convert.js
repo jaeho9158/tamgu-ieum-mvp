@@ -439,8 +439,9 @@
     for (const it of items) {
       if (!('str' in it)) continue;
       if (!cur) cur = { t: '', h: 0, r: 0 };
-      cur.t += it.str;
-      if (it.str.trim()) { cur.h = Math.max(cur.h, it.height || 0); cur.r = Math.max(cur.r, it.transform[4] + (it.width || 0)); }
+      const str = it.str.replace(/[\u0000-\u001f\u007f]/g, ' '); // 크롬에서 저장한 PDF는 글꼴에 따라 띄어쓰기가 제어 문자(U+0001)로 나와 제목에 네모로 보였다
+      cur.t += str;
+      if (str.trim()) { cur.h = Math.max(cur.h, it.height || 0); cur.r = Math.max(cur.r, it.transform[4] + (it.width || 0)); }
       if (it.hasEOL) { L.push(cur); cur = null; }
     }
     if (cur) L.push(cur);
