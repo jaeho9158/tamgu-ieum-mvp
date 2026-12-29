@@ -428,6 +428,8 @@ html body :is(#v-column:has(.crp),#v-year,#v-pack,#v-new){max-width:760px!import
 .small,.tag{font-size:.9375rem}.tpdo{font-size:1.0625rem}@media(min-width:900px){.on-map #findSj .sjt{gap:var(--s3)}}
 #v-my h1,#chT{text-wrap:balance}
 .trail .nkb.lk .nkl b{display:none}.trail .nkb.lk .nkn{font-size:1rem;font-weight:700}@media(max-width:899px){.on-map #findMine{display:none}}
+/* 베타 동안 덜어 낸 것(MORE_SHOW). 목표 대학은 이미 고른 사람에게만 남김 */
+html:not(.ext) [data-ext]:not(html.tgt [data-ext=goal]){display:none!important}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -436,7 +438,7 @@ html body :is(#v-column:has(.crp),#v-year,#v-pack,#v-new){max-width:760px!import
 <a class="skip" href="#" id="skipMain">본문으로 건너뛰기</a>
 <header><div class="bar">
 <a class="brand" href="#my" aria-label="ENGRAM 홈"><svg class="mark" xmlns="http://www.w3.org/2000/svg" viewBox="-120 -120 240 240" aria-hidden="true"><circle r="120" fill="#151412"/><g transform="scale(1.6) translate(-8 11)" fill="#ffdc1f" stroke="#ffdc1f" stroke-width="5" stroke-linecap="round"><path d="M-34 -8L-4 -30L22 -6" fill="none"/><path d="M22 -6L46 -40" fill="none" stroke-dasharray="1 8"/><path stroke="none" d="M22 -30Q26 -10 46 -6Q26 -2 22 18Q18 -2 -2 -6Q18 -10 22 -30Z"/><circle cx="22" cy="-6" r="5" fill="#151412" stroke="none"/><g stroke="none"><circle cx="-34" cy="-8" r="9"/><circle cx="-4" cy="-30" r="9"/></g><circle cx="46" cy="-40" r="7" fill="#151412" stroke-width="4"/></g></svg><span><b>ENGRAM</b></span></a>
-<nav id="topnav" aria-label="메뉴"><a href="#my">내 별</a><a href="#find" data-snon hidden>선배 별</a><a href="#topics">주제</a><a href="#column">칼럼</a><i aria-hidden="true"></i></nav>
+<nav id="topnav" aria-label="메뉴"><a href="#my">내 별</a><a href="#find" data-snon hidden>선배 별</a><a href="#topics">주제</a><a href="#column" data-ext>칼럼</a><i aria-hidden="true"></i></nav>
 <a class="btn acc hup" href="#new" aria-label="보고서 올리기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>보고서 올리기</span></a>
 <a class="hset" href="#settings" aria-label="설정"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg></a><!-- 설정 아이콘: Lucide (https://lucide.dev), ISC License --></div></header>
 
@@ -450,7 +452,7 @@ html body :is(#v-column:has(.crp),#v-year,#v-pack,#v-new){max-width:760px!import
 <p class="acro"><span><b>E</b>very</span> <span><b>N</b>ote</span> <span><b>G</b>rows</span> into a <span><b>R</b>esearch</span> <span><b>A</b>tlas</span> of <span><b>M</b>ind</span></p>
 <p>고등학교에서 한 탐구를 적어 두고, 왜 이어서 했는지까지 남기는 곳이에요. 과목별 탐구 주제도 찾을 수 있어요. 이름은 기억이 뇌에 남긴 흔적, 엔그램(engram)에서 따왔어요.</p>
 <h2>이렇게 써요</h2>
-<p><button type="button" class="btn ghost" data-guide>그림으로 보기</button></p>
+<p data-ext><button type="button" class="btn ghost" data-guide>그림으로 보기</button></p>
 <ol class="isteps"><li><b>탐구 적기</b><span>이름과 과목만 적거나 보고서 파일을 올려요. 파일 본문은 저장하지 않아요.</span></li><li><b>이은 이유 남기기</b><span>앞 탐구의 무엇 때문에 했는지 고르면, 이어진 탐구끼리 한 줄로 보여요.</span></li><li><b>다음 주제 찾기</b><span>탐구를 누르면 이어서 할 만한 주제가 나와요. 정한 탐구는 질문, 가설, 방법, 결과, 돌아보기를 한 칸씩 적으며 진행해요.</span></li><li data-snon hidden><b>선배 별 둘러보기</b><span>의학, 화학, 공학처럼 계열별로 나눠 놓았어요. 노란 별을 누르면 그 선배가 한 탐구가 순서대로 나와요.<span id="introSmp"> 지금은 견본이에요. 하나만 실제 학생 보고서를 이름과 학교를 지우고 옮겼고, 나머지는 지어낸 예시예요.</span></span></li><li><b>한 장으로 모으기</b><span>이어진 탐구를 내가 적은 말 그대로 한 장에 모아 인쇄하거나 복사해요.</span></li></ol>
 <h2>지키는 것</h2>
 <ul class="isteps irule"><li><b>학생부를 받지 않아요</b><span>원본이든 PDF, 사진, 사본이든 올릴 수 없어요. 내가 쓴 보고서는 올려도 돼요.</span></li><li><b>대신 써 주지 않아요</b><span>보고서를 쓰거나 고쳐 주지 않고, 결과를 보장하지 않아요.</span></li><li><b>기록은 이 브라우저에 있어요</b><span>다른 기기로 저절로 옮겨지지 않아요. 설정에서 파일로 저장할 수 있어요.</span></li></ul>
@@ -473,7 +475,7 @@ html body :is(#v-column:has(.crp),#v-year,#v-pack,#v-new){max-width:760px!import
 <div id="glBox"><div id="glFig" role="group" aria-label="선배 별 지도. 화살표 키로 옮기고 +와 -로 확대해요"><div id="nkMap"></div><div class="glz"><button type="button" id="glIn" aria-label="가까이">+</button><button type="button" id="glOut" aria-label="멀리">−</button><button type="button" id="glHome">전체</button></div></div><div id="glCard"></div></div>
 <div id="snList" hidden></div><p class="small mute" id="snNt"></p></div>
 <div id="findTopics" hidden></div>
-<p class="small" id="pkGo" hidden>선생님이나 동아리장이라면 <a href="#pack">주제와 조건을 담은 링크를 만들어</a> 나눠 줄 수 있어요.</p>
+<p class="small" id="pkGo" data-ext hidden>선생님이나 동아리장이라면 <a href="#pack">주제와 조건을 담은 링크를 만들어</a> 나눠 줄 수 있어요.</p>
 </section>
 
 <section id="v-senior" hidden>
@@ -489,7 +491,7 @@ html body :is(#v-column:has(.crp),#v-year,#v-pack,#v-new){max-width:760px!import
 <section id="v-profile" hidden>
 <a href="#my" class="backl" data-bk="#my">‹ 뒤로가기</a>
 <h1 tabindex="-1">설정</h1>
-<div class="card"><details class="hmore" id="unD"><summary>목표 대학<span id="unNow"></span></summary><div class="strb"><label><span class="vh">대학·학과 검색</span><input type="search" id="unQ" maxlength="30" placeholder="대학·학과 검색 (예: 연세 화학)" autocomplete="off" aria-describedby="unFull"></label>
+<div class="card"><details class="hmore" id="unD" data-ext="goal"><summary>목표 대학<span id="unNow"></span></summary><div class="strb"><label><span class="vh">대학·학과 검색</span><input type="search" id="unQ" maxlength="30" placeholder="대학·학과 검색 (예: 연세 화학)" autocomplete="off" aria-describedby="unFull"></label>
 <p class="small mute" id="unFull" role="status" hidden>3개까지 고를 수 있어요.</p>
 <div id="unAc" class="unac" aria-label="검색 결과"></div>
 <ol id="unSlots" class="unlist" aria-label="고른 목표 (3개까지)"></ol>
@@ -511,7 +513,7 @@ html body :is(#v-column:has(.crp),#v-year,#v-pack,#v-new){max-width:760px!import
 <section id="v-my" hidden>
 <h1 tabindex="-1" class="vh">ENGRAM 홈</h1>
 <div id="hLede"><p class="lede">지금까지 한 탐구를 적으면 다음에 할 탐구를 찾아 줘요.</p>
-<p class="gdq">처음 왔나요? <button type="button" class="btn ghost" data-guide>사용법 보기</button></p>
+<p class="gdq" data-ext>처음 왔나요? <button type="button" class="btn ghost" data-guide>사용법 보기</button></p>
 </div>
 <div id="way" role="group" aria-label="무엇부터 할까요"><button type="button" class="btn" data-way="topic" aria-pressed="true">주제 찾기</button><button type="button" class="btn" data-way="add" aria-pressed="false">한 탐구 적기</button></div>
 <div id="pick3"><h3>어느 과목 수행평가인가요?</h3><div class="skytab sjt" id="p3C" role="group" aria-label="분야"></div><div id="p3L" aria-live="polite"></div></div>
@@ -536,7 +538,7 @@ html body :is(#v-column:has(.crp),#v-year,#v-pack,#v-new){max-width:760px!import
 <div id="myOpen"></div>
 <div class="snh"><h2 id="flowH">탐구 흐름</h2><div class="skytab" role="group" aria-label="묶는 방법"><button type="button" data-view="story" aria-pressed="true">이야기로</button><button type="button" data-view="subject" aria-pressed="false">과목으로</button></div></div>
 <p class="small mute" id="gSub"></p>
-<div class="skyw" id="skyW"><div id="skyL"><div id="skyNav"></div><div id="skyFig"><svg id="skySvg" role="group" aria-label="내 탐구 별자리판. 가운데가 고1, 바깥이 고3"></svg></div><p class="skykey" id="skyKey"></p><p class="small mute skyg" id="skyNote"></p><div class="skyb2"><button type="button" class="linkb" id="skyMore" hidden></button><button type="button" class="linkb" id="skyPlay">순서대로 켜 보기</button><button type="button" class="linkb" id="skyImg">그림으로 저장</button><button type="button" class="linkb" id="skyYr">한 해 돌아보기</button></div></div><div id="skySel"></div></div>
+<div class="skyw" id="skyW"><div id="skyL"><div id="skyNav"></div><div id="skyFig"><svg id="skySvg" role="group" aria-label="내 탐구 별자리판. 가운데가 고1, 바깥이 고3"></svg></div><p class="skykey" id="skyKey"></p><p class="small mute skyg" id="skyNote"></p><div class="skyb2"><button type="button" class="linkb" id="skyMore" hidden></button><button type="button" class="linkb" id="skyPlay">순서대로 켜 보기</button><button type="button" class="linkb" id="skyImg">그림으로 저장</button><button type="button" class="linkb" data-ext id="skyYr">한 해 돌아보기</button></div></div><div id="skySel"></div></div>
 <form id="quickF" novalidate><h3>방금 한 탐구 적어 두기</h3><div class="qrow"><input name="title" maxlength="140" aria-label="탐구 이름" placeholder="탐구 이름" aria-describedby="quickErr"><fieldset class="sjf" id="qkS" hidden><legend>어느 과목인가요?</legend><select name="subject" aria-label="과목"></select><div id="qkC"></div></fieldset><select name="term" hidden aria-label="학년·학기 (선택)"><option value="">학기 (선택)</option><option>1-1</option><option>1-2</option><option>2-1</option><option>2-2</option><option>3-1</option><option>3-2</option></select><button class="btn">탐구 더하기</button></div><p class="err" id="quickErr" role="alert" hidden></p><p class="small mute"><span id="quickH">이름과 과목만 적으면 돼요. 어느 탐구에서 이어졌는지는 나중에 골라요.</span> <a class="linkb" href="#new">파일로 올리기</a></p></form>
 <a class="linkb" id="bulkD" href="#year">지난 한 해 탐구 한 번에 정리하기</a>
 <div id="myTodo"></div>
@@ -544,8 +546,8 @@ html body :is(#v-column:has(.crp),#v-year,#v-pack,#v-new){max-width:760px!import
 <div id="myDetailHost"></div>
 <details class="hmore"><summary>최근 탐구와 통계</summary><div id="myHome" class="hgrid"></div>
 <div id="myStat"></div></details>
-<a class="strow" id="gapNo" href="#settings/univ">목표 학과와 비교<span>목표 대학 고르기</span></a>
-<details class="hmore" id="gapD"><summary>목표 학과와 비교</summary><div id="myGap" class="gap"></div></details>
+<a class="strow" data-ext="goal" id="gapNo" href="#settings/univ">목표 학과와 비교<span>목표 대학 고르기</span></a>
+<details class="hmore" id="gapD" data-ext="goal"><summary>목표 학과와 비교</summary><div id="myGap" class="gap"></div></details>
 </section>
 
 <!-- 탐구 흐름 그래프: 홈에서 버튼으로 들어옴 -->
@@ -736,6 +738,10 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
    화면의 해당 자리에는 data-snon을 붙여 둠. window.__ENGRAM_SENIOR__는 자동 테스트가 켜 볼 때만 씀 */
 const SENIOR_SHOW=false,SENIOR_ON=SENIOR_SHOW||window.__ENGRAM_SENIOR__===true;
 if(SENIOR_ON)document.querySelectorAll('[data-snon]').forEach(e=>e.hidden=false);
+/* 처음 온 학생이 적기, 잇기, 주제 찾기만 하도록 베타 동안 덜어 낸 것(사용자 결정, 이슈 17번): 칼럼 메뉴와 지도, 꾸러미 만들기, 한 해 돌아보기, 목표 대학, 움직이는 사용법.
+   지우지 않았고 MORE_SHOW를 true로 바꾸면 돌아옴. 화면의 해당 자리에는 data-ext를 붙여 둠. 이미 나눠 준 꾸러미 링크와 칼럼 글 하나하나는 그대로 열림 */
+const MORE_SHOW=false,MORE_ON=MORE_SHOW||window.__ENGRAM_MORE__===true;
+document.documentElement.classList.toggle('ext',MORE_ON);
 /* 지니어스 클럽 서버 API 자리 (기획-상세 6-1). 앱은 Supabase 키를 갖지 않고 이 서버만 부름.
    API_BASE를 비우면 모든 요청이 null을 돌려주고 localStorage만 씀. 주소를 바꾸면 CSP connect-src도 같이 바꿀 것 */
 const API_BASE='https://genius-club.org/api';
@@ -2293,7 +2299,7 @@ const guideOpen=trig=>{if(SENIOR_ON)GDA.forEach(a=>{if(innerWidth>=900||a==='pha
 const paint=()=>{const [t,l,d]=GUIDE[i];h.querySelector('.gdb').innerHTML=`<svg viewBox="0 0 330 316" aria-hidden="true"><defs><clipPath id="gdC"><path d="M33 316V38a22 22 0 0 1 22-22H275a22 22 0 0 1 22 22V316z"/></clipPath></defs><path d="M27 316V38a28 28 0 0 1 28-28H275a28 28 0 0 1 28 28V316" fill="#1b2030" stroke="#59617a" stroke-width="1.5"/><g clip-path="url(#gdC)"><g transform="translate(33 16)">${d()}</g></g></svg>`;h.querySelector('.gdt').innerHTML=`<p class="small mute">${i+1} / ${GUIDE.length}</p><h3>${t}</h3>${l.map(x=>`<p>${x}</p>`).join('')}`;$('#gdN').textContent=i<GUIDE.length-1?'다음':'시작하기';$('#gdP').textContent=i?'이전':'건너뛰기';guidePlay(h)};paint();topicSheet('ENGRAM 사용법',h,trig);$('#sheet').classList.add('tp');$('#gdR').onclick=()=>h.querySelectorAll('[data-a]').forEach(e=>e.getAnimations().forEach(a=>{a.currentTime=0;a.play()}));
 const end=()=>{sheetClose(true);if(location.hash.slice(1)&&location.hash!=='#my')location.hash='my';scrollTo(0,0)};$('#gdN').onclick=()=>{if(i<GUIDE.length-1){i++;paint();$('#sheetBody').scrollTop=0}else end()};$('#gdP').onclick=()=>{if(i){i--;paint()}else end()};if(!S.guided){S.guided=true;save()}log('guide_open',{auto:!trig})};
 /* 기록이 없는 사람이 홈에 처음 오면 한 번만 저절로 뜸(사용자 결정) */
-const guideAuto=()=>{if(!S.guided&&document.body.classList.contains('first')&&!$('#v-my').hidden&&$('#sheet').hidden)guideOpen()};
+const guideAuto=()=>{if(MORE_ON&&!S.guided&&document.body.classList.contains('first')&&!$('#v-my').hidden&&$('#sheet').hidden)guideOpen()};
 document.querySelectorAll('[data-guide]').forEach(b=>b.onclick=()=>guideOpen(b));
 $('#helpB').onclick=e=>{const info=helpInfo(),h=$('#gPopHost');h.innerHTML=`<form class="hlp" novalidate><h1>막힌 곳 알리기</h1><label>무엇을 하다가 어디서 막혔나요?<textarea id="hlT" rows="4" maxlength="500" aria-describedby="hlE hlI" placeholder="예: 파일을 골랐는데 다음으로 안 넘어가요"></textarea></label><p class="err" id="hlE" role="alert" hidden></p><p class="small mute" id="hlI">함께 가는 것: ${esc(info)}. 탐구 내용은 넣지 않아요. 이름, 학교, 연락처는 적지 마세요.</p><div class="row"><button class="btn acc" data-hl="mail">메일로 보내기</button><button class="btn ghost" data-hl="copy">글로 복사</button></div><p class="small mute">메일 창이 열리면 그대로 보내면 돼요. 운영자에게 내 메일 주소가 보여요. 창이 안 열리면 글을 복사해 ${MAIL}으로 보내 주세요.</p></form>`;
 topicSheet('막힌 곳 알리기',h,e.currentTarget);$('#hlT').focus();log('help_open',{});
@@ -2617,8 +2623,8 @@ const navPill=()=>{const n=$('#topnav'),i=n.lastElementChild,a=n.querySelector('
 new ResizeObserver(navPill).observe($('#topnav'));
 let sliding=false; /* 화면 넘김(go)이 움직임을 맡았을 때 route는 움직이지 않음 */
 /* 선배 칸을 꺼 둔 동안 예전 주소(#find, #senior/…)로 들어오면 주제 화면을 보임 */
-const snOff=()=>{if(!SENIOR_ON&&/^#(find|seniors?)(\/|$)/.test(location.hash))history.replaceState(history.state,'','#topics')};
-const route=()=>{snOff();if(!$('#sheet').hidden)sheetClose(true);const [v00,sub]=location.hash.slice(1).split('/');const v0=ALIAS[v00]??v00,v=VIEWS.includes(v0)?v0:'my';if(v!=='senior')skyMode(null);if(trail.at(-2)===location.hash)trail.pop();else if(trail.at(-1)!==location.hash)trail.push(location.hash);document.querySelectorAll('[data-bk]').forEach(a=>a.href=bkTo(a.dataset.bk));const tab=v==='ask'?(TABS.includes(sub)?sub:'mine'):null;
+const snOff=()=>{if(!SENIOR_ON&&/^#(find|seniors?)(\/|$)/.test(location.hash))history.replaceState(history.state,'','#topics');if(!MORE_ON&&/^#(pack|creators|column(\/(?![al]\d).*)?)\/?$/.test(location.hash))history.replaceState(history.state,'','#topics')};
+const route=()=>{snOff();document.documentElement.classList.toggle('tgt',!!tgts().length);if(!$('#sheet').hidden)sheetClose(true);const [v00,sub]=location.hash.slice(1).split('/');const v0=ALIAS[v00]??v00,v=VIEWS.includes(v0)?v0:'my';if(v!=='senior')skyMode(null);if(trail.at(-2)===location.hash)trail.pop();else if(trail.at(-1)!==location.hash)trail.push(location.hash);document.querySelectorAll('[data-bk]').forEach(a=>a.href=bkTo(a.dataset.bk));const tab=v==='ask'?(TABS.includes(sub)?sub:'mine'):null;
 VIEWS.forEach(x=>$('#v-'+x).hidden=x!==v);document.body.classList.toggle('on-new',v==='new');document.body.classList.toggle('on-my',v==='my');if(v!=='find')document.body.classList.remove('on-map');if(v!=='column'){document.body.classList.remove('on-cr');$('#cmF')?.parentNode.replaceChildren()}if(v!==lastV&&!firstRoute&&!sliding)$('#v-'+v).animate(RM()?[{opacity:0},{opacity:1}]:[{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:160,easing:EO});document.querySelectorAll('#topnav a,.hset').forEach(a=>a.getAttribute('href')==='#'+(v==='new'?'':v==='profile'?'settings':v==='senior'?'find':v==='write'||v==='year'?'my':v==='pack'?'topics':v0===v00?v:v00==='topics'?'topics':v)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));navPill();
 if(tab){TABS.forEach(t=>$('#ask-'+t).hidden=t!==tab);document.querySelectorAll('#askNav a').forEach(a=>a.getAttribute('href')==='#ask/'+tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
 zSave=sel=null;
