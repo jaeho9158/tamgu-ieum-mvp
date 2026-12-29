@@ -1326,11 +1326,12 @@ quotes=quotes.slice(0,6);return {state:quotes.length?'ok':'miss',quotes}};
 
 /* 계보도 */
 /* 그래프 이름표: 제목 대신 핵심 키워드 2~3개. 개념 사전에서 찾은 개념을 먼저, 모자라면 제목의 중요한 낱말로 채움 */
-const KSTOP=new Set(['따른','따라','변화','비교','비교하기','설명하기','정리하기','맞추기','분석','측정','영향','관계','효과','결과','방법','연구','탐구','차이','개인차','이용한','통한','대한','위한','본','주는','하기','기','및','와','과']);
+const KSTOP=new Set(['따른','따라','변화','비교','비교하기','설명하기','정리하기','맞추기','분석','측정','영향','관계','효과','결과','방법','연구','탐구','차이','개인차','이용한','통한','대한','위한','본','주는','미치는','끼치는','하기','기','및','와','과']);
 const keyLabel=r=>{if(r.short)return r.short;const out=[...new Set(tagsOf(r.title))].slice(0,2); /* 제목에서 찾은 개념을 먼저: 본문 낱말에 끌려가지 않게 */
-for(const w0 of r.title.replace(/[:·,()]/g,' ').split(/\s+/)){if(out.length>=3)break;const w=w0.replace(/(으로|에서|에게|로|의|와|과|을|를|이|가|은|는|에|도)$/,'');if(w.length<2||KSTOP.has(w)||KSTOP.has(w0)||out.some(o=>o.includes(w)||w.includes(o)))continue;out.push(w)}
+let one='';for(const w0 of r.title.replace(/[:·,()]/g,' ').split(/\s+/)){if(out.length>=3)break;const w=w0.replace(/(으로|에서|에게|로|의|와|과|을|를|이|가|은|는|에)$/,''),a=one;one=/^[손산물빛별철꽃]$/.test(w0)?w0+' ':'';if(w.length<2||KSTOP.has(w)||KSTOP.has(w0)||out.some(o=>o.includes(w)||w.includes(o)))continue;out.push(a+w)}
 for(const k of tagsOf(r.q||'')){if(out.length>=2)break;if(!out.includes(k))out.push(k)}
 return out.slice(0,3).join(' ')};
+console.assert([['카페인이 심박수에 미치는 영향','카페인 심박수'],['물의 온도와 설탕 용해도','온도 설탕 용해도'],['손 씻기와 세균 수 비교','손 씻기 세균']].every(([t,k])=>keyLabel({title:t})===k),'별 이름');
 /* 과목 대표 아이콘: 직접 그린 24×24 선 그림(외부 이미지·라이선스 자료 아님). 세부 과목은 catOf로 대분류 아이콘을 물려받음 */
 const SUBJ_ICON={물리학:'<circle cx="12" cy="12" r="1.6"/><ellipse cx="12" cy="12" rx="9.5" ry="3.8"/><ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(120 12 12)"/>',
 화학:'<path d="M9.5 3h5M10.5 3v6.5L4.8 19a1.4 1.4 0 0 0 1.2 2h12a1.4 1.4 0 0 0 1.2-2l-5.7-9.5V3"/><path d="M7.5 15h9"/>',
@@ -1496,13 +1497,15 @@ $('#skyDefs').innerHTML=SKY_DEFS+'<defs><radialGradient id="skgy"><stop offset="
 let roadId=null;const roadOn=r=>!!r&&!r.sample&&!r.plan&&(roadId===r.id||roadId===null&&ownReps().length===1&&!S.plans.length);
 /* 추천 점수: 겹치는 개념 하나 1점, 어느 탐구에나 나오는 흔한 개념은 0.4점, 주제의 개념과 같은 낱말 1점, 제목에 같은 낱말 0.7점, 설명에만 있으면 0.4점. 낱말 하나만 같은 것(종이비행기 날개와 회전 날개)은 모자라게 함. REC점이 안 되면 권하지 않음 */
 const GEN=new Set(['온도','압력','파동','확산','막','pH','통계','시뮬레이션','분류','확률','회귀','행렬','영상처리','분자 크기','농도','공개 자료']),REC=.85;
-const RSTOP=/^(탐구|실험|비교|분석|변화|영향|미치|측정|관찰|확인|조사|만들기|만든|구하기|계산|따른|따라|대한|통한|위한|이용|활용|사용|관계|차이|원리|조건|방법|종류|정도|함량|효과|시간|모델|모델링|모형|결과|학교|교실|학생|우리|주변|생활|보고서|수행평가|표면|내부|주기|길이|세기|자료|공개|간격|스마트폰|속도|크기|활성|작용|반응|성적|농도|온도|물체|운동|프로그램|파이썬|전압|감은|각도|거리|얼마나|어떻게|무엇|어느|어떤|누가|언제|빨리|많이|정말|다른|같은|아직|마르)$/;
+const RSTOP=/^(추출|탐구|실험|비교|분석|변화|영향|미치|측정|관찰|확인|조사|만들기|만든|구하기|계산|따른|따라|대한|통한|위한|이용|활용|사용|관계|차이|원리|조건|방법|종류|정도|함량|효과|시간|모델|모델링|모형|결과|학교|교실|학생|우리|주변|생활|보고서|수행평가|표면|내부|주기|길이|세기|자료|공개|간격|스마트폰|속도|크기|활성|작용|반응|성적|농도|온도|물체|운동|프로그램|파이썬|전압|감은|각도|거리|얼마나|어떻게|무엇|어느|어떤|누가|언제|빨리|많이|정말|다른|같은|아직|마르)$/;
 const co2=t=>t.replace(/[이일]산화 ?탄소/g,'이산화탄소'),recWords=t=>[...new Set(co2(t).replace(/[^가-힣A-Za-z0-9]+/g,' ').split(' ').map(w=>/[가-힣]{3,}/.test(w)?w.replace(/(에서|으로|부터|까지|에게|이|가|은|는|을|를|의|와|과|에|로|도|만)$/,''):w.replace(/^([가-힣])[의은는을를와]$/,'$1')).filter(w=>w.length>1&&!RSTOP.test(w)&&!/[가-힣](까|면|요|게|는)$/.test(w)))];
-/* 낱말 첫머리부터 맞을 때만: '습도'가 '침습도'에 걸리지 않게 */
+/* 낱말 첫머리부터 맞을 때만: '습도'가 '침습도'에 걸리지 않게. 산과 염기의 '염기'는 '염기서열'과 다른 말이라 따로 뺌 */
 const hd=t=>' '+co2(t).replace(/[^가-힣A-Za-z0-9]+/g,' '),LTXT=LIB.map(x=>hd([x.title,x.why,x.method].join(' '))),LHD=LIB.map(x=>hd(x.title)),gSum=l=>l.reduce((a,g)=>a+(GEN.has(g)?.4:1),0);
-const recOf=(r,t=rTags(r),ws=recWords([r.title,r.q,r.pf?.next].filter(Boolean).join(' ')))=>LIB.map((x,i)=>{const sh=x.tags.filter(g=>t.includes(g)),tw=w=>x.tags.some(g=>hd(g).includes(' '+w)),w=ws.filter(w=>(LTXT[i].includes(' '+w)||tw(w))&&!GEN.has(w)&&!sh.some(g=>!(GEN.has(g)&&tw(w))&&(g.includes(w)||(LEX[g]||[]).some(l=>l.includes(w)||w.includes(l)))));
+const recOf=(r,t=rTags(r),ws=recWords([r.title,r.q,r.pf?.next].filter(Boolean).join(' ')))=>LIB.map((x,i)=>{const sh=x.tags.filter(g=>t.includes(g)),tw=w=>x.tags.some(g=>hd(g).includes(' '+w)),w=ws.filter(w=>(LTXT[i].includes(' '+w)||tw(w))&&!(w==='염기'&&/염기 ?서열/.test(LTXT[i]+x.tags))&&!GEN.has(w)&&!sh.some(g=>!(GEN.has(g)&&tw(w))&&(g.includes(w)||(LEX[g]||[]).some(l=>l.includes(w)||w.includes(l)))));
 return {x,sh,w,s:gSum(sh)+w.reduce((a,w)=>a+(tw(w)?1:LHD[i].includes(' '+w)?.7:.4),0)+(ws.some(tw)?.04:0)+(x.id[0]==='y'||HOOK[x.id]?.005:0)-(NEED[x.id]?.05:0)-(TDET[x.id]?.hold?.1:0)}}); /* .04와 .005는 동점 가르기: 학생이 쓴 낱말이 그대로 있는 쪽, 그다음 질문형 주제. .05면 흔한 개념 둘(.8)이 REC를 넘음 */
-const roadsOf=r=>{const t=rTags(r),c=subjCat(r.subject),used=new Set([...S.reports.map(x=>x.title),...S.plans.map(p=>p.q)]),free=x=>x&&!used.has(x.title),top=l=>l.filter(o=>o.s>=REC&&free(o.x)).sort((a,b)=>b.s-a.s);
+/* 조사와 '따른, 영향' 같은 말을 빼면 똑같은 제목은 같은 탐구로 보고 권하지 않음 */
+const tKey=t=>[...new Set(t.replace(/[^가-힣A-Za-z0-9]+/g,' ').split(' ').filter(w=>!KSTOP.has(w)).map(w=>w.replace(/(에서|으로|에|이|가|은|는|을|를|의|와|과)$/,'')).filter(w=>w&&!KSTOP.has(w)))].sort().join();console.assert(tKey('pH에 따른 카탈레이스 활성')===tKey('pH가 카탈레이스 활성에 주는 영향')&&tKey('온도에 따른 카탈레이스 활성')!==tKey('pH에 따른 카탈레이스 활성'),'같은 탐구');
+const roadsOf=r=>{const t=rTags(r),c=subjCat(r.subject),used=new Set([...S.reports.map(x=>x.title),...S.plans.map(p=>p.q)]),keys=new Set(S.reports.filter(x=>!x.sample).map(x=>tKey(x.title))),free=x=>x&&!used.has(x.title)&&!keys.has(tKey(x.title)),top=l=>l.filter(o=>o.s>=REC&&free(o.x)).sort((a,b)=>b.s-a.s);
 const sn=top(SENIOR.flatMap(p=>{const n=snNodes(p);return n.flatMap(b=>[b.parent,...b.bases].map(i=>n.find(a=>a.id===i)).filter(Boolean).map(a=>({p,x:LIB.find(x=>x.id===b.topic),a,s:gSum(rTags(a).filter(g=>t.includes(g)))})))}))[0],pool=top(recOf(r,t)).filter(o=>o.x!==sn?.x);
 const src=o=>`겹치는 것: ${[...new Set([...o.w,...o.sh])].slice(0,3).join(', ')}`,deep=pool.find(o=>subjCat(o.x.subj)===c),other=pool.find(o=>subjCat(o.x.subj)!==c);
 /* 맞는 것이 없으면 억지로 잇지 않고 같은 과목이라고 밝힘 */
@@ -1611,8 +1614,8 @@ const libTags=q=>(LIB.find(x=>x.title===q)?.tags||[]).filter(t=>LEX[t]);
 const newStar=(t,sj,term,at=Date.now())=>{const c=catOf(sj);return {id:'r'+at.toString(36),title:t,subject:sj,unit:'',term,tags:tagsOf(t),summary:'',file:null,fields:TgClassify.SUBJECTS.includes(c)?[c]:[],fieldSource:'user',parent:null,created:new Date(at).toISOString(),status:'done'}};
 /* 이름을 적기 전에는 과목과 학기를 숨김. */
 const qkPaint=()=>{const qf=$('#quickF');$('#qkS').hidden=qf.term.hidden=!qf.title.value.trim();subjPick(qf.subject,$('#qkC'),null,mySubj())};
-{const qf=$('#quickF');qf.title.oninput=()=>{$('#qkS').hidden=qf.term.hidden=!qf.title.value.trim()};qf.subject.onchange=()=>{$('#quickErr').hidden=true};qf.subject.innerHTML='<option value="">과목</option>'+subjOptions();
-qf.onsubmit=e=>{e.preventDefault();const t=qf.title.value.trim(),sj=qf.subject.value,er=$('#quickErr');er.textContent=!t?'탐구 이름을 적어 주세요.':isRecordText(t)?'학생부 서식 말이 들어 있어요. 내 탐구 이름으로 바꿔 적어 주세요.':!sj?'과목을 골라 주세요.':S.reports.some(r=>!r.sample&&r.title===t&&r.term===qf.term.value)?'같은 이름의 탐구가 이미 있어요.':'';er.hidden=!er.textContent;if(er.textContent){(t&&!sj?$('#qkC button'):qf.title).focus();return}
+{const qf=$('#quickF'),SUBERR='분야 아래에서 과목도 하나 골라 주세요.';qf.title.oninput=()=>{$('#qkS').hidden=qf.term.hidden=!qf.title.value.trim()};qf.subject.onchange=()=>{$('#quickErr').hidden=true};$('#qkC').addEventListener('click',e=>{if(!qf.subject.value&&!$('#quickErr').hidden&&e.target.closest('[data-cat]'))$('#quickErr').textContent=SUBERR});qf.subject.innerHTML='<option value="">과목</option>'+subjOptions();
+qf.onsubmit=e=>{e.preventDefault();const t=qf.title.value.trim(),sj=qf.subject.value,er=$('#quickErr');er.textContent=!t?'탐구 이름을 적어 주세요.':isRecordText(t)?'학생부 서식 말이 들어 있어요. 내 탐구 이름으로 바꿔 적어 주세요.':!sj?($('#qkC [data-cat][aria-pressed=true]')?SUBERR:'과목을 골라 주세요.'):S.reports.some(r=>!r.sample&&r.title===t&&r.term===qf.term.value)?'같은 이름의 탐구가 이미 있어요.':'';er.hidden=!er.textContent;if(er.textContent){(t&&!sj?$('#qkC button'):qf.title).focus();return}
 const n=newStar(t,sj,qf.term.value);S.reports.push(n);log('star_added',{report_id:n.id,has_term:!!n.term},1);askLeft=n.id;skyView='story';skyId=n.id;const ok=save(true);qf.reset();renderMy();$('#leftAsk').scrollIntoView({block:'start',behavior:RM()?'auto':'smooth'});if(ok)toast(ownReps().length>1?'탐구를 더했어요. 이어진 탐구가 있으면 목록에서 붙여 보세요':'첫 탐구를 저장했어요. 이어서 할 수 있는 탐구를 골라 보세요','ok')}}
 /* 한꺼번에 적기: 줄마다 이름, 과목, 학기를 읽어 표로 보여 주고 학생이 확인한 뒤 저장. 과목은 하나로 분명할 때만 채움 */
 const bulkRead=t=>String(t).split('\n').map(x=>x.replace(/^\s*(?:[-*•·]|\d{1,2}[.)])\s+/,'').trim()).filter(Boolean).slice(0,30).map(x=>{const a=x.split(/\s*[,\t|]\s*/).filter(Boolean);let subject='',term='';while(a.length>1){const z=a[a.length-1],m=/^([1-3])\s*(?:-|학년)\s*([12])\s*(?:학기)?$/.exec(z),s=SUBJECTS.find(k=>nsp(k)===nsp(z));if(m&&!term)term=m[1]+'-'+m[2];else if(s&&!subject)subject=s;else break;a.pop()}const title=a.join(', ').slice(0,140);return {title,subject:subject||guessSubj('',title),term}});
@@ -2474,7 +2477,7 @@ console.assert(POSTS().every(p=>WHEN[p.id]&&STG.filter(g=>g.i.includes(p.id)).le
 let crY=0,crOn='',crView='sky',crStay=false;const crRead=id=>(S.readPosts||[]).includes(id);const crOf=id=>POSTS().find(p=>p.id===id);
 const crRow=p=>`<li><a class="tprow${crRead(p.id)?' crrd':''}" href="#column/${p.id}">${inkStar('공통')}<b>${esc(p.title)}</b><span class="tpdo">${esc(p.lead)}</span><span class="small mute">${esc(WHEN[p.id])}${crRead(p.id)?', 읽었어요':''}</span></a></li>`;
 const skyDust=(h,w=390)=>{let o='';for(let i=0;i<60*w/390;i++)o+=`<circle cx="${((i*83.7+(w>390?i*i*37.1:0))%w).toFixed(1)}" cy="${(i*47.3%h).toFixed(1)}" r="${.5+i%3*.3}" fill="#fff" opacity="${(.2+i%4*.12).toFixed(2)}"/>`;return o};
-const crSave=id=>{const sv=(S.savedPosts||[]).includes(id);return `<button type="button" class="btn ghost" id="crV" aria-pressed="${sv}">${svS(sv)}${sv?'저장함':'저장'}</button>`};
+const crSave=id=>{const sv=(S.savedPosts||[]).includes(id);return `<button type="button" class="btn ghost" id="crV" data-ext aria-pressed="${sv}">${svS(sv)}${sv?'저장함':'저장'}</button>`};
 /* 예전 칼럼 가운데 뜻이 통하는 넷만 새 글로 이음 */
 const OLDP={l3:'a21',l4:'a04',c1:'a39',d0:'a18'};
 /* 칼럼 지도: 네 단계의 상징을 밤하늘 한 장에 놓고 끌고 확대함. 글 하나가 별 하나이고, 읽은 글의 별만 켜짐(사용자 결정). 고른 곳은 주소(#column/plan, #column/plan/a17)에 남음 */
